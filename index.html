@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <title>P2P Room</title>
+    <meta
+      name="description"
+      content="Direct peer-to-peer rooms for video calls, voice notes, file sharing, messaging, and live location maps."
+    />
+    <meta property="og:title" content="P2P Room" />
+    <meta
+      property="og:description"
+      content="Direct peer-to-peer rooms for video calls, voice notes, file sharing, messaging, and live location maps."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..600;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem('p2pmesh2') || '{}');
+          var dark =
+            typeof saved.dark === 'boolean'
+              ? saved.dark
+              : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F6F7F8] text-zinc-950 dark:bg-[#090A0C] dark:text-[#F4F5F7] antialiased selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-950">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

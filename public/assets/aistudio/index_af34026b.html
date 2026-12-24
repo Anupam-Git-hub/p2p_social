@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>P2P Mesh Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:light;--bg:#FAFAFA;--fg:#09090B;--gl:#fff;--gl2:#F4F4F5;--bd:#E4E4E7;--mut:#71717A;--ac:#09090B;--acf:#fff;--tw:240px;--sh:56vh;--a1:#2563eb;--ok:#10b981;--sd:rgba(9,9,11,.12);--ease:cubic-bezier(.2,0,0,1)}
+[data-theme=dark]{color-scheme:dark;--bg:#09090B;--fg:#FAFAFA;--gl:#111113;--gl2:#1A1A1D;--bd:#27272A;--mut:#A1A1AA;--ac:#FAFAFA;--acf:#09090B;--sd:rgba(0,0,0,.6)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:400 14px/1.5 'Google Sans Flex','Google Sans',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;transition:background-color .35s var(--ease),color .35s}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px) scale(.992)}to{opacity:1;transform:none}}
+@keyframes sl{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+button,input,select{font:inherit;color:inherit}
+header,#side,.bar,.modal>div,.m,#inb,#login .box,#tabs button,#cbar,.cap,#mapwrap,#callview,#callpip{transition:background-color .35s var(--ease),border-color .35s,box-shadow .3s}
+header,#side,.bar,.modal>div,.m,#inb,#login .box{background:var(--gl);border:1px solid var(--bd)}
+button{background:var(--gl2);border:1px solid var(--bd);border-radius:999px;padding:8px 15px;cursor:pointer;transition:background-color .25s var(--ease),transform .2s var(--ease),border-color .25s,opacity .2s}
+button:hover{border-color:var(--mut)}button:active{transform:scale(.95)}
+button.p{background:var(--ac);color:var(--acf);border-color:var(--ac)}button.p:hover{opacity:.88}
+button.d{color:#ef4444}
+button.live{background:var(--ok);color:#fff;border-color:var(--ok)}
+input[type=text],select{background:var(--gl2);border:1px solid var(--bd);border-radius:20px;padding:14px 18px;width:100%;outline:0;transition:border-color .25s,box-shadow .25s,background-color .35s}
+input[type=text]:focus,select:focus{border-color:var(--mut);box-shadow:0 0 0 4px rgba(113,113,122,.14)}
+option{background:var(--bg);color:var(--fg)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:99px;background:var(--bd);position:relative;transition:.3s var(--ease);flex:none;cursor:pointer;border:0}
+input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.3s var(--ease);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+input[type=checkbox]:checked{background:var(--ac)}
+input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--acf)}
+input[type=range]{accent-color:var(--ac)}
+.hide{display:none!important}
+#login{height:100%;display:grid;place-items:center;padding:16px;overflow:auto}
+#login .box{width:100%;max-width:400px;display:flex;flex-direction:column;gap:10px;padding:28px;border-radius:32px;box-shadow:0 18px 50px -20px var(--sd);animation:pop .55s var(--ease)}
+.lt{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.logo{width:54px;height:54px;border-radius:17px;background:var(--ac);color:var(--acf);display:grid;place-items:center}
+.round{width:46px;height:46px;padding:0;border-radius:50%;font-size:18px}
+#login h1{margin:0;font-size:26px;font-weight:500;letter-spacing:-.03em}
+.sub{margin:0 0 8px;color:var(--mut);font-size:15px}
+.lb{font-size:13px;font-weight:500;color:var(--mut);margin-top:8px}
+.ph{position:relative}.ph span{position:absolute;left:19px;top:14px;color:var(--mut);opacity:.8;pointer-events:none;animation:sl .5s;max-width:calc(100% - 38px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{align-self:flex-start;padding:6px 14px;font-size:13px;font-weight:500}
+#join{margin-top:12px;padding:15px;border-radius:20px;font-size:15px;font-weight:500}
+.cap{display:flex;gap:10px;align-items:center;margin-top:8px;padding:13px 16px;border-radius:18px;background:var(--gl2);border:1px solid var(--bd);color:var(--mut);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:#ef4444;flex:none;transition:background-color .3s}.dot.on{background:var(--ok)}
+#app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:fade .45s}
+header{display:flex;gap:6px;align-items:center;margin:10px 10px 4px;padding:6px 8px;border-radius:24px;box-shadow:0 1px 2px var(--sd)}
+header h2{margin:0;font-size:14px;font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:0}
+header button{padding:6px 12px}
+#bst{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mut)}
+#main{flex:1;display:flex;min-height:0;position:relative}
+#side{width:240px;margin:4px 0 10px 10px;padding:14px;border-radius:26px;overflow:auto;flex:none}
+#scrim{display:none}
+.peer{display:flex;gap:4px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}.peer:last-child{border:0}
+.pn{flex:1;min-width:0}.pn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.pn small{color:var(--mut);font-size:10px;letter-spacing:.02em}
+.peer button{padding:4px 9px;font-size:13px}
+.badge{background:var(--a1);color:#fff;border-radius:99px;padding:0 7px;font-size:11px;margin-left:3px}
+.badge.live{background:var(--ok)}
+.rtt{color:var(--mut);font-size:11px;white-space:nowrap}
+.br{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--bd)}.br:last-of-type{border:0}
+#col{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+#tabs{display:flex;gap:6px;padding:6px 10px;overflow:auto;scrollbar-width:none;flex:none}
+#tabs button{white-space:nowrap;padding:7px 14px;font-size:13px;display:inline-flex;align-items:center;gap:4px}
+#tabs button.on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
+.viewpane{flex:1;min-height:0;display:flex;flex-direction:column;animation:viewIn .24s var(--ease)}
+#inb{display:flex;gap:8px;align-items:center;margin:4px 10px;padding:8px 8px 8px 18px;border-radius:99px;border-color:var(--ok);animation:pop .4s var(--ease);flex:none}
+/* Dedicated Call Window */
+#callview{margin:4px 10px 10px;border-radius:26px;overflow:hidden;background:#0b0b0d;border:1px solid var(--bd)}
+#grid{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center;padding:12px;overflow:auto}
+.tile{width:var(--tw);max-width:100%;aspect-ratio:var(--ar,16/9);position:relative;background:#18181b;border-radius:20px;overflow:hidden;animation:pop .4s var(--ease);transition:width .3s var(--ease);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.tile video{width:100%;height:100%;object-fit:var(--fit,cover)}
+.tile i{position:absolute;left:10px;bottom:8px;color:#fff;font-size:11px;font-style:normal;background:rgba(0,0,0,.55);padding:3px 10px;border-radius:99px;backdrop-filter:blur(4px)}
+#grid.spot .tile:first-child{width:min(100%,760px);flex:none}
+#cbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;justify-content:center;background:var(--gl);border-top:1px solid var(--bd);flex:none}
+#cbar button,#cbar select{padding:7px 13px;font-size:13px;width:auto;border-radius:999px}
+#callempty{flex:1;display:grid;place-items:center;text-align:center;padding:24px;color:#a1a1aa}
+#callempty .box{max-width:340px;display:grid;gap:10px}
+/* Floating Mini Call PiP when switched to Map / Room / DM */
+#callpip{position:fixed;right:18px;bottom:84px;z-index:550;width:190px;border-radius:20px;overflow:hidden;background:#111113;border:1px solid var(--bd);box-shadow:0 16px 40px -10px rgba(0,0,0,.55);cursor:pointer;animation:pop .3s var(--ease)}
+#callpip video{width:100%;height:108px;object-fit:cover;display:block;background:#09090b}
+#callpip .pipbar{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--gl);font-size:12px}
+#callpip .pipbar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+#callpip .pipbar button{padding:3px 8px;font-size:12px}
+/* Dedicated Map Window */
+#mapwrap{margin:4px 10px 10px;padding:10px;border-radius:26px;background:var(--gl);border:1px solid var(--bd);gap:8px}
+#mapctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:none}
+#mapctrl select{width:auto;padding:7px 13px;font-size:13px;border-radius:999px}
+#mapctrl button{padding:7px 13px;font-size:13px}
+#mapstatus{font-size:12px;color:var(--mut);margin-left:auto;display:flex;align-items:center;gap:6px}
+#map{flex:1;min-height:180px;border-radius:20px;overflow:hidden;border:1px solid var(--bd);z-index:1;background:var(--gl2)}
+#maplist{display:flex;gap:6px;flex-wrap:wrap;max-height:76px;overflow:auto;flex:none}
+.locchip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:var(--gl2);border:1px solid var(--bd);font-size:12px;cursor:pointer}
+.locchip:hover{border-color:var(--mut)}
+.gmlink{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:var(--gl);border:1px solid var(--bd);color:var(--a1);text-decoration:none;font-size:11px;font-weight:500}
+.gmlink:hover{border-color:var(--a1)}
+.popup-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.popup-links a{color:#2563eb;text-decoration:none;font-weight:500;font-size:12px}
+.popup-links a:hover{text-decoration:underline}
+.mpin{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--a1);color:#fff;font-size:11px;font-weight:600;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.mpin.me{background:var(--ok)}
+/* Dedicated Chat Window (Shared Room & Private DM) */
+#msgs{flex:1;overflow:auto;padding:8px 14px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}
+.m{max-width:min(540px,86%);border-radius:20px 20px 20px 6px;padding:9px 14px;align-self:flex-start;word-break:break-word;animation:rise .32s var(--ease)}
+.m.me{align-self:flex-end;background:var(--ac);color:var(--acf);border-color:var(--ac);border-radius:20px 20px 6px 20px}
+.m small{color:var(--mut);display:block;font-size:11px;margin-bottom:2px}.m.me small{color:inherit;opacity:.6}
+.m img{max-width:100%;max-height:240px;border-radius:14px;cursor:zoom-in;display:block;margin:4px 0}
+.m audio,.m video{max-width:100%;display:block;margin:4px 0;border-radius:14px}
+.m pre{white-space:pre-wrap;margin:4px 0;font-size:12px;max-height:120px;overflow:auto}
+.m a{color:inherit;font-size:13px;opacity:.75}
+#typing{height:16px;padding:0 18px;color:var(--mut);font-size:12px;flex:none}
+#emo{display:flex;gap:2px;padding:0 12px;overflow:auto;animation:rise .25s;flex:none}#emo button{border:0;background:none;font-size:20px;padding:2px 6px}
+.bar{display:flex;gap:6px;align-items:center;margin:4px 10px 10px;padding:6px;border-radius:28px;animation:rise .3s var(--ease);flex:none}
+.bar input[type=text]{flex:1;background:transparent;border:0;min-width:0;box-shadow:none;padding:10px 12px}
+.bar button{padding:9px 15px}
+.bar .pv{flex:1;display:flex;gap:8px;align-items:center;min-width:0;padding-left:10px}
+.pv img,.pv video{height:52px;border-radius:12px}.pv audio{height:36px;max-width:60%}.pv pre{margin:0;max-height:52px;overflow:hidden;font-size:11px}
+.rec{color:#ef4444;font-weight:500;padding-left:12px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:999;padding:12px;animation:fade .25s}
+.modal>div{border-radius:30px;padding:22px;width:100%;max-width:410px;display:grid;gap:12px;max-height:90vh;overflow:auto;animation:pop .4s var(--ease);box-shadow:0 24px 60px -20px var(--sd)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.row input[type=range]{flex:1}.row select{width:auto;padding:8px 14px}
+#zoom{cursor:zoom-out}#zoom>div{background:none;border:0;box-shadow:none;text-align:center}#zoom img{max-width:96vw;max-height:80vh;border-radius:20px}
+.consent-box p{margin:0;color:var(--mut);font-size:13px;line-height:1.55}
+.consent-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+@media(max-width:900px){
+ #side{position:fixed;z-index:600;top:calc(10px + env(safe-area-inset-top));bottom:calc(10px + env(safe-area-inset-bottom));left:10px;margin:0;width:min(82vw,310px);transform:translateX(-120%);opacity:0;transition:transform .45s var(--ease),opacity .3s;box-shadow:0 24px 60px -20px var(--sd)}
+ #side.open{transform:none;opacity:1}
+ #side.open+#scrim{display:block;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.4);animation:fade .3s}
+ #callpip{width:154px;right:12px;bottom:78px}
+ #callpip video{height:86px}
+}
+@media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<div id="login">
+ <div class="box">
+  <div class="lt"><div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><button id="tt" class="th round">🌓</button></div>
+  <h1>P2P Room</h1>
+  <p class="sub">Direct peer-to-peer chat, files, voice notes, video calls, and live map.</p>
+  <label class="lb">Display name</label>
+  <div class="ph"><input type="text" id="name" maxlength="30" autocomplete="off"><span id="phs"></span></div>
+  <button class="chip hide" id="prev"></button>
+  <label class="lb">Room code (optional)</label>
+  <input type="text" id="room" placeholder="Leave blank for shared default room" maxlength="40">
+  <label class="lb">Video quality</label>
+  <select id="q0"><option value="240">Low — 240p (250 kbps)</option><option value="480" selected>Balanced — 480p (500 kbps)</option><option value="720">High — 720p (1.2 Mbps)</option></select>
+  <button class="p" id="join">Enter Room</button>
+  <div class="cap"><span class="dot on" id="capd"></span><span id="capt"></span></div>
+ </div>
+</div>
+
+<div id="app" class="hide">
+ <header>
+  <button id="menu">👥</button><button id="bst" title="Brokers"><span class="dot" id="dot"></span><span id="bn">0/3</span></button><h2 id="title"></h2>
+  <button class="th">🌓</button><button id="gear">⚙</button><button class="d" id="leave">Leave</button>
+ </header>
+ <div id="main">
+  <aside id="side"><b>Peers</b><div id="peers"></div></aside><div id="scrim"></div>
+  <section id="col">
+   <div id="tabs"></div>
+   <div id="inb" class="hide"><span id="inbt" style="flex:1"></span><button class="p" id="acc">Accept</button><button class="d" id="dec">Decline</button></div>
+
+   <!-- Dedicated Audio/Video Call Window -->
+   <div id="callview" class="viewpane hide">
+    <div id="callempty">
+     <div class="box">
+      <b style="color:#fff;font-size:16px">No active call</b>
+      <small>Start an audio 📞 or video 🎥 call with any peer from the Peers panel, and switch freely between Shared Room, Private DMs, Map, and Calls.</small>
+     </div>
+    </div>
+    <div id="grid" class="hide"></div>
+    <div id="cbar" class="hide">
+     <select id="cq"><option value="240">240p</option><option value="480">480p</option><option value="720">720p</option></select>
+     <select id="cp"><option>Fit</option><option>Compact</option><option selected>Balanced</option><option>Large</option><option>Full Width</option></select>
+     <button id="bm">🎤</button><button id="bc">📷</button><button id="bf">🔄</button><button id="bs">🖥</button>
+     <button id="bg">Grid</button><button id="bfs">⛶</button><button class="d" id="bx">Hang up</button>
+    </div>
+   </div>
+
+   <!-- Dedicated Map Window -->
+   <div id="mapwrap" class="viewpane hide">
+    <div id="mapctrl">
+     <button class="p" id="locshare">📍 Share Live Location</button>
+     <button class="d hide" id="locstop">⏹ Stop Sharing</button>
+     <button id="locfit">🎯 Fit Peers</button>
+     <select id="maplayer" title="Map tiles">
+      <option value="sat" selected>Satellite (Esri)</option>
+      <option value="hybrid">Satellite + Labels (Esri)</option>
+      <option value="street">Street (Esri)</option>
+      <option value="osm">OpenStreetMap</option>
+      <option value="topo">OpenTopoMap</option>
+     </select>
+     <div id="mapstatus"><span class="dot" id="locdot"></span><span id="loctxt">Location off</span></div>
+    </div>
+    <div id="map"></div>
+    <div id="maplist"></div>
+   </div>
+
+   <!-- Dedicated Chat Window (Shared Room & Private DMs) -->
+   <div id="chatview" class="viewpane">
+    <div id="msgs"></div>
+    <div id="typing"></div>
+    <div id="emo" class="hide"></div>
+    <div id="recbar" class="bar hide"><span class="rec">● <span id="rt">0:00</span></span><span style="flex:1"></span><button id="rc">Cancel</button><button class="p" id="rs">Stop</button></div>
+    <div id="vpb" class="bar hide"><div class="pv"><audio id="vpa" controls></audio><small id="vpm"></small></div><button id="vd">Discard</button><button class="p" id="vs">Send</button></div>
+    <div id="apb" class="bar hide"><div class="pv" id="apv"></div><button id="ad">Discard</button><button class="p" id="as">Send</button></div>
+    <div class="bar" id="comp">
+     <button id="em">😊</button><button id="att">📎</button><button id="mic">🎙</button>
+     <input type="text" id="txt" placeholder="Message…" autocomplete="off"><button class="p" id="snd">Send</button>
+     <input type="file" id="file" class="hide">
+    </div>
+   </div>
+
+   <!-- Floating PiP Call Overlay when viewing Map / Shared Room / Private DM -->
+   <div id="callpip" class="hide" title="Return to Call window">
+    <video id="pipvid" autoplay playsinline muted></video>
+    <div class="pipbar">
+     <span id="piplbl">In call</span>
+     <button id="pipmute" title="Mute / Unmute">🎤</button>
+     <button class="d" id="pipend" title="Hang up">✕</button>
+    </div>
+   </div>
+  </section>
+ </div>
+</div>
+
+<div id="locconsent" class="modal hide"><div class="consent-box">
+ <b>Share Live Location?</b>
+ <p>Your latitude, longitude, and accuracy will be sent directly over WebRTC peer-to-peer data channels to connected peers in this room every <b>15 seconds</b> while active.</p>
+ <p>You only need to confirm this once. You can stop sharing at any time; location is never sent to MQTT brokers or stored on a server.</p>
+ <div class="consent-actions">
+  <button id="loccancel">Cancel</button>
+  <button class="p" id="locagree">I Consent &amp; Share</button>
+ </div>
+</div></div>
+<div id="set" class="modal hide"><div>
+ <b>Settings</b>
+ <label class="row">Preview voice note before sending<input type="checkbox" id="s_pv"></label>
+ <label class="row">Preview attachments before sending<input type="checkbox" id="s_pa"></label>
+ <div class="row">Video box width <input type="range" id="s_w" min="140" max="440"><span id="s_wl"></span></div>
+ <div class="row">Aspect <select id="s_a" style="width:auto"><option>16:10</option><option>16:9</option><option>4:3</option><option>1:1</option></select></div>
+ <label class="row">Fit whole video (contain)<input type="checkbox" id="s_f"></label>
+ <div class="row">Default quality <select id="s_q" style="width:auto"><option value="240">240p</option><option value="480">480p</option><option value="720">720p</option></select></div>
+ <label class="row">Dark mode<input type="checkbox" id="s_d"></label>
+ <button class="p" id="sc">Close</button>
+</div></div>
+<div id="brk" class="modal hide"><div><b>Connection</b><small style="color:var(--mut)">Brokers only introduce peers. Chat, files, calls and live locations go direct.</small><div id="brl"></div><button class="p" id="brc">Close</button></div></div>
+<div id="zoom" class="modal hide"><div style="background:none;border:0;text-align:center"><img id="zi"><a id="za" style="color:#fff">Save</a></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun2.l.google.com:19302'}],iceCandidatePoolSize:4};
+// Mobile data (CGNAT) usually needs TURN. Add yours:
+// ICE.iceServers.push({urls:'turn:YOUR_HOST:3478',username:'user',credential:'pass'});
+const BROKERS=[['EMQX','wss://broker.emqx.io:8084/mqtt'],['HiveMQ','wss://broker.hivemq.com:8884/mqtt'],['Mosquitto','wss://test.mosquitto.org:8081']];
+const pub=(t,o)=>{const m=JSON.stringify(o);mqs.forEach(c=>c.connected&&c.publish(t,m))};
+const CHUNK=16384,MAXF=16*1024*1024,DEF_ROOM='p2p-mesh-demo-room-94821',LOC_INTERVAL_MS=15000,CONSENT_KEY='p2pmesh_loc_consent_v1';
+const EX=['e.g. Ranchhoddas Shamaldas Chanchad','e.g. Pushpa Raj','e.g. Bareilly Ki Barfi','e.g. Baburao Ganpatrao Apte','e.g. Kill Bill Pandey','e.g. Lucknow Ki Lassi','e.g. Pandit Gangadhar Vidyadhar Mayadhar Omkarnath Shastri'];
+const RES={240:[320,240],480:[640,480],720:[1280,720]};
+const PRE={Fit:[180,'contain'],Compact:[160,false],Balanced:[240,false],Large:[340,false],'Full Width':[440,false]};
+// ---- settings (persisted) ----
+const D={dark:matchMedia('(prefers-color-scheme:dark)').matches,name:'',pv:true,pa:true,w:240,ar:'16:9',contain:false,q:'480',spot:false};
+let S={...D};try{Object.assign(S,JSON.parse(localStorage.getItem('p2pmesh2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('p2pmesh2',JSON.stringify(S))}catch(e){}};
+function applyS(){const r=document.documentElement;r.dataset.theme=S.dark?'dark':'light';r.style.setProperty('--tw',S.w+'px');
+ r.style.setProperty('--ar',S.ar.replace(':','/'));r.style.setProperty('--fit',S.contain?'contain':'cover');
+ $('#s_pv').checked=S.pv;$('#s_pa').checked=S.pa;$('#s_w').value=S.w;$('#s_a').value=S.ar;$('#s_f').checked=S.contain;$('#s_q').value=S.q;$('#s_d').checked=S.dark;
+ $('#s_wl').textContent=S.w+'px';$('#grid').classList.toggle('spot',S.spot);$('#bg').textContent=S.spot?'Spotlight':'Grid';save()}
+document.querySelectorAll('.th').forEach(b=>b.onclick=()=>{S.dark=!S.dark;applyS()});
+const bind=(id,k,t)=>$(id).onchange=$(id).oninput=e=>{S[k]=t=='n'?+e.target.value:t=='b'?e.target.checked:e.target.value;applyS()};
+bind('#s_pv','pv','b');bind('#s_pa','pa','b');bind('#s_w','w','n');bind('#s_a','ar');bind('#s_f','contain','b');bind('#s_q','q');bind('#s_d','dark','b');
+$('#gear').onclick=()=>$('#set').classList.remove('hide');$('#sc').onclick=()=>$('#set').classList.add('hide');
+// ---- sign-in ----
+let pi=0;const phs=$('#phs');
+function ph(){phs.style.display=$('#name').value?'none':'';phs.textContent=EX[pi]}
+setInterval(()=>{if(!$('#app').classList.contains('hide'))return;pi=(pi+1)%EX.length;phs.style.animation='none';void phs.offsetWidth;phs.style.animation='';ph()},3000);
+$('#name').oninput=ph;ph();$('#q0').value=S.q;
+if(S.name){$('#prev').textContent='Use previous: '+S.name;$('#prev').classList.remove('hide');$('#prev').onclick=()=>{$('#name').value=S.name;ph();$('#prev').classList.add('hide')}}
+{const ok=window.isSecureContext&&navigator.mediaDevices&&window.RTCPeerConnection;$('#capt').textContent=ok?'Camera, microphone, live map & P2P data channels ready.':'Chat & map work. Camera, mic & geolocation need HTTPS or localhost.';$('#capd').classList.toggle('on',!!ok)}
+// ---- state ----
+let myId='peer_'+Math.random().toString(36).slice(2,10),myName,base,mqs=[],seen=new Set(),curB='',peers=new Map(),msgs={room:[]},unread={},cur='room',lastChat='room',dms=new Set(),typing={},xfers={},
+ local=null,call=null,streams={},pendingFile=null,rec=null,recChunks,recT0,recTimer,voiceBlob,incoming=null,usedUrls=[],facing='user',shareTr=null,typeT;
+let locConsented=false;try{locConsented=localStorage.getItem(CONSENT_KEY)==='1'}catch(e){}
+let locSharing=false,locTimer=null,myLoc=null,peerLocs=new Map(),lmap=null,lmarkers=new Map(),lbase=null;
+const beep=()=>{try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.15)}catch(e){}};
+// ---- join ----
+$('#join').onclick=()=>{if(!window.isSecureContext||!navigator.mediaDevices)alert('Camera/mic need HTTPS or localhost. Chat works, calls will not.');myName=($('#name').value.trim()||'Anon')+'';S.name=$('#name').value.trim()||S.name;S.q=$('#q0').value;
+ const r=$('#room').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'-').slice(0,40);const room=r||DEF_ROOM;base='webrtc-mesh/'+room;
+ $('#login').classList.add('hide');$('#app').classList.remove('hide');applyS();window._room=r?room:null;
+ if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();
+ BROKERS.forEach(([bn,u])=>{const c=mqtt.connect(u,{clientId:myId+'_'+Math.random().toString(36).slice(2,5),reconnectPeriod:2000,connectTimeout:8000,will:{topic:base+'/presence',payload:JSON.stringify({type:'leave',id:myId}),qos:0}});c.bn=bn;mqs.push(c);
+  const st=()=>{$('#dot').classList.toggle('on',mqs.some(x=>x.connected));renderBrokers()};
+  c.on('connect',()=>{st();c.subscribe([base+'/presence',base+'/signal/'+myId]);alive();peers.forEach(p=>{try{p.pc.restartIce()}catch(e){}})});
+  c.on('close',st);c.on('error',()=>{});
+  c.on('message',(t,m)=>{let j;try{j=JSON.parse(m.toString())}catch(e){return}curB=bn;if(t.endsWith('/presence'))return onPres(j);if(j.mid){if(seen.has(j.mid))return;seen.add(j.mid)}onSig(j)})});
+ setInterval(alive,5000);setInterval(cleanup,4000);setInterval(pingAll,3000);render()};
+const alive=()=>pub(base+'/presence',{type:'alive',id:myId,name:myName});
+const sig=(to,o)=>pub(base+'/signal/'+to,{...o,from:myId,name:myName,mid:Math.random().toString(36).slice(2)+Date.now().toString(36)});
+function onPres(j){if(!j.id||j.id===myId)return;if(j.type==='leave'){if(j.bye)rmPeer(j.id);else{const q=peers.get(j.id);if(q)q.seen=Date.now()-9000}return}if(j.type==='alive'){const n=!peers.has(j.id);const p=mkPeer(j.id,j.name);p.seen=Date.now();p.via.add(curB);if(n){beep();navigator.vibrate&&navigator.vibrate(80);try{document.hidden&&Notification.permission==='granted'&&new Notification((j.name||j.id)+' joined')}catch(e){}}}}
+function cleanup(){const n=Date.now();peers.forEach((p,id)=>{if(n-p.seen>15000)rmPeer(id)})}
+function rmPeer(id){const p=peers.get(id);if(!p)return;try{p.pc.close()}catch(e){}peers.delete(id);delete streams[id];rmPeerMarker(id);if(call)call.set.delete(id);if(call&&!call.set.size&&!call.pending)endCall(false);render();drawGrid()}
+// ---- WebRTC mesh ----
+function mkPeer(id,name){let p=peers.get(id);if(p){if(name)p.name=name;return p}
+ p={id,name:name||id,seen:Date.now(),polite:myId<id,making:false,ignore:false,rtt:null,dc:null,via:new Set()};
+ const pc=p.pc=new RTCPeerConnection(ICE);peers.set(id,p);
+ pc.onicecandidate=e=>e.candidate&&sig(id,{type:'candidate',candidate:e.candidate});
+ pc.onnegotiationneeded=async()=>{try{p.making=true;await pc.setLocalDescription();sig(id,{type:pc.localDescription.type,sdp:pc.localDescription.sdp})}catch(e){}finally{p.making=false}};
+ pc.oniceconnectionstatechange=()=>{if(pc.iceConnectionState==='failed')pc.restartIce()};
+ pc.ondatachannel=e=>setDc(p,e.channel);
+ pc.ontrack=e=>{streams[id]=e.streams[0]||new MediaStream([e.track]);drawGrid()};
+ if(!p.polite)setDc(p,pc.createDataChannel('chat'));
+ if(local)local.getTracks().forEach(t=>pc.addTrack(t,local));
+ render();return p}
+async function onSig(m){const p=m.from&&mkPeer(m.from,m.name);if(!p)return;p.seen=Date.now();p.via.add(curB);const pc=p.pc;
+ try{if(m.type==='candidate'){try{await pc.addIceCandidate(m.candidate)}catch(e){if(!p.ignore)throw e}return}
+  const d={type:m.type,sdp:m.sdp};const coll=d.type==='offer'&&(p.making||pc.signalingState!=='stable');p.ignore=!p.polite&&coll;if(p.ignore)return;
+  await pc.setRemoteDescription(d);if(d.type==='offer'){await pc.setLocalDescription();sig(m.from,{type:pc.localDescription.type,sdp:pc.localDescription.sdp})}}catch(e){console.warn(e)}}
+function setDc(p,dc){p.dc=dc;dc.onopen=()=>{render();if(locSharing&&myLoc)tx(p,{type:'location',senderId:myId,senderName:myName,...myLoc})};
+ dc.onclose=()=>{p.rtt=null;render()};dc.onmessage=e=>{let j;try{j=JSON.parse(e.data)}catch(x){return}onData(p,j)}}
+const ok=p=>p.dc&&p.dc.readyState==='open';
+const tx=(p,o)=>ok(p)&&p.dc.send(JSON.stringify(o));
+const pingAll=()=>peers.forEach(p=>tx(p,{type:'ping',t:Date.now()}));
+window.addEventListener('online',()=>peers.forEach(p=>{try{p.pc.restartIce()}catch(e){}}));
+// ---- incoming data ----
+function onData(p,j){switch(j.type){
+ case'ping':tx(p,{type:'pong',t:j.t});break;
+ case'pong':p.rtt=Date.now()-j.t;renderPeers();break;
+ case'msg':{const th=j.scope==='dm'?p.id:'room';addMsg(th,{from:p.id,name:j.senderName||p.name,text:j.text,ts:Date.now()});break}
+ case'typing':{const th=j.scope==='dm'?p.id:'room';typing[th]=typing[th]||{};clearTimeout(typing[th][p.id]?.t);typing[th][p.id]=j.isTyping?{n:j.senderName||p.name,t:setTimeout(()=>{delete typing[th][p.id];drawTyping()},4000)}:undefined;if(!j.isTyping)delete typing[th][p.id];drawTyping();break}
+ case'location':{if(typeof j.lat==='number'&&typeof j.lng==='number'&&Number.isFinite(j.lat)&&Number.isFinite(j.lng)){peerLocs.set(p.id,{id:p.id,name:j.senderName||p.name,lat:j.lat,lng:j.lng,acc:j.acc||null,ts:j.ts||Date.now()});syncMapMarkers();renderTabs()}break}
+ case'location-stop':{rmPeerMarker(p.id);renderTabs();break}
+ case'file-start':xfers[j.transferId]={m:j,ch:new Array(j.totalChunks),got:0};break;
+ case'file-chunk':{const x=xfers[j.transferId];if(!x)break;if(!x.ch[j.index]){x.ch[j.index]=j.data;x.got++}
+  if(x.got===x.m.totalChunks){delete xfers[j.transferId];const bin=atob(x.ch.join('')),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+   const b=new Blob([u],{type:x.m.mimeType}),url=URL.createObjectURL(b);usedUrls.push(url);
+   addMsg(x.m.scope==='dm'?p.id:'room',{from:p.id,name:x.m.senderName||p.name,file:{name:x.m.fileName,mime:x.m.mimeType,size:x.m.size,url,text:x.m.textPreview},ts:Date.now()})}break}
+ case'call-invite':if(call&&call.set.has(p.id)){acceptFor(p.id)}else{incoming={p,video:j.video!==false};$('#inbt').textContent=(p.name)+' is calling ('+(incoming.video?'video':'audio')+')';$('#inb').classList.remove('hide');navigator.vibrate&&navigator.vibrate([200,100,200])}break;
+ case'call-end':if(incoming&&incoming.p.id===p.id){incoming=null;$('#inb').classList.add('hide')}if(call){call.set.delete(p.id);call.pending&&call.pending.delete(p.id);delete streams[p.id];if(!call.set.size&&!(call.pending&&call.pending.size))endCall(false);drawGrid()}break}}
+function addMsg(th,m){(msgs[th]=msgs[th]||[]).push(m);if(th!=='room')dms.add(th);if(th!==cur&&m.from!==myId)unread[th]=(unread[th]||0)+1;render()}
+// ---- live location & map (Leaflet + Free Keyless Maps + Google Maps Redirect) ----
+const LAYERS={
+ sat:()=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'}),
+ hybrid:()=>L.layerGroup([
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'}),
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,pane:'overlayPane'})
+ ]),
+ street:()=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'}),
+ osm:()=>L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}),
+ topo:()=>L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenTopoMap (CC-BY-SA)'})
+};
+let tileErrCount=0;
+function gmapsPinUrl(lat,lng){return`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat+','+lng)}`}
+function gmapsDirUrl(lat,lng){const dest=encodeURIComponent(lat+','+lng);
+ return(locSharing&&myLoc)?`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(myLoc.lat+','+myLoc.lng)}&destination=${dest}`:`https://www.google.com/maps/dir/?api=1&destination=${dest}`}
+function ensureMap(){if(lmap||!window.L)return;
+ lmap=L.map('map',{zoomControl:true}).setView([22.5726,88.3639],12);
+ setBaseLayer($('#maplayer').value||'sat');
+ syncMapMarkers()}
+function setBaseLayer(k){if(!lmap)return;if(lbase)lmap.removeLayer(lbase);tileErrCount=0;
+ const key=LAYERS[k]?k:'sat';$('#maplayer').value=key;
+ lbase=LAYERS[key]().addTo(lmap);
+ const watchLayers=typeof lbase.getLayers==='function'?lbase.getLayers():[lbase];
+ watchLayers.forEach(tl=>tl.on&&tl.on('tileerror',()=>{tileErrCount++;if(key!=='sat'&&key!=='hybrid'&&tileErrCount>=4){$('#maplayer').value='sat';setBaseLayer('sat')}}))}
+$('#maplayer').onchange=e=>setBaseLayer(e.target.value);
+function pinIcon(label,mine){const ch=(label||'?').trim().slice(0,2).toUpperCase();
+ return L.divIcon({className:'',html:`<div class="mpin ${mine?'me':''}">${esc(ch)}</div>`,iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-14]})}
+function upsertMarker(key,label,loc,mine){if(!lmap)return;
+ const pinUrl=gmapsPinUrl(loc.lat,loc.lng);
+ const dirLink=!mine?`<a href="${gmapsDirUrl(loc.lat,loc.lng)}" target="_blank" rel="noopener">🧭 Directions</a>`:'';
+ const txt=`<b>${esc(label)}</b>${mine?' (You)':''}<br><small>${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}${loc.acc?' · ±'+Math.round(loc.acc)+'m':''}</small><br><small>Updated ${new Date(loc.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</small><div class="popup-links"><a href="${pinUrl}" target="_blank" rel="noopener">↗ Google Maps</a>${dirLink}</div>`;
+ let mk=lmarkers.get(key);
+ if(!mk){mk=L.marker([loc.lat,loc.lng],{icon:pinIcon(label,mine)}).addTo(lmap).bindPopup(txt);lmarkers.set(key,mk)}
+ else{mk.setLatLng([loc.lat,loc.lng]);mk.setIcon(pinIcon(label,mine));mk.setPopupContent(txt)}}
+function rmPeerMarker(id){peerLocs.delete(id);const mk=lmarkers.get(id);if(mk&&lmap){lmap.removeLayer(mk)}lmarkers.delete(id);syncMapMarkers()}
+function syncMapMarkers(){if(lmap){if(locSharing&&myLoc)upsertMarker('me',myName||'You',myLoc,true);
+  else{const m=lmarkers.get('me');if(m)lmap.removeLayer(m);lmarkers.delete('me')}
+  peerLocs.forEach((v,id)=>upsertMarker(id,v.name,v,false))}
+ renderLocList();updateLocUi()}
+function renderLocList(){const items=[];
+ if(locSharing&&myLoc){items.push(`<span class="locchip" data-k="me"><span class="dot on"></span><b>${esc(myName||'You')}</b><small>${myLoc.lat.toFixed(4)}, ${myLoc.lng.toFixed(4)}</small><a class="gmlink" href="${gmapsPinUrl(myLoc.lat,myLoc.lng)}" target="_blank" rel="noopener">↗ Google Maps</a></span>`)}
+ peerLocs.forEach((v,id)=>{items.push(`<span class="locchip" data-k="${id}"><span class="dot on"></span><b>${esc(v.name)}</b><small>${v.lat.toFixed(4)}, ${v.lng.toFixed(4)}</small><a class="gmlink" href="${gmapsPinUrl(v.lat,v.lng)}" target="_blank" rel="noopener">↗ Google Maps</a><a class="gmlink" href="${gmapsDirUrl(v.lat,v.lng)}" target="_blank" rel="noopener">🧭</a></span>`)});
+ $('#maplist').innerHTML=items.join('')||'<small style="color:var(--mut)">No active live locations shared yet.</small>'}
+$('#maplist').onclick=e=>{if(e.target.closest('a'))return;const c=e.target.closest('.locchip');if(!c||!lmap)return;const k=c.dataset.k;const loc=k==='me'?myLoc:peerLocs.get(k);if(loc){lmap.setView([loc.lat,loc.lng],Math.max(lmap.getZoom(),15));lmarkers.get(k)?.openPopup()}};
+$('#locfit').onclick=()=>{if(!lmap)return;const pts=[];if(locSharing&&myLoc)pts.push([myLoc.lat,myLoc.lng]);peerLocs.forEach(v=>pts.push([v.lat,v.lng]));
+ if(!pts.length)return;if(pts.length===1)lmap.setView(pts[0],15);else lmap.fitBounds(pts,{padding:[36,36]})};
+function updateLocUi(){$('#locshare').classList.toggle('hide',locSharing);$('#locstop').classList.toggle('hide',!locSharing);
+ $('#locdot').classList.toggle('on',locSharing||peerLocs.size>0);
+ if(locSharing){$('#loctxt').textContent='Sharing every 15s'+(myLoc?' · ±'+Math.round(myLoc.acc||0)+'m':'')}
+ else{$('#loctxt').textContent=peerLocs.size?peerLocs.size+' peer'+(peerLocs.size>1?'s':'')+' sharing':'Location off'}}
+function readPosition(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('Geolocation unsupported'));
+ navigator.geolocation.getCurrentPosition(pos=>res({lat:pos.coords.latitude,lng:pos.coords.longitude,acc:pos.coords.accuracy,ts:Date.now()}),rej,{enableHighAccuracy:true,timeout:10000,maximumAge:12000})})}
+async function broadcastLocationOnce(){if(!locSharing)return;try{const loc=await readPosition();if(!locSharing)return;myLoc=loc;
+ const payload={type:'location',senderId:myId,senderName:myName,...loc};peers.forEach(p=>tx(p,payload));
+ if(lmap&&!lmarkers.has('me')&&cur==='map')lmap.setView([loc.lat,loc.lng],15);syncMapMarkers()}catch(e){if(locSharing)$('#loctxt').textContent='Location error: '+(e.message||'permission denied')}}
+function startLocationSharing(){if(locSharing)return;locSharing=true;updateLocUi();broadcastLocationOnce();
+ locTimer=setInterval(broadcastLocationOnce,LOC_INTERVAL_MS)}
+function stopLocationSharing(notify=true){const was=locSharing;locSharing=false;clearInterval(locTimer);locTimer=null;myLoc=null;
+ if(notify&&was)peers.forEach(p=>tx(p,{type:'location-stop',senderId:myId}));syncMapMarkers()}
+$('#locshare').onclick=()=>{if(!navigator.geolocation)return alert('Geolocation is not supported in this browser.');
+ if(locConsented)return startLocationSharing();$('#locconsent').classList.remove('hide')};
+$('#loccancel').onclick=()=>$('#locconsent').classList.add('hide');
+$('#locagree').onclick=()=>{$('#locconsent').classList.add('hide');locConsented=true;try{localStorage.setItem(CONSENT_KEY,'1')}catch(e){}startLocationSharing()};
+$('#locstop').onclick=()=>stopLocationSharing(true);
+// ---- sending (always targets active chat thread: Shared Room or Private DM) ----
+const activeChat=()=>cur==='room'||cur==='map'||cur==='call'?(cur==='room'?'room':lastChat):cur;
+const scope=()=>activeChat()==='room'?{scope:'room',targetId:null}:{scope:'dm',targetId:activeChat()};
+const targets=()=>activeChat()==='room'?[...peers.values()]:[peers.get(activeChat())].filter(Boolean);
+function sendText(){const t=$('#txt').value.trim();if(!t)return;const th=activeChat();const o={type:'msg',...scope(),senderId:myId,senderName:myName,text:t};targets().forEach(p=>tx(p,o));addMsg(th,{from:myId,name:myName,text:t,ts:Date.now()});$('#txt').value='';sendTyping(false)}
+function sendTyping(b){const o={type:'typing',...scope(),senderId:myId,senderName:myName,isTyping:b};targets().forEach(p=>tx(p,o))}
+$('#txt').oninput=()=>{sendTyping(true);clearTimeout(typeT);typeT=setTimeout(()=>sendTyping(false),2000)};
+$('#txt').onkeydown=e=>{if(e.key==='Enter')sendText()};$('#snd').onclick=sendText;
+async function sendFile(file,name){if(file.size>MAXF)return alert('Max file size is 16 MB');name=name||file.name;const th=activeChat();
+ const b64=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]||'');f.readAsDataURL(file)});
+ const chunks=[];for(let i=0;i<b64.length;i+=CHUNK)chunks.push(b64.slice(i,i+CHUNK));if(!chunks.length)chunks.push('');
+ const id='tx_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),sc=scope(),mime=file.type||'application/octet-stream';
+ let tp='';if(mime.startsWith('text/'))tp=(await file.slice(0,400).text());
+ const T=targets();T.forEach(p=>tx(p,{type:'file-start',transferId:id,...sc,senderId:myId,senderName:myName,fileName:name,mimeType:mime,size:file.size,totalChunks:chunks.length,textPreview:tp}));
+ for(let i=0;i<chunks.length;i++){T.forEach(p=>tx(p,{type:'file-chunk',transferId:id,...sc,senderId:myId,index:i,data:chunks[i]}));
+  while(T.some(p=>ok(p)&&p.dc.bufferedAmount>1e6))await new Promise(r=>setTimeout(r,30))}
+ const url=URL.createObjectURL(file);usedUrls.push(url);addMsg(th,{from:myId,name:myName,file:{name,mime,size:file.size,url,text:tp},ts:Date.now()})}
+// attachments
+$('#att').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>MAXF)return alert('Max file size is 16 MB');
+ if(!S.pa)return sendFile(f);pendingFile=f;const u=URL.createObjectURL(f);usedUrls.push(u);const m=f.type;
+ $('#apv').innerHTML=(m.startsWith('image/')?`<img src="${u}">`:m.startsWith('audio/')?`<audio controls src="${u}"></audio>`:m.startsWith('video/')?`<video muted src="${u}"></video>`:`<span>📄</span>`)+`<small>${esc(f.name)} · ${(f.size/1024).toFixed(1)} KB</small>`;
+ if(m.startsWith('text/'))f.slice(0,300).text().then(t=>$('#apv').insertAdjacentHTML('beforeend',`<pre>${esc(t)}</pre>`));
+ $('#apb').classList.remove('hide')};
+const clrA=()=>{pendingFile=null;$('#apv').innerHTML='';$('#apb').classList.add('hide')};
+$('#ad').onclick=clrA;$('#as').onclick=()=>{const f=pendingFile;clrA();f&&sendFile(f)};
+// voice notes
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+$('#mic').onclick=async()=>{try{const st=await navigator.mediaDevices.getUserMedia({audio:true});recChunks=[];rec=new MediaRecorder(st);rec.ondataavailable=e=>recChunks.push(e.data);rec._st=st;rec.start();recT0=Date.now();
+ $('#recbar').classList.remove('hide');$('#comp').classList.add('hide');recTimer=setInterval(()=>$('#rt').textContent=fmt((Date.now()-recT0)/1e3),500)}catch(e){alert('Microphone permission needed')}};
+function stopRec(keep){return new Promise(res=>{clearInterval(recTimer);$('#recbar').classList.add('hide');$('#comp').classList.remove('hide');if(!rec)return res();const r=rec;rec=null;
+ r.onstop=()=>{r._st.getTracks().forEach(t=>t.stop());res(keep?new Blob(recChunks,{type:r.mimeType||'audio/webm'}):null)};try{r.stop()}catch(e){res()}})}
+$('#rc').onclick=()=>stopRec(false);
+$('#rs').onclick=async()=>{const dur=(Date.now()-recT0)/1e3,b=await stopRec(true);if(!b)return;const f=new File([b],'voice_note_'+Date.now()+'.webm',{type:b.type});
+ if(!S.pv)return sendFile(f);voiceBlob=f;const u=URL.createObjectURL(f);usedUrls.push(u);$('#vpa').src=u;$('#vpm').textContent=fmt(dur)+' · '+(f.size/1024).toFixed(1)+' KB';$('#vpb').classList.remove('hide')};
+const clrV=()=>{const a=$('#vpa');a.pause();a.removeAttribute('src');a.load();voiceBlob=null;$('#vpb').classList.add('hide')};
+$('#vd').onclick=clrV;$('#vs').onclick=()=>{const f=voiceBlob;clrV();f&&sendFile(f)};
+// emoji
+$('#emo').innerHTML=['😀','😂','😍','👍','🙏','🎉','🔥','😢','😮','❤️'].map(e=>`<button>${e}</button>`).join('');
+$('#emo').onclick=e=>{if(e.target.tagName==='BUTTON'){$('#txt').value+=e.target.textContent;$('#txt').focus()}};
+// ---- render & window switching ----
+function render(){renderPeers();renderTabs();syncViews();renderMsgs();drawTyping();updateLocUi();
+ const dmName=peers.get(cur)?.name||'Private DM';
+ $('#title').textContent=cur==='call'?'Audio / Video Call':cur==='map'?'Live Map':cur==='room'?(window._room?'# '+window._room:'Shared Room'):dmName;
+ $('#txt').placeholder=cur==='room'?'Message shared room…':'Private message to '+dmName+'…'}
+function syncViews(){const isCall=cur==='call',isMap=cur==='map',isChat=!isCall&&!isMap;
+ $('#callview').classList.toggle('hide',!isCall);
+ $('#mapwrap').classList.toggle('hide',!isMap);
+ $('#chatview').classList.toggle('hide',!isChat);
+ $('#callempty').classList.toggle('hide',!!call);
+ $('#grid').classList.toggle('hide',!call);
+ $('#cbar').classList.toggle('hide',!call);
+ if(!isChat)$('#emo').classList.add('hide');
+ if(isMap){ensureMap();setTimeout(()=>lmap&&lmap.invalidateSize(),60)}
+ syncCallPip()}
+function syncCallPip(){const show=!!call&&cur!=='call';
+ $('#callpip').classList.toggle('hide',!show);
+ if(!show)return;
+ const remoteIds=Object.keys(streams);
+ const firstStream=remoteIds.length?streams[remoteIds[0]]:local;
+ const pv=$('#pipvid');
+ if(firstStream&&pv.srcObject!==firstStream){pv.srcObject=firstStream;pv.play().catch(()=>{})}
+ pv.classList.toggle('hide',!firstStream||!firstStream.getVideoTracks().length);
+ const peerLabel=remoteIds.length?(peers.get(remoteIds[0])?.name||'Peer')+(remoteIds.length>1?' +'+(remoteIds.length-1):''):'Calling…';
+ $('#piplbl').textContent='🎥 '+peerLabel;
+ const at=local?.getAudioTracks()[0];
+ $('#pipmute').textContent=at&&!at.enabled?'🔇':'🎤'}
+$('#callpip').onclick=e=>{if(e.target.closest('button'))return;openT('call')};
+$('#pipmute').onclick=e=>{e.stopPropagation();$('#bm').click();syncCallPip()};
+$('#pipend').onclick=e=>{e.stopPropagation();endCall(true)};
+function renderBrokers(){const on=mqs.filter(c=>c.connected).length;$('#bn').textContent=on+'/'+BROKERS.length;
+ const L=[...peers.values()];$('#brl').innerHTML=BROKERS.map(([n,u])=>{const c=mqs.find(x=>x.bn===n),up=c&&c.connected,k=L.filter(p=>p.via.has(n)).length;
+  return`<div class="br"><span class="dot ${up?'on':''}"></span><div class="pn"><b>${n}</b><small>${esc(u.replace('wss://','').split('/')[0])}</small></div><span class="rtt">${up?'connected':'offline'} · ${k} peer${k==1?'':'s'}</span></div>`}).join('')+
+  `<div class="br"><span class="dot on"></span><div class="pn"><b>Direct P2P</b><small>chat, files, calls, map</small></div><span class="rtt">${L.filter(ok).length} linked</span></div>`}
+function renderPeers(){renderBrokers();const tot=Object.values(unread).reduce((a,b)=>a+b,0);$('#menu').textContent='👥 '+peers.size+(tot?' · '+tot:'');
+ $('#peers').innerHTML=[...peers.values()].map(p=>`<div class="peer"><div class="pn"><b>${esc(p.name)}</b><small>via ${[...p.via].join(' · ')||'…'}</small></div><span class="rtt">${ok(p)?(p.rtt!=null?p.rtt+'ms':'…'):'—'}</span>${unread[p.id]?`<span class="badge">${unread[p.id]}</span>`:''}<button data-a="dm" data-i="${p.id}">DM</button><button data-a="au" data-i="${p.id}">📞</button><button data-a="vi" data-i="${p.id}">🎥</button></div>`).join('')||'<small>Waiting for peers…</small>'}
+$('#peers').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.i;$('#side').classList.remove('open');if(b.dataset.a==='dm')openT(id);else startCall(id,b.dataset.a==='vi')};
+function renderTabs(){const callBadge=call?' <span class="badge live">LIVE</span>':'';
+ const mapBadge=peerLocs.size?` <span class="badge">${peerLocs.size}</span>`:'';
+ const list=[['room','💬 Shared Room'],['map','🗺 Map'+mapBadge],['call','🎥 Call'+callBadge],...[...dms].map(i=>[i,'🔒 '+(peers.get(i)?.name||i)])];
+ $('#tabs').innerHTML=list.map(([i,n])=>`<button data-t="${i}" class="${i===cur?'on':''}">${n}${unread[i]?`<span class="badge">${unread[i]}</span>`:''}</button>`).join('')}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');b&&openT(b.dataset.t)};
+function openT(t){cur=t;if(t!=='map'&&t!=='call'){lastChat=t;if(t!=='room')dms.add(t);unread[t]=0}render();if(t!=='map'&&t!=='call')$('#msgs').scrollTop=1e9}
+$('#menu').onclick=()=>$('#side').classList.toggle('open');$('#scrim').onclick=()=>$('#side').classList.remove('open');$('#bst').onclick=()=>{renderBrokers();$('#brk').classList.remove('hide')};$('#brc').onclick=()=>$('#brk').classList.add('hide');$('#em').onclick=()=>$('#emo').classList.toggle('hide');
+function renderMsgs(){if(cur==='map'||cur==='call')return;const el=$('#msgs'),near=el.scrollHeight-el.scrollTop-el.clientHeight<80;
+ el.innerHTML=(msgs[cur]||[]).map(m=>{let b='';if(m.text)b=esc(m.text);const f=m.file;
+  if(f){const vn=f.name.startsWith('voice_note');b=(vn?'🎙 Voice note':'📎 '+esc(f.name))+` <small>${(f.size/1024).toFixed(1)} KB</small>`;
+   if(f.mime.startsWith('image/'))b+=`<img src="${f.url}" data-z="${f.url}" data-n="${esc(f.name)}">`;else if(f.mime.startsWith('audio/'))b+=`<audio controls src="${f.url}"></audio>`;else if(f.mime.startsWith('video/'))b+=`<video controls playsinline src="${f.url}"></video>`;
+   if(f.text)b+=`<pre>${esc(f.text)}</pre>`;b+=`<a href="${f.url}" download="${esc(f.name)}">⬇ Save</a>`}
+  return`<div class="m ${m.from===myId?'me':''}"><small>${esc(m.name)} · ${new Date(m.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</small>${b}</div>`}).join('');
+ if(near)el.scrollTop=1e9}
+$('#msgs').onclick=e=>{const z=e.target.dataset.z;if(z){$('#zi').src=z;$('#za').href=z;$('#za').download=e.target.dataset.n;$('#za').textContent='⬇ Save';$('#zoom').classList.remove('hide')}};
+$('#zoom').onclick=e=>{if(e.target.id!=='za')$('#zoom').classList.add('hide')};
+function drawTyping(){if(cur==='map'||cur==='call')return;const t=typing[cur]||{},n=Object.values(t).filter(Boolean).map(x=>x.n);$('#typing').textContent=n.length?n.join(', ')+' typing…':''}
+// ---- calls ----
+async function getMedia(video){if(local)return local;try{local=await navigator.mediaDevices.getUserMedia({audio:true,video:video?{width:RES[S.q][0],height:RES[S.q][1],facingMode:facing}:false})}catch(e){alert('Camera/mic permission denied');throw e}return local}
+function attach(p){if(!local)return;const have=p.pc.getSenders().map(s=>s.track);local.getTracks().forEach(t=>{if(!have.includes(t))p.pc.addTrack(t,local)})}
+async function startCall(id,video){const p=peers.get(id);if(!p||!ok(p))return alert('Peer not connected yet');await getMedia(video);call=call||{video,set:new Set(),pending:new Set()};call.pending.add(id);attach(p);tx(p,{type:'call-invite',senderId:myId,senderName:myName,video});showStage();
+ setTimeout(()=>{if(call&&call.pending.has(id)){call.pending.delete(id);if(!call.set.size&&!call.pending.size)endCall(false)}},45000)}
+async function acceptFor(id){const p=peers.get(id);call=call||{video:true,set:new Set(),pending:new Set()};call.set.add(id);call.pending.delete(id);attach(p);showStage()}
+$('#acc').onclick=async()=>{const i=incoming;incoming=null;$('#inb').classList.add('hide');if(!i)return;await getMedia(i.video);call=call||{video:i.video,set:new Set(),pending:new Set()};call.set.add(i.p.id);attach(i.p);showStage()};
+$('#dec').onclick=()=>{if(incoming)tx(incoming.p,{type:'call-end',senderId:myId});incoming=null;$('#inb').classList.add('hide')};
+function showStage(){if(call&&!call.wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{call?call.wl=w:w.release()}).catch(()=>{});cur='call';$('#cq').value=S.q;render();drawGrid()}
+function drawGrid(){if(!call){syncCallPip();return}streams&&Object.keys(streams).forEach(id=>call.pending&&call.pending.delete(id)&&call.set.add(id));
+ const g=$('#grid');const all=[['me',local,'You',true],...Object.keys(streams).map(id=>[id,streams[id],peers.get(id)?.name||id,false])];
+ g.innerHTML='';all.forEach(([id,s,n,mine])=>{const t=document.createElement('div');t.className='tile';t.innerHTML=`<video autoplay playsinline ${mine?'muted':''}></video><i>${esc(n)}</i>`;const v=t.firstChild;v.srcObject=s;v.play().catch(()=>{t.onclick=()=>v.play()});if(mine)v.style.transform=facing==='user'?'scaleX(-1)':'';g.appendChild(t)});
+ if(all.length>1)g.insertBefore(g.children[all.length-1],g.firstChild);
+ syncCallPip()}
+function endCall(notify=true){if(notify&&call){peers.forEach(p=>tx(p,{type:'call-end',senderId:myId}))}
+ if(local){local.getTracks().forEach(t=>t.stop());peers.forEach(p=>p.pc.getSenders().forEach(s=>{if(s.track&&local.getTracks().includes(s.track)){try{p.pc.removeTrack(s)}catch(e){}}}))}
+ call&&call.wl&&call.wl.release&&call.wl.release();local=null;shareTr&&shareTr.stop();shareTr=null;call=null;streams={};$('#grid').innerHTML='';if(cur==='call')cur=lastChat||'room';render()}
+$('#bx').onclick=()=>endCall(true);
+$('#bm').onclick=()=>{const t=local?.getAudioTracks()[0];if(t){t.enabled=!t.enabled;$('#bm').textContent=t.enabled?'🎤':'🔇';syncCallPip()}};
+$('#bc').onclick=()=>{const t=local?.getVideoTracks()[0];if(t){t.enabled=!t.enabled;$('#bc').textContent=t.enabled?'📷':'🚫'}};
+async function swapVideo(nt){peers.forEach(p=>{const s=p.pc.getSenders().find(s=>s.track&&s.track.kind==='video');s&&s.replaceTrack(nt)});const old=local.getVideoTracks()[0];if(old&&old!==nt){local.removeTrack(old);if(old!==shareTr)old.stop()}local.addTrack(nt);drawGrid()}
+$('#bf').onclick=async()=>{if(!local)return;facing=facing==='user'?'environment':'user';try{const o=local.getVideoTracks()[0];if(o&&o!==shareTr)o.stop();const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:RES[S.q][0],height:RES[S.q][1]}});await swapVideo(s.getVideoTracks()[0])}catch(e){alert('Cannot switch camera')}};
+$('#bs').onclick=async()=>{if(!local)return;try{if(shareTr){shareTr.stop();shareTr=null;const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});return swapVideo(s.getVideoTracks()[0])}
+ const d=await navigator.mediaDevices.getDisplayMedia({video:true});shareTr=d.getVideoTracks()[0];shareTr.onended=()=>{if(shareTr){shareTr=null;$('#bf').click();facing=facing==='user'?'environment':'user'}};await swapVideo(shareTr)}catch(e){}};
+$('#cq').onchange=async e=>{S.q=e.target.value;applyS();const t=local?.getVideoTracks()[0];if(t&&t!==shareTr)try{await t.applyConstraints({width:RES[S.q][0],height:RES[S.q][1]})}catch(x){}};
+$('#cp').onchange=e=>{const [w,f]=PRE[e.target.value];S.w=w;S.contain=f==='contain';applyS()};
+$('#bg').onclick=()=>{S.spot=!S.spot;applyS()};
+$('#bfs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():$('#callview').requestFullscreen?.()};
+// ---- leave / back ----
+async function leave(){if(!confirm('Leave room?'))return;stopLocationSharing(true);pub(base+'/presence',{type:'leave',id:myId,bye:true});await new Promise(r=>setTimeout(r,250));
+ await stopRec(false);endCall(true);peers.forEach(p=>{try{p.pc.close()}catch(e){}});mqs.forEach(c=>{try{c.end(true)}catch(e){}});usedUrls.forEach(u=>URL.revokeObjectURL(u));location.reload()}
+$('#leave').onclick=leave;
+history.pushState({},'');addEventListener('popstate',()=>{history.pushState({},'');
+ if(!$('#locconsent').classList.contains('hide'))return $('#locconsent').classList.add('hide');
+ if(!$('#zoom').classList.contains('hide'))return $('#zoom').classList.add('hide');if(!$('#brk').classList.contains('hide'))return $('#brk').classList.add('hide');if(!$('#set').classList.contains('hide'))return $('#set').classList.add('hide');
+ if($('#side').classList.contains('open'))return $('#side').classList.remove('open');if(document.fullscreenElement)return document.exitFullscreen();
+ if(cur!=='room')return openT('room');
+ if(!$('#app').classList.contains('hide'))leave()});
+addEventListener('beforeunload',()=>{try{stopLocationSharing(true);pub(base+'/presence',{type:'leave',id:myId,bye:true})}catch(e){}});
+if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)$('#bs').classList.add('hide');
+applyS();
+</script></body></html>

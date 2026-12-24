@@ -1,0 +1,6 @@
+{
+  "name": "P2P Room",
+  "description": "Direct peer-to-peer rooms for video calls, voice notes, file sharing, messaging, and live location maps.",
+  "requestFramePermissions": ["camera", "microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,842 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Check, Download, Link2, QrCode, ShieldCheck, X } from 'lucide-react';
+import {
+  CF_LIMITS,
+  CF_SIGNAL_HOST,
+  CF_TURN_ENABLED,
+  getSignalingOption,
+  LOCATION_INTERVALS,
+  RES_MAP,
+  VIDEO_QUALITIES,
+  type AspectRatio,
+  type BrokerStatus,
+  type CfConnectionState,
+  type PeerInfo,
+  type Settings,
+  type SignalingMode,
+  type ToastItem,
+  type TurnStatus,
+} from '../types';
+import { computePeerSas, computeRoomSas, type SasFingerprint } from '../crypto';
+import { formatIntervalLabel } from '../utils';
+import { Switch } from './Switch';
+
+export function ModalShell({
+  title,
+  subtitle,
+  maxWidthClass = 'max-w-[430px]',
+  onClose,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  maxWidthClass?: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-[900] grid place-items-center bg-black/45 backdrop-blur-[3px] p-4 animate-fade-in"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className={`w-full ${maxWidthClass} max-h-[88dvh] overflow-y-auto thin-scroll rounded-3xl bg-white dark:bg-[#111216] border border-zinc-200 dark:border-zinc-800 p-6 text-zinc-950 dark:text-[#F4F5F7] shadow-2xl shadow-black/25 dark:shadow-black/65 animate-pop-in`}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="font-display text-lg font-semibold tracking-tight">{title}</h2>
+            {subtitle && (
+              <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                {subtitle}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+          >
+            <X className="h-4 w-4" strokeWidth={1.85} />
+          </button>
+        </div>
+        <div className="mt-5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+const ASPECTS: AspectRatio[] = ['16:10', '16:9', '4:3', '1:1'];
+
+export function SettingsModal({
+  settings,
+  locConsented,
+  onUpdate,
+  onResetLocConsent,
+  onClose,
+}: {
+  settings: Settings;
+  locConsented: boolean;
+  onUpdate: (patch: Partial<Settings>) => void;
+  onResetLocConsent: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <ModalShell title="Settings" subtitle="Preferences are saved locally in this browser." onClose={onClose}>
+      <div className="space-y-6">
+        {/* Messaging */}
+        <section className="space-y-3.5">
+          <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Messaging</h3>
+          <div className="flex items-center justify-between gap-4">
+            <label htmlFor="set-pv" className="text-sm text-zinc-800 dark:text-zinc-200 cursor-pointer">
+              Preview voice note before sending
+            </label>
+            <Switch id="set-pv" checked={settings.pv} onChange={(pv) => onUpdate({ pv })} />
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <label htmlFor="set-pa" className="text-sm text-zinc-800 dark:text-zinc-200 cursor-pointer">
+              Preview attachments before sending
+            </label>
+            <Switch id="set-pa" checked={settings.pa} onChange={(pa) => onUpdate({ pa })} />
+          </div>
+        </section>
+
+        {/* Video stage */}
+        <section className="space-y-4 pt-5 border-t border-zinc-200/80 dark:border-zinc-800/80">
+          <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Video stage</h3>
+
+          <div>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 mb-2">
+              <span className="text-sm text-zinc-800 dark:text-zinc-200">Default quality</span>
+              <span className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+                {RES_MAP[settings.q].detail}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 min-[340px]:grid-cols-4 gap-1 rounded-xl bg-zinc-100 dark:bg-[#1A1C22] p-1">
+              {VIDEO_QUALITIES.map((q) => {
+                const active = settings.q === q;
+                return (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => onUpdate({ q })}
+                    className={`min-h-[42px] px-1.5 py-1 rounded-lg flex flex-col items-center justify-center leading-tight cursor-pointer transition-colors ${
+                      active
+                        ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-100 dark:text-zinc-950'
+                        : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                    }`}
+                  >
+                    <span className="text-xs font-medium tabular-nums">{RES_MAP[q].label}</span>
+                    <span
+                      className={`mt-0.5 text-[10px] tabular-nums ${
+                        active
+                          ? 'text-zinc-600 dark:text-zinc-700'
+                          : 'text-zinc-500 dark:text-zinc-400'
+                      }`}
+                    >
+                      {RES_MAP[q].bitrateLabel}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-4">
+            <label htmlFor="set-auto" className="text-sm text-zinc-800 dark:text-zinc-200 cursor-pointer">
+              Adaptive auto-grid
+            </label>
+            <Switch
+              id="set-auto"
+              checked={settings.autoGrid !== false}
+              onChange={(autoGrid) => onUpdate({ autoGrid })}
+            />
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between text-sm mb-2">
+              <label htmlFor="set-w" className="text-zinc-800 dark:text-zinc-200">
+                Custom tile width
+              </label>
+              <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                {settings.w} px
+              </span>
+            </div>
+            <input
+              id="set-w"
+              type="range"
+              min={140}
+              max={440}
+              value={settings.w}
+              onChange={(e) => onUpdate({ w: Number(e.target.value), autoGrid: false })}
+              className="w-full accent-zinc-950 dark:accent-zinc-100 cursor-pointer"
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-4">
+            <label htmlFor="set-ar" className="text-sm text-zinc-800 dark:text-zinc-200">
+              Custom aspect ratio
+            </label>
+            <select
+              id="set-ar"
+              value={settings.ar}
+              onChange={(e) => onUpdate({ ar: e.target.value as AspectRatio, autoGrid: false })}
+              className="h-9 rounded-xl border border-zinc-200 bg-[#F6F7F8] px-3 text-xs font-medium text-zinc-950 outline-none dark:border-zinc-800 dark:bg-[#1A1C22] dark:text-zinc-100 cursor-pointer"
+            >
+              {ASPECTS.map((ar) => (
+                <option key={ar} value={ar} className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100">
+                  {ar}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center justify-between gap-4">
+            <label htmlFor="set-fit" className="text-sm text-zinc-800 dark:text-zinc-200 cursor-pointer">
+              Fit whole video (contain)
+            </label>
+            <Switch
+              id="set-fit"
+              checked={settings.contain}
+              onChange={(contain) => onUpdate({ contain })}
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-4">
+            <label htmlFor="set-pip" className="text-sm text-zinc-800 dark:text-zinc-200 cursor-pointer">
+              Floating mini video while browsing
+            </label>
+            <Switch
+              id="set-pip"
+              checked={settings.pip !== false}
+              onChange={(pip) => onUpdate({ pip })}
+            />
+          </div>
+        </section>
+
+        {/* Live location */}
+        <section className="space-y-3.5 pt-5 border-t border-zinc-200/80 dark:border-zinc-800/80">
+          <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Live location</h3>
+          <div className="flex items-center justify-between gap-4">
+            <label htmlFor="set-loc-int" className="text-sm text-zinc-800 dark:text-zinc-200">
+              Update interval
+            </label>
+            <select
+              id="set-loc-int"
+              value={settings.locInterval}
+              onChange={(e) => onUpdate({ locInterval: Number(e.target.value) })}
+              className="h-9 rounded-xl border border-zinc-200 bg-[#F6F7F8] px-3 text-xs font-medium tabular-nums text-zinc-950 outline-none dark:border-zinc-800 dark:bg-[#1A1C22] dark:text-zinc-100 cursor-pointer"
+            >
+              {LOCATION_INTERVALS.map((opt) => (
+                <option
+                  key={opt.seconds}
+                  value={opt.seconds}
+                  className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100"
+                >
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          {locConsented && (
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-sm text-zinc-800 dark:text-zinc-200">Location consent saved</span>
+              <button
+                type="button"
+                onClick={onResetLocConsent}
+                className="text-xs font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100 underline underline-offset-4 cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+          )}
+        </section>
+
+        {/* Appearance */}
+        <section className="space-y-3.5 pt-5 border-t border-zinc-200/80 dark:border-zinc-800/80">
+          <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Appearance</h3>
+          <div className="flex items-center justify-between gap-4">
+            <label htmlFor="set-dark" className="text-sm text-zinc-800 dark:text-zinc-200 cursor-pointer">
+              Dark mode
+            </label>
+            <Switch id="set-dark" checked={settings.dark} onChange={(dark) => onUpdate({ dark })} />
+          </div>
+        </section>
+
+        <div className="pt-2 flex justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-10 px-5 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-sm font-medium transition-colors cursor-pointer"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </ModalShell>
+  );
+}
+
+export function BrokersModal({
+  signalingMode,
+  cfState,
+  turnStatus = 'idle',
+  hasPassphrase,
+  passphrase = '',
+  myId = '',
+  peers = [],
+  brokers,
+  linkedPeerCount,
+  customRoom,
+  copiedInvite,
+  onCopyInvite,
+  onOpenManualPair,
+  onClose,
+}: {
+  signalingMode: SignalingMode;
+  cfState: CfConnectionState;
+  turnStatus?: TurnStatus;
+  hasPassphrase: boolean;
+  passphrase?: string;
+  myId?: string;
+  peers?: PeerInfo[];
+  brokers: BrokerStatus[];
+  linkedPeerCount: number;
+  customRoom: string | null;
+  copiedInvite: boolean;
+  onCopyInvite: () => void;
+  onOpenManualPair?: () => void;
+  onClose: () => void;
+}) {
+  const option = getSignalingOption(signalingMode);
+  const isManual = signalingMode === 'manual';
+  const isEncrypted = signalingMode === 'cf' || signalingMode === 'mqtt-enc';
+  const [roomSas, setRoomSas] = useState<SasFingerprint | null>(null);
+  const [peerSasMap, setPeerSasMap] = useState<Record<string, SasFingerprint>>({});
+
+  const connectedPeerKey = peers
+    .filter((p) => p.connected)
+    .map((p) => p.id)
+    .sort()
+    .join(',');
+
+  useEffect(() => {
+    let cancelled = false;
+    const roomKey = customRoom || '';
+    computeRoomSas(roomKey, passphrase)
+      .then((sas) => {
+        if (!cancelled) setRoomSas(sas);
+      })
+      .catch(() => {});
+
+    if (!myId) {
+      setPeerSasMap({});
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const connected = peers.filter((p) => p.connected);
+    Promise.all(
+      connected.map(async (p) => [p.id, await computePeerSas(roomKey, passphrase, myId, p.id)] as const),
+    )
+      .then((entries) => {
+        if (!cancelled) {
+          const valid = entries.filter(
+            (entry): entry is readonly [string, SasFingerprint] => entry[1] !== null,
+          );
+          setPeerSasMap(Object.fromEntries(valid));
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [customRoom, passphrase, myId, connectedPeerKey, peers]);
+
+  const cfDotClass =
+    cfState.status === 'connected'
+      ? 'bg-emerald-500'
+      : cfState.status === 'connecting' || cfState.status === 'reconnecting'
+        ? 'bg-amber-500'
+        : cfState.status === 'error'
+          ? 'bg-red-500'
+          : 'bg-zinc-400 dark:bg-zinc-600';
+
+  const cfStatusText =
+    cfState.status === 'connected'
+      ? 'Connected'
+      : cfState.status === 'reconnecting'
+        ? 'Reconnecting…'
+        : cfState.status === 'connecting'
+          ? 'Connecting…'
+          : cfState.status === 'error'
+            ? 'Blocked or offline'
+            : 'Idle';
+
+  return (
+    <ModalShell
+      title="Connection"
+      subtitle={
+        CF_TURN_ENABLED && signalingMode === 'cf' && turnStatus === 'active'
+          ? 'Signaling and STUN only help devices find each other. Chat, files, calls, and locations go direct P2P (TURN fallback active).'
+          : 'Signaling and STUN only help devices find each other. Chat, files, calls, and locations go direct P2P (no TURN server).'
+      }
+      maxWidthClass="max-w-[460px]"
+      onClose={onClose}
+    >
+      {/* Active method summary */}
+      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#181A20] px-3.5 py-3 mb-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+          <div className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+            {option.title}
+          </div>
+          <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">
+            #{option.rank} · {option.ratingLabel}
+          </span>
+        </div>
+        <div className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">
+          {option.subtitle}
+          {isEncrypted && (
+            <> · {hasPassphrase ? 'Passphrase active' : 'Room-code key'}</>
+          )}
+        </div>
+      </div>
+
+      {/* Active room / manual pair row */}
+      <div className="flex items-center justify-between gap-3 pb-4 border-b border-zinc-200/80 dark:border-zinc-800/80">
+        <div className="min-w-0">
+          <div className="text-xs text-zinc-500 dark:text-zinc-400">
+            {isManual ? 'Pairing mode' : 'Active room'}
+          </div>
+          <div className="font-mono text-sm font-medium truncate text-zinc-950 dark:text-zinc-100 mt-0.5">
+            {isManual ? 'Manual direct pairing' : customRoom ? customRoom : 'Shared default room'}
+          </div>
+        </div>
+        {isManual ? (
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenManualPair?.();
+            }}
+            className="h-9 px-3 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+          >
+            <QrCode className="h-3.5 w-3.5" />
+            <span>Pair peer</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onCopyInvite}
+            className="h-9 px-3 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-[#1A1C22] text-xs font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+          >
+            {copiedInvite ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Link2 className="h-3.5 w-3.5" />}
+            <span>{copiedInvite ? 'Copied' : 'Copy link'}</span>
+          </button>
+        )}
+      </div>
+
+      {/* Mode-specific details */}
+      <div className="divide-y divide-zinc-200/80 dark:divide-zinc-800/80">
+        {signalingMode === 'cf' && (
+          <>
+            <div className="py-3 flex items-center gap-3">
+              <span className={`h-2 w-2 rounded-full shrink-0 ${cfDotClass}`} aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-medium text-zinc-950 dark:text-zinc-100 truncate">
+                  {option.title}
+                </div>
+                <div className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                  {CF_SIGNAL_HOST}
+                </div>
+              </div>
+              <div className="text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                {cfStatusText}
+              </div>
+            </div>
+
+            {CF_TURN_ENABLED && (
+              <div className="py-3 flex items-center gap-3">
+                <span
+                  className={`h-2 w-2 rounded-full shrink-0 ${
+                    turnStatus === 'active'
+                      ? 'bg-emerald-500'
+                      : turnStatus === 'loading'
+                        ? 'bg-amber-500'
+                        : 'bg-zinc-400 dark:bg-zinc-600'
+                  }`}
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium text-zinc-950 dark:text-zinc-100">
+                    TURN relay
+                  </div>
+                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    Fallback for strict Wi-Fi &amp; mobile networks
+                  </div>
+                </div>
+                <div className="text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                  {turnStatus === 'active'
+                    ? 'Active'
+                    : turnStatus === 'loading'
+                      ? 'Checking…'
+                      : 'STUN only'}
+                </div>
+              </div>
+            )}
+
+            {cfState.error && (
+              <div className="py-3">
+                <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 px-3 py-2.5 text-xs leading-relaxed text-amber-950 dark:text-amber-200 break-words">
+                  {cfState.error}
+                </div>
+              </div>
+            )}
+
+            <div className="py-3 space-y-2">
+              <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                Cloudflare Free Tier limits
+              </div>
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+                <div className="flex items-baseline justify-between gap-2 sm:block">
+                  <dt className="text-zinc-500 dark:text-zinc-400">Daily requests</dt>
+                  <dd className="font-medium text-zinc-900 dark:text-zinc-100 tabular-nums">
+                    {CF_LIMITS.requestsPerDay}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-2 sm:block">
+                  <dt className="text-zinc-500 dark:text-zinc-400">Daily compute</dt>
+                  <dd className="font-medium text-zinc-900 dark:text-zinc-100 tabular-nums">
+                    {CF_LIMITS.durationPerDay}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-2 sm:block">
+                  <dt className="text-zinc-500 dark:text-zinc-400">Room capacity</dt>
+                  <dd className="font-medium text-zinc-900 dark:text-zinc-100 tabular-nums">
+                    Max {CF_LIMITS.maxPeersPerRoom} peers / room
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-2 sm:block">
+                  <dt className="text-zinc-500 dark:text-zinc-400">Rate limit</dt>
+                  <dd className="font-medium text-zinc-900 dark:text-zinc-100 tabular-nums">
+                    {CF_LIMITS.rateLimit}
+                  </dd>
+                </div>
+              </dl>
+              <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                {CF_LIMITS.resetTime}. Calls, chat, files, and locations travel direct P2P and do
+                not count toward this quota; idle sockets sleep automatically.
+              </p>
+            </div>
+          </>
+        )}
+
+        {signalingMode === 'manual' && (
+          <div className="py-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+            Zero server contacted and no daily server limits. Once paired, voice, video, and screen
+            sharing renegotiate automatically over the open direct channel.
+          </div>
+        )}
+
+        {(signalingMode === 'mqtt-enc' || signalingMode === 'mqtt') && (
+          <>
+            {brokers.map((b) => (
+              <div key={b.name} className="py-3 flex items-center gap-3">
+                <span
+                  className={`h-2 w-2 rounded-full shrink-0 ${
+                    b.connected ? 'bg-emerald-500' : 'bg-zinc-400 dark:bg-zinc-600'
+                  }`}
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium text-zinc-950 dark:text-zinc-100">{b.name}</div>
+                  <div className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                    {b.host}
+                  </div>
+                </div>
+                <div className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums whitespace-nowrap">
+                  {b.connected ? 'Connected' : 'Offline'} · {b.peerCount}{' '}
+                  {b.peerCount === 1 ? 'peer' : 'peers'}
+                </div>
+              </div>
+            ))}
+            <div className="py-2.5 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+              {signalingMode === 'mqtt-enc'
+                ? 'Room topics are hashed and handshakes are encrypted in your browser. No personal daily quota (public test broker fair-use).'
+                : 'Legacy unencrypted signaling kept for older file copies. Avoid for private rooms or live location. No personal daily quota.'}
+            </div>
+          </>
+        )}
+
+        <div className="py-3 flex items-center gap-3">
+          <span
+            className={`h-2 w-2 rounded-full shrink-0 ${
+              linkedPeerCount > 0 ? 'bg-emerald-500' : 'bg-zinc-400 dark:bg-zinc-600'
+            }`}
+            aria-hidden="true"
+          />
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-medium text-zinc-950 dark:text-zinc-100">Direct P2P</div>
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              Chat, files, calls, and live map
+            </div>
+          </div>
+          <div className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums whitespace-nowrap">
+            {linkedPeerCount} linked
+          </div>
+        </div>
+
+        {/* Deterministic SAS Verification Fingerprint */}
+        {roomSas && (
+          <div className="py-3 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" strokeWidth={2} />
+                <span>Safety fingerprint (SAS)</span>
+              </div>
+              <span className="font-mono text-xs font-semibold tabular-nums text-zinc-950 dark:text-zinc-100">
+                {roomSas.code}
+              </span>
+            </div>
+            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#181A20] px-3 py-2 text-xs font-mono text-zinc-800 dark:text-zinc-200">
+              {roomSas.words}
+            </div>
+            {peers.filter((p) => p.connected && peerSasMap[p.id]).length > 0 && (
+              <div className="space-y-1">
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  Pairwise verification (matches Android &amp; Web):
+                </div>
+                {peers
+                  .filter((p) => p.connected && peerSasMap[p.id])
+                  .map((p) => {
+                    const sas = peerSasMap[p.id];
+                    return (
+                      <div
+                        key={p.id}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-zinc-200/70 dark:border-zinc-800 px-2.5 py-1.5 text-[11px]"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                            {p.name}
+                          </div>
+                          <div className="font-mono text-zinc-500 dark:text-zinc-400 truncate">
+                            {sas.words}
+                          </div>
+                        </div>
+                        <span className="font-mono font-semibold tabular-nums text-zinc-950 dark:text-zinc-100 shrink-0">
+                          {sas.code}
+                        </span>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="mt-4 flex justify-end">
+        <button
+          type="button"
+          onClick={onClose}
+          className="h-10 px-5 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-sm font-medium transition-colors cursor-pointer"
+        >
+          Close
+        </button>
+      </div>
+    </ModalShell>
+  );
+}
+
+export function LocationConsentModal({
+  intervalSec,
+  onChangeInterval,
+  onCancel,
+  onConfirm,
+}: {
+  intervalSec: number;
+  onChangeInterval: (seconds: number) => void;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <ModalShell title="Share live location?" onClose={onCancel}>
+      <div className="space-y-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+        <p>
+          Your latitude, longitude, and accuracy will be sent directly over WebRTC peer-to-peer data
+          channels to connected peers in this room every{' '}
+          <span className="font-medium text-zinc-950 dark:text-zinc-100">
+            {formatIntervalLabel(intervalSec, 'long')}
+          </span>{' '}
+          while active.
+        </p>
+        <p>
+          You only need to confirm this once. You can stop sharing or change the interval at any time;
+          your location is never sent to signaling servers, brokers, or stored remotely.
+        </p>
+      </div>
+      <div className="mt-4 pt-4 border-t border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between gap-4">
+        <label htmlFor="consent-loc-int" className="text-sm text-zinc-800 dark:text-zinc-200">
+          Update every
+        </label>
+        <select
+          id="consent-loc-int"
+          value={intervalSec}
+          onChange={(e) => onChangeInterval(Number(e.target.value))}
+          className="h-9 rounded-xl border border-zinc-200 bg-[#F6F7F8] px-3 text-xs font-medium tabular-nums text-zinc-950 outline-none dark:border-zinc-800 dark:bg-[#1A1C22] dark:text-zinc-100 cursor-pointer"
+        >
+          {LOCATION_INTERVALS.map((opt) => (
+            <option
+              key={opt.seconds}
+              value={opt.seconds}
+              className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100"
+            >
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="mt-6 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="h-10 px-4 rounded-xl border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-[#1A1C22] transition-colors cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          className="h-10 px-4 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-sm font-medium transition-colors cursor-pointer"
+        >
+          Consent &amp; share
+        </button>
+      </div>
+    </ModalShell>
+  );
+}
+
+export function LeaveModal({
+  onCancel,
+  onConfirm,
+}: {
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <ModalShell title="Leave this room?" onClose={onCancel}>
+      <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+        Any active call, unsent messages, and live location sharing will stop immediately.
+      </p>
+      <div className="mt-6 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="h-10 px-4 rounded-xl border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-[#1A1C22] transition-colors cursor-pointer"
+        >
+          Stay
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          className="h-10 px-4 rounded-xl bg-red-600 text-white hover:bg-red-500 text-sm font-medium transition-colors cursor-pointer"
+        >
+          Leave room
+        </button>
+      </div>
+    </ModalShell>
+  );
+}
+
+export function ImageLightbox({
+  url,
+  name,
+  onClose,
+}: {
+  url: string;
+  name: string;
+  onClose: () => void;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-[950] flex flex-col items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-fade-in cursor-zoom-out"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={name}
+    >
+      <div
+        className="w-full max-w-5xl flex items-center justify-between gap-4 pb-3 text-white cursor-default"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <span className="truncate text-sm font-medium">{name}</span>
+        <div className="flex items-center gap-2 shrink-0">
+          <a
+            href={url}
+            download={name}
+            className="h-9 px-3.5 rounded-xl bg-white/12 hover:bg-white/20 text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>Save</span>
+          </a>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close image preview"
+            className="grid h-9 w-9 place-items-center rounded-xl bg-white/12 hover:bg-white/20 transition-colors cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+      <img
+        src={url}
+        alt={name}
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-[82dvh] max-w-[94vw] rounded-2xl object-contain cursor-default shadow-2xl"
+      />
+    </div>
+  );
+}
+
+export function ToastStack({
+  toasts,
+  onDismiss,
+}: {
+  toasts: ToastItem[];
+  onDismiss: (id: string) => void;
+}) {
+  if (toasts.length === 0) return null;
+  return (
+    <div
+      aria-live="polite"
+      className="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-[1000] flex flex-col items-center gap-2 px-4 w-full max-w-sm"
+    >
+      {toasts.map((t) => (
+        <button
+          key={t.id}
+          type="button"
+          onClick={() => onDismiss(t.id)}
+          className="pointer-events-auto flex items-center gap-2.5 rounded-xl bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950 px-3.5 py-2.5 text-xs font-medium shadow-xl shadow-black/25 animate-pop-in cursor-pointer"
+        >
+          <span
+            className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+              t.tone === 'error'
+                ? 'bg-red-400 dark:bg-red-600'
+                : t.tone === 'success'
+                  ? 'bg-emerald-400 dark:bg-emerald-600'
+                  : 'bg-zinc-400 dark:bg-zinc-500'
+            }`}
+          />
+          <span className="text-left">{t.message}</span>
+        </button>
+      ))}
+    </div>
+  );
+}

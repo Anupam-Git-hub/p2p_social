@@ -1,0 +1,19 @@
+name = "p2p-signal"
+main = "src/index.ts"
+compatibility_date = "2025-05-01"
+
+[vars]
+# Comma-separated list of allowed origins, or "*" to allow all HTTPS web origins / standalone HTML
+ALLOWED_ORIGINS = "*"
+
+[[durable_objects.bindings]]
+name = "ROOM_DO"
+class_name = "RoomDurableObject"
+
+[[durable_objects.bindings]]
+name = "LOBBY_DO"
+class_name = "LobbyDurableObject"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomDurableObject", "LobbyDurableObject"]
