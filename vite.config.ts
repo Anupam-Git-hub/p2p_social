@@ -52,10 +52,11 @@ export default defineConfig(({command}) => {
           }
         },
       },
-      // Bundles the built JS and CSS inline into a single self-contained HTML file
-      // (dist/index.html) and writes a non-gitignored copy to p2p-room.html.
+      // Emits external JS/CSS with a strict script-src 'self' CSP in dist/index.html
+      // (avoiding brittle SHA-256 hashing over a 1.3 MB inline script on GitHub Pages),
+      // and writes a standalone self-contained single-file copy to p2p-room.html.
       {
-        name: 'inline-single-html',
+        name: 'csp-and-standalone-html',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
@@ -67,64 +68,9 @@ export default defineConfig(({command}) => {
             return;
           }
 
-          let html = fs.readFileSync(htmlPath, 'utf8');
-          const inlinedFiles: string[] = [];
-
-          // Inline all local stylesheet links
-          html = html.replace(
-            /<link\b[^>]*rel=["']stylesheet["'][^>]*href=["'](\.?\/[^"']+\.css)["'][^>]*>/gi,
-            (match, href: string) => {
-              const filePath = path.resolve(distDir, href.replace(/^\.?\//, ''));
-              if (!fs.existsSync(filePath)) return match;
-              const css = fs
-                .readFileSync(filePath, 'utf8')
-                .replace(/\/\*\$vite\$:\d+\*\//g, '')
-                .replace(/<\/style/gi, '<\\/style')
-                .trim();
-              inlinedFiles.push(filePath);
-              return `<style>${css}</style>`;
-            },
-          );
-
-          // Inline all local script tags and place them right before </body>
-          // so classic IIFE execution runs after #root is parsed (safe on file://).
-          const scripts: string[] = [];
-          html = html.replace(
-            /<script\b[^>]*src=["'](\.?\/[^"']+\.js)["'][^>]*><\/script>/gi,
-            (match, src: string) => {
-              const filePath = path.resolve(distDir, src.replace(/^\.?\//, ''));
-              if (!fs.existsSync(filePath)) return match;
-              const js = fs
-                .readFileSync(filePath, 'utf8')
-                .replace(/<\/script/gi, '<\\/script')
-                .replace(/<!--/g, '<\\!--');
-              inlinedFiles.push(filePath);
-              scripts.push(`<script>${js}</script>`);
-              return '';
-            },
-          );
-
-          if (scripts.length > 0) {
-            const combined = scripts.join('\n');
-            html = html.replace('</body>', () => `${combined}\n</body>`);
-          }
-
-          // Compute exact SHA-256 hashes of every inline <script> block so we can enforce
-          // a strict Content-Security-Policy without 'unsafe-inline' for scripts.
-          const scriptHashes = new Set<string>();
-          const scriptTagRe = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
-          let sMatch: RegExpExecArray | null;
-          while ((sMatch = scriptTagRe.exec(html)) !== null) {
-            const content = sMatch[1];
-            if (content.length > 0) {
-              const hash = crypto.createHash('sha256').update(content, 'utf8').digest('base64');
-              scriptHashes.add(`'sha256-${hash}'`);
-            }
-          }
-          const scriptSrc = ["'self'", ...Array.from(scriptHashes)].join(' ');
-          const csp = [
+          const rawHtml = fs.readFileSync(htmlPath, 'utf8');
+          const baseCspDirectives = [
             "default-src 'self'",
-            `script-src ${scriptSrc}`,
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "font-src 'self' data: https://fonts.gstatic.com",
             "img-src 'self' data: blob: https://server.arcgisonline.com https://*.tile.openstreetmap.org https://*.tile.opentopomap.org",
@@ -135,35 +81,101 @@ export default defineConfig(({command}) => {
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
-          ].join('; ');
-          html = html.replace(/<meta\s+http-equiv=["']Content-Security-Policy["'][^>]*>\s*/gi, '');
-          html = html.replace(
-            '<meta name="referrer" content="no-referrer" />',
-            `<meta name="referrer" content="no-referrer" />\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />`,
+          ];
+          const injectCsp = (doc: string, scriptSrc: string): string => {
+            const csp = [
+              baseCspDirectives[0],
+              `script-src ${scriptSrc}`,
+              ...baseCspDirectives.slice(1),
+            ].join('; ');
+            const cleaned = doc.replace(
+              /<meta\s+http-equiv=["']Content-Security-Policy["'][^>]*>\s*/gi,
+              '',
+            );
+            return cleaned.replace(
+              '<meta name="referrer" content="no-referrer" />',
+              `<meta name="referrer" content="no-referrer" />\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />`,
+            );
+          };
+
+          // 1. Build standalone single-file HTML (for offline file:// and Android WebView)
+          let standaloneHtml = rawHtml;
+          standaloneHtml = standaloneHtml.replace(
+            /<link\b[^>]*rel=["']stylesheet["'][^>]*href=["'](\.?\/[^"']+\.css)["'][^>]*>/gi,
+            (match, href: string) => {
+              const filePath = path.resolve(distDir, href.replace(/^\.?\//, ''));
+              if (!fs.existsSync(filePath)) return match;
+              const css = fs
+                .readFileSync(filePath, 'utf8')
+                .replace(/\/\*\$vite\$:\d+\*\//g, '')
+                .replace(/<\/style/gi, '<\\/style')
+                .trim();
+              return `<style>${css}</style>`;
+            },
           );
 
-          fs.writeFileSync(htmlPath, html, 'utf8');
-
-          // Remove now-inlined chunk files and empty assets folder so dist/ only has index.html
-          for (const file of inlinedFiles) {
-            if (fs.existsSync(file)) fs.unlinkSync(file);
+          const inlinedScripts: string[] = [];
+          standaloneHtml = standaloneHtml.replace(
+            /<script\b[^>]*src=["'](\.?\/[^"']+\.js)["'][^>]*><\/script>/gi,
+            (match, src: string) => {
+              const filePath = path.resolve(distDir, src.replace(/^\.?\//, ''));
+              if (!fs.existsSync(filePath)) return match;
+              const js = fs
+                .readFileSync(filePath, 'utf8')
+                .replace(/<\/script/gi, '<\\/script')
+                .replace(/<!--/g, '<\\!--');
+              inlinedScripts.push(`<script>${js}</script>`);
+              return '';
+            },
+          );
+          if (inlinedScripts.length > 0) {
+            const combined = inlinedScripts.join('\n');
+            standaloneHtml = standaloneHtml.replace('</body>', () => `${combined}\n</body>`);
           }
-          const assetsDir = path.join(distDir, 'assets');
-          if (fs.existsSync(assetsDir) && fs.readdirSync(assetsDir).length === 0) {
-            fs.rmdirSync(assetsDir);
-          }
 
-          // Mirror standalone HTML to workspace root (not gitignored) for easy export
+          const scriptHashes = new Set<string>();
+          const scriptTagRe = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+          let sMatch: RegExpExecArray | null;
+          while ((sMatch = scriptTagRe.exec(standaloneHtml)) !== null) {
+            const content = sMatch[1];
+            if (content.length > 0) {
+              const hash = crypto.createHash('sha256').update(content, 'utf8').digest('base64');
+              scriptHashes.add(`'sha256-${hash}'`);
+            }
+          }
+          standaloneHtml = injectCsp(
+            standaloneHtml,
+            ["'self'", ...Array.from(scriptHashes)].join(' '),
+          );
+
           const rootHtmlPath = path.resolve(import.meta.dirname, 'p2p-room.html');
-          fs.copyFileSync(htmlPath, rootHtmlPath);
+          fs.writeFileSync(rootHtmlPath, standaloneHtml, 'utf8');
 
           // Keep Android WebView bundled asset synced when /android exists
           const androidMainDir = path.resolve(import.meta.dirname, 'android/app/src/main');
           if (fs.existsSync(androidMainDir)) {
             const androidAssetsDir = path.join(androidMainDir, 'assets');
             fs.mkdirSync(androidAssetsDir, { recursive: true });
-            fs.copyFileSync(htmlPath, path.join(androidAssetsDir, 'p2p-room.html'));
+            fs.copyFileSync(rootHtmlPath, path.join(androidAssetsDir, 'p2p-room.html'));
           }
+
+          // 2. Keep dist/index.html using external ./assets/* files with pure script-src 'self'
+          let distHtml = rawHtml
+            .replace(/<script\b([^>]*\bsrc=["']\.?\/[^"']+\.js["'][^>]*)><\/script>/gi, (_match, attrs: string) => {
+              const cleanedAttrs = attrs
+                .replace(/\s*\btype=["']module["']/gi, '')
+                .replace(/\s*\bcrossorigin(?:=["'][^"']*["'])?/gi, '')
+                .trim();
+              return `<script defer ${cleanedAttrs}></script>`;
+            })
+            .replace(/<link\b([^>]*\brel=["']stylesheet["'][^>]*\bhref=["']\.?\/[^"']+\.css["'][^>]*)>/gi, (_match, attrs: string) => {
+              const cleanedAttrs = attrs
+                .replace(/\s*\bcrossorigin(?:=["'][^"']*["'])?/gi, '')
+                .trim();
+              return `<link ${cleanedAttrs}>`;
+            });
+          distHtml = injectCsp(distHtml, "'self'");
+          fs.writeFileSync(htmlPath, distHtml, 'utf8');
         },
       },
     ],

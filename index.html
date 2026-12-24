@@ -22,18 +22,6 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..600;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     />
-    <script>
-      (function () {
-        try {
-          var saved = JSON.parse(localStorage.getItem('p2pmesh2') || '{}');
-          var dark =
-            typeof saved.dark === 'boolean'
-              ? saved.dark
-              : window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (dark) document.documentElement.classList.add('dark');
-        } catch (e) {}
-      })();
-    </script>
   </head>
   <body class="bg-[#F6F7F8] text-zinc-950 dark:bg-[#090A0C] dark:text-[#F4F5F7] antialiased selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-950">
     <div id="root"></div>
