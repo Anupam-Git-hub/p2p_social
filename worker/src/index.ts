@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 
 export interface Env {
-  ROOM_DO: DurableObjectNamespace<RoomDurableObject>;
+  ROOM_DO: DurableObjectNamespace<SignalRoom>;
   LOBBY_DO: DurableObjectNamespace<LobbyDurableObject>;
   ALLOWED_ORIGINS?: string;
 }
@@ -182,7 +182,7 @@ export default {
   },
 };
 
-export class RoomDurableObject extends DurableObject<Env> {
+export class SignalRoom extends DurableObject<Env> {
   private hostId: string | null = null;
   private kickedNoticeAt = 0;
 

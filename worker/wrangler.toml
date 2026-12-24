@@ -8,7 +8,7 @@ ALLOWED_ORIGINS = "*"
 
 [[durable_objects.bindings]]
 name = "ROOM_DO"
-class_name = "RoomDurableObject"
+class_name = "SignalRoom"
 
 [[durable_objects.bindings]]
 name = "LOBBY_DO"
@@ -16,4 +16,8 @@ class_name = "LobbyDurableObject"
 
 [[migrations]]
 tag = "v1"
-new_sqlite_classes = ["RoomDurableObject", "LobbyDurableObject"]
+new_sqlite_classes = ["SignalRoom"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["LobbyDurableObject"]

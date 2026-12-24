@@ -21,7 +21,7 @@ The live rooms directory (`/lobby`, `/rooms`) and encrypted Knock handshakes run
    ```bash
    npx wrangler deploy
    ```
-   > **Note:** If your Cloudflare account already has an older `RoomDurableObject` deployed under KV storage rather than SQLite, rename the `[[migrations]]` tag or follow Wrangler's prompt if updating an existing Worker. On a fresh deployment on the Cloudflare Free Plan, `new_sqlite_classes` works directly with zero paid plan needed.
+   > **Note:** `worker/wrangler.toml` preserves `SignalRoom` (`v1`) and adds `LobbyDurableObject` (`v2`) so you can deploy directly over your existing `p2p-signal` Worker on the Cloudflare Free Plan.
 4. *(Optional Security Hardening)* Once your GitHub Pages URL is live, open `worker/wrangler.toml` and change `ALLOWED_ORIGINS = "*"` to your GitHub Pages origin, then run `npx wrangler deploy` again:
    ```toml
    ALLOWED_ORIGINS = "https://<your-github-username>.github.io,http://localhost:3000"
