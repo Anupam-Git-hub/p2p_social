@@ -1517,6 +1517,7 @@ export function CallView({
             historyReceivedFrom={historyReceivedFrom}
             previewVoice={settings.pv}
             previewAttachment={settings.pa}
+            chatWallpaper={settings.chatWallpaper || 'none'}
             compact
             onSendText={onSendText}
             onSendTyping={onSendTyping}

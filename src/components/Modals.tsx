@@ -4,6 +4,7 @@ import {
   CF_LIMITS,
   CF_SIGNAL_HOST,
   CF_TURN_ENABLED,
+  CHAT_WALLPAPERS,
   getSignalingOption,
   LOCATION_INTERVALS,
   RES_MAP,
@@ -11,6 +12,7 @@ import {
   type AspectRatio,
   type BrokerStatus,
   type CfConnectionState,
+  type ChatWallpaper,
   type PeerInfo,
   type Settings,
   type SignalingMode,
@@ -77,14 +79,18 @@ export function SettingsModal({
   locConsented,
   onUpdate,
   onResetLocConsent,
+  onWipeLocalSession,
   onClose,
 }: {
   settings: Settings;
   locConsented: boolean;
   onUpdate: (patch: Partial<Settings>) => void;
   onResetLocConsent: () => void;
+  onWipeLocalSession?: () => void;
   onClose: () => void;
 }) {
+  const [confirmWipe, setConfirmWipe] = useState(false);
+  const currentWallpaper: ChatWallpaper = settings.chatWallpaper || 'none';
   return (
     <ModalShell title="Settings" subtitle="Preferences are saved locally in this browser." onClose={onClose}>
       <div className="space-y-6">
@@ -288,7 +294,78 @@ export function SettingsModal({
             </label>
             <Switch id="set-dark" checked={settings.dark} onChange={(dark) => onUpdate({ dark })} />
           </div>
+          <div className="space-y-2">
+            <span className="text-sm text-zinc-800 dark:text-zinc-200 block">Chat wallpaper</span>
+            <div className="grid grid-cols-3 gap-2">
+              {CHAT_WALLPAPERS.map((wp) => {
+                const active = currentWallpaper === wp.id;
+                const swatchClass = wp.id === 'none' ? '' : `chat-wallpaper-${wp.id}`;
+                return (
+                  <button
+                    key={wp.id}
+                    type="button"
+                    onClick={() => onUpdate({ chatWallpaper: wp.id })}
+                    className={`rounded-xl border p-1.5 text-center transition-colors cursor-pointer ${
+                      active
+                        ? 'border-zinc-950 bg-zinc-50 dark:border-zinc-100 dark:bg-[#1A1C22]'
+                        : 'border-zinc-200 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700'
+                    }`}
+                  >
+                    <div
+                      className={`h-8 w-full rounded-lg bg-[#F6F7F8] dark:bg-[#0D0E12] border border-zinc-200/60 dark:border-zinc-800/70 ${swatchClass}`}
+                      aria-hidden="true"
+                    />
+                    <span className="mt-1 block text-[11px] font-medium text-zinc-800 dark:text-zinc-200">
+                      {wp.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </section>
+
+        {/* Privacy & local data */}
+        {onWipeLocalSession && (
+          <section className="space-y-3 pt-5 border-t border-zinc-200/80 dark:border-zinc-800/80">
+            <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Privacy &amp; local data</h3>
+            <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+              Chats stay strictly in memory and clear when you leave or close the tab. Wipe local
+              session data to also erase your saved name, preferences, location consent, and blocked
+              list.
+            </p>
+            {!confirmWipe ? (
+              <button
+                type="button"
+                onClick={() => setConfirmWipe(true)}
+                className="h-9 px-3.5 rounded-xl border border-red-200 bg-red-50/70 text-red-700 hover:bg-red-100/80 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300 dark:hover:bg-red-950/50 text-xs font-medium transition-colors cursor-pointer"
+              >
+                Wipe local session
+              </button>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmWipe(false);
+                    onClose();
+                    onWipeLocalSession();
+                  }}
+                  className="h-9 px-3.5 rounded-xl bg-red-600 text-white hover:bg-red-700 text-xs font-medium transition-colors cursor-pointer"
+                >
+                  Confirm wipe &amp; leave
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmWipe(false)}
+                  className="h-9 px-3 rounded-xl border border-zinc-200 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 text-xs font-medium transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </section>
+        )}
 
         <div className="pt-2 flex justify-end">
           <button
@@ -343,7 +420,7 @@ export function BrokersModal({
 
   const connectedPeerKey = peers
     .filter((p) => p.connected)
-    .map((p) => p.id)
+    .map((p) => `${p.id}:${p.localFingerprint || ''}:${p.remoteFingerprint || ''}`)
     .sort()
     .join(',');
 
@@ -365,7 +442,20 @@ export function BrokersModal({
 
     const connected = peers.filter((p) => p.connected);
     Promise.all(
-      connected.map(async (p) => [p.id, await computePeerSas(roomKey, passphrase, myId, p.id)] as const),
+      connected.map(
+        async (p) =>
+          [
+            p.id,
+            await computePeerSas(
+              roomKey,
+              passphrase,
+              myId,
+              p.id,
+              p.localFingerprint,
+              p.remoteFingerprint,
+            ),
+          ] as const,
+      ),
     )
       .then((entries) => {
         if (!cancelled) {
@@ -633,7 +723,7 @@ export function BrokersModal({
             {peers.filter((p) => p.connected && peerSasMap[p.id]).length > 0 && (
               <div className="space-y-1">
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                  Pairwise verification (matches Android &amp; Web):
+                  Pairwise safety number — compare out-of-band to verify no interception:
                 </div>
                 {peers
                   .filter((p) => p.connected && peerSasMap[p.id])
@@ -645,8 +735,13 @@ export function BrokersModal({
                         className="flex items-center justify-between gap-2 rounded-lg border border-zinc-200/70 dark:border-zinc-800 px-2.5 py-1.5 text-[11px]"
                       >
                         <div className="min-w-0">
-                          <div className="font-medium text-zinc-900 dark:text-zinc-100 truncate">
-                            {p.name}
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                              {p.name}
+                            </span>
+                            <span className="text-[10px] text-emerald-700 dark:text-emerald-400 shrink-0">
+                              {sas.dtlsBound ? 'DTLS key verified' : 'Session ID'}
+                            </span>
                           </div>
                           <div className="font-mono text-zinc-500 dark:text-zinc-400 truncate">
                             {sas.words}

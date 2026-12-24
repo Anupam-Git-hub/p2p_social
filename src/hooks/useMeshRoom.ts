@@ -9,6 +9,7 @@ import {
   CF_TURN_URL,
   CHUNK_SIZE,
   DEFAULT_ROOM,
+  getDefaultSettings,
   ICE_CONFIG,
   INLINE_FILE_MAX_BYTES,
   LOC_INTERVAL_MS,
@@ -56,6 +57,7 @@ import {
   deriveRoomCrypto,
   encryptKnockInvite,
   encryptSignalPayload,
+  extractDtlsFingerprint,
   isWebCryptoAvailable,
   type RoomCrypto,
 } from '../crypto';
@@ -81,6 +83,7 @@ import {
   sanitizeRoomTitle,
   saveLocConsent,
   saveSettings,
+  wipeLocalSessionData,
 } from '../utils';
 import {
   DC_HIGH_WATER_BYTES,
@@ -1035,6 +1038,8 @@ export function useMeshRoom() {
         connectionState: p.pc.iceConnectionState,
         micMuted: p.micMuted,
         camOff: p.camOff,
+        localFingerprint: extractDtlsFingerprint(p.pc.localDescription?.sdp),
+        remoteFingerprint: extractDtlsFingerprint(p.pc.remoteDescription?.sdp),
       }))
       .sort((a, b) => {
         if (a.connected !== b.connected) return a.connected ? -1 : 1;
@@ -9787,6 +9792,17 @@ export function useMeshRoom() {
     [sendRoomHistoryToPeer],
   );
 
+  const wipeLocalSession = useCallback(async () => {
+    await leaveRoomRef.current();
+    wipeLocalSessionData();
+    const defaults = getDefaultSettings();
+    setSettingsState(defaults);
+    setLocConsented(false);
+    blockedPeerIdsRef.current.clear();
+    setBlockedPeerIds([]);
+    addToast('Local session, saved name, settings, and blocked list wiped.', 'success');
+  }, [addToast]);
+
   return {
     // Identity & room
     joined,
@@ -9809,6 +9825,7 @@ export function useMeshRoom() {
     historyReceivedFrom,
     joinRoom,
     leaveRoom,
+    wipeLocalSession,
     approveKnock,
     declineKnock,
     kickPeer,

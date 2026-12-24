@@ -36,6 +36,7 @@ import {
   EMOJIS,
   INLINE_FILE_MAX_BYTES,
   type ChatMessage,
+  type ChatWallpaper,
   type ClipboardSnippet,
   type HistoryRequestPending,
   type IncomingFileOffer,
@@ -77,6 +78,7 @@ interface ChatViewProps {
   historyReceivedFrom?: string | null;
   previewVoice: boolean;
   previewAttachment: boolean;
+  chatWallpaper?: ChatWallpaper;
   compact?: boolean;
   onSendText: (thread: string, text: string, replyTo?: ReplyTarget | null) => void;
   onSendTyping: (thread: string, isTyping: boolean) => void;
@@ -127,6 +129,7 @@ export function ChatView({
   historyReceivedFrom = null,
   previewVoice,
   previewAttachment,
+  chatWallpaper = 'none',
   compact = false,
   onSendText,
   onSendTyping,
@@ -856,7 +859,9 @@ export function ChatView({
       <div
         ref={listRef}
         onScroll={handleScroll}
-        className="flex-1 min-h-0 overflow-y-auto thin-scroll py-5"
+        className={`flex-1 min-h-0 overflow-y-auto thin-scroll py-5 ${
+          chatWallpaper !== 'none' ? `chat-wallpaper-${chatWallpaper}` : ''
+        }`}
       >
         <div className={`${containerWidth} flex flex-col`}>
           {messages.length === 0 ? (

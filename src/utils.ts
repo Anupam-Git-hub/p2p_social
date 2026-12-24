@@ -1,4 +1,5 @@
 import {
+  CHAT_WALLPAPERS,
   CONSENT_KEY,
   DEFAULT_ROOM,
   getDefaultSettings,
@@ -6,10 +7,15 @@ import {
   SETTINGS_KEY,
   SIGNALING_MODES,
   VIDEO_QUALITIES,
+  type ChatWallpaper,
   type Settings,
   type SignalingMode,
   type VideoQuality,
 } from './types';
+
+export function isValidChatWallpaper(value: unknown): value is ChatWallpaper {
+  return typeof value === 'string' && CHAT_WALLPAPERS.some((w) => w.id === value);
+}
 
 export function isValidQuality(value: unknown): value is VideoQuality {
   return typeof value === 'string' && (VIDEO_QUALITIES as string[]).includes(value);
@@ -37,6 +43,9 @@ export function loadSettings(): Settings {
     }
     if (!isValidSignalingMode(merged.signalingMode)) {
       merged.signalingMode = defaults.signalingMode;
+    }
+    if (!isValidChatWallpaper(merged.chatWallpaper)) {
+      merged.chatWallpaper = defaults.chatWallpaper;
     }
     return merged;
   } catch {
@@ -67,6 +76,69 @@ export function saveLocConsent(value: boolean): void {
   } catch {
     // Ignore storage errors
   }
+}
+
+export function wipeLocalSessionData(): void {
+  const keys = [
+    SETTINGS_KEY,
+    CONSENT_KEY,
+    'p2pmesh_pip_pos_v1',
+    'p2pmesh_ttt_mute',
+    'p2p_resumable_transfers_v1',
+  ];
+  try {
+    keys.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // Ignore storage errors
+  }
+  try {
+    sessionStorage.clear();
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function evaluatePassphraseStrength(pass: string): {
+  level: 'empty' | 'weak' | 'fair' | 'strong';
+  message: string;
+} {
+  const clean = pass.trim();
+  if (!clean) {
+    return {
+      level: 'empty',
+      message: 'Add a passphrase (or generate one) to lock signaling keys for private rooms.',
+    };
+  }
+  const hasLower = /[a-z]/.test(clean);
+  const hasUpper = /[A-Z]/.test(clean);
+  const hasDigit = /\d/.test(clean);
+  const hasSymbol = /[^a-zA-Z0-9]/.test(clean);
+  const variety = [hasLower, hasUpper, hasDigit, hasSymbol].filter(Boolean).length;
+  const uniqueChars = new Set(clean.toLowerCase()).size;
+  const commonWeak = /^(password|pass|1234|qwerty|admin|secret|room|test|hello|abc)/i.test(clean);
+
+  if (clean.length < 8 || uniqueChars < 4 || (commonWeak && clean.length < 14)) {
+    return {
+      level: 'weak',
+      message: 'Weak passphrase — short or common phrases can be guessed offline.',
+    };
+  }
+  if (clean.length >= 14 && variety >= 3) {
+    return {
+      level: 'strong',
+      message: 'Strong passphrase.',
+    };
+  }
+  if (clean.length >= 10 && variety >= 2) {
+    return {
+      level: 'fair',
+      message: 'Fair passphrase — longer mixed phrases add extra protection.',
+    };
+  }
+  return {
+    level: 'weak',
+    message: 'Weak passphrase — use at least 10+ characters with mixed letters or numbers.',
+  };
 }
 
 export function sanitizeRoom(input: string): string {

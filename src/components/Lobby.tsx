@@ -35,6 +35,7 @@ import {
   type VideoQuality,
 } from '../types';
 import {
+  evaluatePassphraseStrength,
   generatePassphrase,
   generateRoomCode,
   getInitialInviteFromUrl,
@@ -1044,29 +1045,59 @@ export function Lobby({
                       className="h-11 w-full rounded-xl border border-zinc-200 bg-[#F6F7F8] px-3.5 text-sm font-mono text-zinc-950 placeholder:font-sans placeholder:text-zinc-500 outline-none transition-colors focus:border-zinc-400 focus:bg-white dark:border-zinc-800 dark:bg-[#181A20] dark:text-[#F4F5F7] dark:placeholder:text-zinc-400 dark:focus:border-zinc-600 dark:focus:bg-[#14161B]"
                     />
 
-                    {isEncryptedMode && visibility === 'private' && (
-                      <div className="relative">
-                        <input
-                          id="lobby-passphrase"
-                          type={showPass ? 'text' : 'password'}
-                          maxLength={128}
-                          autoComplete="off"
-                          aria-label="Room passphrase (optional)"
-                          value={passphrase}
-                          onChange={(e) => setPassphrase(e.target.value)}
-                          placeholder="Passphrase (optional)"
-                          className="h-11 w-full rounded-xl border border-zinc-200 bg-[#F6F7F8] pl-3.5 pr-10 text-sm font-mono text-zinc-950 placeholder:font-sans placeholder:text-zinc-500 outline-none transition-colors focus:border-zinc-400 focus:bg-white dark:border-zinc-800 dark:bg-[#181A20] dark:text-[#F4F5F7] dark:placeholder:text-zinc-400 dark:focus:border-zinc-600 dark:focus:bg-[#14161B]"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPass((v) => !v)}
-                          aria-label={showPass ? 'Hide passphrase' : 'Show passphrase'}
-                          className="absolute right-1.5 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
-                        >
-                          {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </button>
-                      </div>
-                    )}
+                    {isEncryptedMode && visibility === 'private' && (() => {
+                      const strength = evaluatePassphraseStrength(passphrase);
+                      return (
+                        <div className="space-y-1.5">
+                          <div className="relative">
+                            <input
+                              id="lobby-passphrase"
+                              type={showPass ? 'text' : 'password'}
+                              maxLength={128}
+                              autoComplete="off"
+                              aria-label="Room passphrase (optional)"
+                              value={passphrase}
+                              onChange={(e) => setPassphrase(e.target.value)}
+                              placeholder="Passphrase (optional)"
+                              className="h-11 w-full rounded-xl border border-zinc-200 bg-[#F6F7F8] pl-3.5 pr-10 text-sm font-mono text-zinc-950 placeholder:font-sans placeholder:text-zinc-500 outline-none transition-colors focus:border-zinc-400 focus:bg-white dark:border-zinc-800 dark:bg-[#181A20] dark:text-[#F4F5F7] dark:placeholder:text-zinc-400 dark:focus:border-zinc-600 dark:focus:bg-[#14161B]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowPass((v) => !v)}
+                              aria-label={showPass ? 'Hide passphrase' : 'Show passphrase'}
+                              className="absolute right-1.5 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
+                            >
+                              {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                            </button>
+                          </div>
+                          {!isPrefilledInvite && (
+                            <div className="flex items-start justify-between gap-2 text-[11px] leading-snug">
+                              <span
+                                className={
+                                  strength.level === 'weak'
+                                    ? 'text-amber-700 dark:text-amber-400'
+                                    : strength.level === 'strong'
+                                      ? 'text-emerald-700 dark:text-emerald-400'
+                                      : 'text-zinc-500 dark:text-zinc-400'
+                                }
+                              >
+                                {strength.message}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setPassphrase(generatePassphrase());
+                                  setShowPass(true);
+                                }}
+                                className="shrink-0 font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white underline underline-offset-2 cursor-pointer"
+                              >
+                                Generate
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <p className="mt-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">

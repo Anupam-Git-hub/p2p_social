@@ -1,6 +1,6 @@
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
-const PBKDF2_ITERATIONS = 100_000;
+const PBKDF2_ITERATIONS = 600_000;
 const IV_BYTES = 12;
 const MAX_CIPHERTEXT_B64 = 48_000;
 
@@ -139,6 +139,14 @@ export interface SasFingerprint {
   words: string;
   wordList: string[];
   code: string;
+  dtlsBound?: boolean;
+}
+
+export function extractDtlsFingerprint(sdp?: string | null): string | undefined {
+  if (!sdp || typeof sdp !== 'string') return undefined;
+  const match = sdp.match(/a=fingerprint:(sha-\d+)\s+([0-9a-fA-F:]+)/);
+  if (!match) return undefined;
+  return `${match[1].toLowerCase()}:${match[2].toUpperCase()}`;
 }
 
 export function normalizeSasRoom(rawRoom: string): string {
@@ -152,7 +160,7 @@ export function normalizeSasRoom(rawRoom: string): string {
   );
 }
 
-async function digestToSas(input: string): Promise<SasFingerprint | null> {
+async function digestToSas(input: string, dtlsBound = false): Promise<SasFingerprint | null> {
   if (typeof crypto === 'undefined' || !crypto.subtle?.digest) {
     return null;
   }
@@ -169,6 +177,7 @@ async function digestToSas(input: string): Promise<SasFingerprint | null> {
     words: wordList.join(' · '),
     wordList,
     code: String(num).padStart(6, '0'),
+    dtlsBound,
   };
 }
 
@@ -178,7 +187,7 @@ export async function computeRoomSas(
 ): Promise<SasFingerprint | null> {
   const cleanRoom = normalizeSasRoom(rawRoom);
   const cleanPass = passphrase.trim();
-  return digestToSas(`p2p-room-sas-v1:${cleanRoom}:${cleanPass}`);
+  return digestToSas(`p2p-room-sas-v1:${cleanRoom}:${cleanPass}`, false);
 }
 
 export async function computePeerSas(
@@ -186,11 +195,20 @@ export async function computePeerSas(
   passphrase: string,
   localPeerId: string,
   remotePeerId: string,
+  localFingerprint?: string,
+  remoteFingerprint?: string,
 ): Promise<SasFingerprint | null> {
   const cleanRoom = normalizeSasRoom(rawRoom);
   const cleanPass = passphrase.trim();
   const ids = [localPeerId.trim(), remotePeerId.trim()].sort();
-  return digestToSas(`p2p-sas-v1:${cleanRoom}:${cleanPass}:${ids[0]}:${ids[1]}`);
+  if (localFingerprint && remoteFingerprint) {
+    const fps = [localFingerprint.trim(), remoteFingerprint.trim()].sort();
+    return digestToSas(
+      `p2p-sas-dtls-v1:${cleanRoom}:${cleanPass}:${ids[0]}:${ids[1]}:${fps[0]}:${fps[1]}`,
+      true,
+    );
+  }
+  return digestToSas(`p2p-sas-v1:${cleanRoom}:${cleanPass}:${ids[0]}:${ids[1]}`, false);
 }
 
 export interface KnockKeyPair {

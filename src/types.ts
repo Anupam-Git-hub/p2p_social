@@ -5,6 +5,8 @@ export type TilePreset = 'Auto' | 'Fit' | 'Compact' | 'Balanced' | 'Large' | 'Fu
 export type MapLayerKey = 'sat' | 'hybrid' | 'street' | 'osm' | 'topo';
 export type ActiveView = 'room' | 'map' | 'call' | 'game' | (string & {});
 
+export type ChatWallpaper = 'none' | 'grid' | 'dots' | 'waves' | 'geo' | 'topo';
+
 export interface Settings {
   dark: boolean;
   name: string;
@@ -21,6 +23,7 @@ export interface Settings {
   signalingMode?: SignalingMode;
   audioSinkId?: string; // preferred audiooutput deviceId
   historyShareMode?: 'ask' | 'auto' | 'off';
+  chatWallpaper?: ChatWallpaper;
 }
 
 export interface SignalingOptionDef {
@@ -68,6 +71,8 @@ export interface PeerInfo {
   connectionState: RTCIceConnectionState;
   micMuted?: boolean;
   camOff?: boolean;
+  localFingerprint?: string;
+  remoteFingerprint?: string;
 }
 
 export type ReceiveStorageMode = 'direct' | 'opfs' | 'memory';
@@ -320,7 +325,16 @@ export const CF_LOBBY_WS_URL = `wss://${CF_SIGNAL_HOST}/lobby`;
 export const CF_LOBBY_HTTP_URL = `https://${CF_SIGNAL_HOST}/rooms`;
 export const CF_TURN_URL = `https://${CF_SIGNAL_HOST}/turn`;
 export const CF_TURN_ENABLED = false;
-export const CF_SERVER_LABEL = "Anupam's Cloudflare WebSocket Server";
+export const CF_SERVER_LABEL = 'Encrypted Cloud Signaling Server';
+
+export const CHAT_WALLPAPERS: ReadonlyArray<{ id: ChatWallpaper; label: string }> = [
+  { id: 'none', label: 'None' },
+  { id: 'grid', label: 'Grid' },
+  { id: 'dots', label: 'Dots' },
+  { id: 'waves', label: 'Waves' },
+  { id: 'geo', label: 'Geometric' },
+  { id: 'topo', label: 'Contours' },
+];
 
 export const ROOM_CATEGORIES: ReadonlyArray<{ id: RoomCategory; label: string }> = [
   { id: 'chat', label: 'Chat' },
@@ -349,8 +363,8 @@ export const SIGNALING_OPTIONS: ReadonlyArray<SignalingOptionDef> = [
     rank: 1,
     ratingLabel: 'Best',
     ratingTone: 'best',
-    title: "AI-assisted Anupam's Cloudflare WebSocket Server",
-    subtitle: 'Encrypted WebSocket signaling',
+    title: 'Encrypted Cloud Signaling Server',
+    subtitle: 'Cloudflare WebSocket · Zero storage',
     summary: 'Private WebSocket relay. Room, name, and passphrase stay encrypted.',
     worksIn: 'Everyday Wi-Fi & mobile (HTTPS). Media stays direct P2P.',
     mayFailIn: 'Offline, full room, or daily quota reached.',
@@ -538,5 +552,6 @@ export function getDefaultSettings(): Settings {
     signalingMode: 'cf',
     audioSinkId: '',
     historyShareMode: 'ask',
+    chatWallpaper: 'none',
   };
 }

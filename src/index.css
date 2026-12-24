@@ -285,6 +285,47 @@
   text-decoration: underline;
 }
 
+/* Subtle vector chat wallpapers (inline SVG, zero external requests) */
+.chat-wallpaper-grid {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='%2318181b' stroke-opacity='0.06' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 32px 32px;
+}
+.dark .chat-wallpaper-grid {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='%23f4f4f5' stroke-opacity='0.055' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+.chat-wallpaper-dots {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='3' cy='3' r='1.15' fill='%2318181b' fill-opacity='0.09'/%3E%3Ccircle cx='15' cy='15' r='1.15' fill='%2318181b' fill-opacity='0.06'/%3E%3C/svg%3E");
+  background-size: 24px 24px;
+}
+.dark .chat-wallpaper-dots {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='3' cy='3' r='1.15' fill='%23f4f4f5' fill-opacity='0.085'/%3E%3Ccircle cx='15' cy='15' r='1.15' fill='%23f4f4f5' fill-opacity='0.05'/%3E%3C/svg%3E");
+}
+
+.chat-wallpaper-waves {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48' viewBox='0 0 96 48'%3E%3Cpath d='M0 16c16 0 16-8 32-8s16 8 32 8 16-8 32-8M0 40c16 0 16-8 32-8s16 8 32 8 16-8 32-8' fill='none' stroke='%2318181b' stroke-opacity='0.065' stroke-width='1.1'/%3E%3C/svg%3E");
+  background-size: 96px 48px;
+}
+.dark .chat-wallpaper-waves {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48' viewBox='0 0 96 48'%3E%3Cpath d='M0 16c16 0 16-8 32-8s16 8 32 8 16-8 32-8M0 40c16 0 16-8 32-8s16 8 32 8 16-8 32-8' fill='none' stroke='%23f4f4f5' stroke-opacity='0.055' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+
+.chat-wallpaper-geo {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 4l24 24-24 24L4 28zM28 16l12 12-12 12-12-12z' fill='none' stroke='%2318181b' stroke-opacity='0.055' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+.dark .chat-wallpaper-geo {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 4l24 24-24 24L4 28zM28 16l12 12-12 12-12-12z' fill='none' stroke='%23f4f4f5' fill-opacity='0.05' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+.chat-wallpaper-topo {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M-10 30c25-18 45 12 70 0s45-26 70-10M-10 68c28 14 52-18 76-4s38 22 64 2M-10 104c24-12 46-4 72 8s44-16 68-2' fill='none' stroke='%2318181b' stroke-opacity='0.06' stroke-width='1.1'/%3E%3Ccircle cx='34' cy='38' r='16' fill='none' stroke='%2318181b' stroke-opacity='0.045' stroke-width='1'/%3E%3Ccircle cx='88' cy='82' r='20' fill='none' stroke='%2318181b' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 120px 120px;
+}
+.dark .chat-wallpaper-topo {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M-10 30c25-18 45 12 70 0s45-26 70-10M-10 68c28 14 52-18 76-4s38 22 64 2M-10 104c24-12 46-4 72 8s44-16 68-2' fill='none' stroke='%23f4f4f5' stroke-opacity='0.055' stroke-width='1.1'/%3E%3Ccircle cx='34' cy='38' r='16' fill='none' stroke='%23f4f4f5' stroke-opacity='0.04' stroke-width='1'/%3E%3Ccircle cx='88' cy='82' r='20' fill='none' stroke='%23f4f4f5' fill-opacity='0.04' stroke-width='1'/%3E%3C/svg%3E");
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -785,6 +785,7 @@ export default function App() {
                 historyReceivedFrom={room.historyReceivedFrom}
                 previewVoice={room.settings.pv}
                 previewAttachment={room.settings.pa}
+                chatWallpaper={room.settings.chatWallpaper || 'none'}
                 onSendText={room.sendText}
                 onSendTyping={room.sendTyping}
                 onSendFile={room.sendFile}
@@ -967,6 +968,7 @@ export default function App() {
             }
           }}
           onResetLocConsent={room.resetLocationConsent}
+          onWipeLocalSession={() => void room.wipeLocalSession()}
           onClose={() => setShowSettings(false)}
         />
       )}

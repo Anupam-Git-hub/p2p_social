@@ -165,7 +165,7 @@ export function Sidebar({
 
   const desktopStatusTitle =
     signalingMode === 'cf'
-      ? `AI-assisted Anupam's Cloudflare WebSocket Server · ${
+      ? `Encrypted Cloud Signaling Server · ${
           cfState.status === 'connected'
             ? 'connected'
             : cfState.status === 'error'

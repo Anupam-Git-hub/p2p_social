@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
@@ -107,6 +108,39 @@ export default defineConfig(({command}) => {
             const combined = scripts.join('\n');
             html = html.replace('</body>', () => `${combined}\n</body>`);
           }
+
+          // Compute exact SHA-256 hashes of every inline <script> block so we can enforce
+          // a strict Content-Security-Policy without 'unsafe-inline' for scripts.
+          const scriptHashes = new Set<string>();
+          const scriptTagRe = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+          let sMatch: RegExpExecArray | null;
+          while ((sMatch = scriptTagRe.exec(html)) !== null) {
+            const content = sMatch[1];
+            if (content.length > 0) {
+              const hash = crypto.createHash('sha256').update(content, 'utf8').digest('base64');
+              scriptHashes.add(`'sha256-${hash}'`);
+            }
+          }
+          const scriptSrc = ["'self'", ...Array.from(scriptHashes)].join(' ');
+          const csp = [
+            "default-src 'self'",
+            `script-src ${scriptSrc}`,
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+            "font-src 'self' data: https://fonts.gstatic.com",
+            "img-src 'self' data: blob: https://server.arcgisonline.com https://*.tile.openstreetmap.org https://*.tile.opentopomap.org",
+            "media-src 'self' data: blob:",
+            "worker-src 'self' blob:",
+            "child-src 'self' blob:",
+            "connect-src 'self' wss://p2p-signal.anupampanigrahisupernova.workers.dev https://p2p-signal.anupampanigrahisupernova.workers.dev wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+          ].join('; ');
+          html = html.replace(/<meta\s+http-equiv=["']Content-Security-Policy["'][^>]*>\s*/gi, '');
+          html = html.replace(
+            '<meta name="referrer" content="no-referrer" />',
+            `<meta name="referrer" content="no-referrer" />\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />`,
+          );
 
           fs.writeFileSync(htmlPath, html, 'utf8');
 
