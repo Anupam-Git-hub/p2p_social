@@ -7,6 +7,10 @@ coverage/
 .env*
 !.env.example
 
+# Workspace internals & uploaded chat attachments
+.aistudio/
+public/assets/aistudio/
+
 # Android / Gradle build outputs
 android/.gradle/
 android/build/
