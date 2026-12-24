@@ -43,7 +43,7 @@ git push origin main
 
 ## Step 3: Enable GitHub Pages (Vite Build Action)
 
-`.github/workflows/deploy-pages.yml` automatically runs `npm install && npm run build` and deploys `dist/` whenever you push to `main`.
+`.github/workflows/deploy-pages.yml` automatically runs `bun install && bun run build` and deploys `dist/` whenever you push to `main`.
 
 1. Open your repository on GitHub.
 2. Go to **Settings → Pages**.
