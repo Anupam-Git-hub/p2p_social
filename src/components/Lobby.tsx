@@ -1192,10 +1192,15 @@ export function Lobby({
 
             <div className="rounded-2xl border border-amber-200/80 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-3 flex items-start gap-2.5 text-xs text-amber-950 dark:text-amber-200">
               <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>
-                Because calls and messages go direct peer-to-peer without a media server, joining a
-                public room shares your network IP address with the people inside it.
-              </span>
+              <div className="space-y-1">
+                <p>
+                  Because calls and messages go direct peer-to-peer without a media server, joining a
+                  public room shares your network IP address with the people inside it.
+                </p>
+                <p className="text-[11px] opacity-90">
+                  Tip: Turn on a VPN or Cloudflare WARP to mask your IP when chatting with strangers.
+                </p>
+              </div>
             </div>
 
             <div>

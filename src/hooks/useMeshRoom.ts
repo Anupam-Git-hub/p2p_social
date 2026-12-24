@@ -728,6 +728,10 @@ export function useMeshRoom() {
   const [historyRequested, setHistoryRequested] = useState(false);
   const [historyReceivedFrom, setHistoryReceivedFrom] = useState<string | null>(null);
   const activeHistoryRequestIdRef = useRef<string | null>(null);
+  const historyRequestTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sendRoomHistoryToPeerRef = useRef<
+    (requestId: string, requesterId: string, requesterName: string, isAuto?: boolean) => void
+  >(() => {});
   const leaveRoomRef = useRef<() => Promise<void>>(async () => {});
 
   const [activeView, setActiveView] = useState<ActiveView>('room');
@@ -4103,6 +4107,8 @@ export function useMeshRoom() {
           break;
         }
         case 'history-request': {
+          const shareMode = settingsRef.current.historyShareMode || 'ask';
+          if (shareMode === 'off') break;
           const requestId =
             typeof data.requestId === 'string' ? data.requestId.trim().slice(0, 96) : '';
           if (!requestId) break;
@@ -4112,15 +4118,25 @@ export function useMeshRoom() {
             typeof data.requesterName === 'string' && data.requesterName.trim()
               ? sanitizeDisplayName(data.requesterName, peer.name)
               : peer.name;
-          setIncomingHistoryRequests((prev) => {
-            if (prev.some((r) => r.requestId === requestId || r.requesterId === peer.id)) {
-              return prev;
-            }
-            return [
-              ...prev.slice(-9),
-              { requestId, requesterId: peer.id, requesterName, ts: Date.now() },
-            ];
-          });
+          if (shareMode === 'auto') {
+            sendRoomHistoryToPeerRef.current(requestId, peer.id, requesterName, true);
+            break;
+          }
+          const alreadyQueued = incomingHistoryRequestsRef.current.some(
+            (r) => r.requestId === requestId || r.requesterId === peer.id,
+          );
+          if (!alreadyQueued) {
+            setIncomingHistoryRequests((prev) => {
+              if (prev.some((r) => r.requestId === requestId || r.requesterId === peer.id)) {
+                return prev;
+              }
+              return [
+                ...prev.slice(-9),
+                { requestId, requesterId: peer.id, requesterName, ts: Date.now() },
+              ];
+            });
+            addToast(`${requesterName} requested recent room chat.`, 'info');
+          }
           break;
         }
         case 'history-grant': {
@@ -4241,6 +4257,11 @@ export function useMeshRoom() {
           setHistoryReceivedFrom(senderName);
           if (chunkIndex >= totalChunks - 1) {
             activeHistoryRequestIdRef.current = null;
+            setHistoryRequested(false);
+            if (historyRequestTimerRef.current) {
+              clearTimeout(historyRequestTimerRef.current);
+              historyRequestTimerRef.current = null;
+            }
             addToast(`Loaded room history shared by ${senderName}.`, 'success');
           }
           break;
@@ -5076,6 +5097,10 @@ export function useMeshRoom() {
     setHistoryRequested(false);
     setHistoryReceivedFrom(null);
     activeHistoryRequestIdRef.current = null;
+    if (historyRequestTimerRef.current) {
+      clearTimeout(historyRequestTimerRef.current);
+      historyRequestTimerRef.current = null;
+    }
 
     if (cfReconnectTimerRef.current) {
       clearTimeout(cfReconnectTimerRef.current);
@@ -9326,6 +9351,7 @@ export function useMeshRoom() {
     }
 
     let cancelled = false;
+    let heartbeatTick = 0;
     const sendPublishOrHeartbeat = (ws: WebSocket, kind: 'publish-room' | 'room-heartbeat') => {
       if (ws.readyState !== WebSocket.OPEN || !hostTokenRef.current) return;
       const memberCount = Math.max(1, peersRef.current.size + 1);
@@ -9378,10 +9404,14 @@ export function useMeshRoom() {
           }
           return;
         }
+        heartbeatTick = 0;
         sendPublishOrHeartbeat(ws, 'publish-room');
         if (lobbyPingRef.current) clearInterval(lobbyPingRef.current);
         lobbyPingRef.current = setInterval(() => {
-          sendPublishOrHeartbeat(ws, 'room-heartbeat');
+          heartbeatTick += 1;
+          // Send full publish-room every 3rd tick (~60s) so even if a background tab
+          // was throttled past the worker TTL, the listing automatically heals itself.
+          sendPublishOrHeartbeat(ws, heartbeatTick % 3 === 0 ? 'publish-room' : 'room-heartbeat');
         }, 20_000);
       };
 
@@ -9394,6 +9424,10 @@ export function useMeshRoom() {
           if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return;
           msg = parsed as Record<string, unknown>;
         } catch {
+          return;
+        }
+        if (msg.type === 'room-missing' && msg.lobbyId === publicRoomMeta.lobbyId) {
+          sendPublishOrHeartbeat(ws, 'publish-room');
           return;
         }
         if (
@@ -9435,10 +9469,30 @@ export function useMeshRoom() {
       };
     };
 
+    const handleWakeOrFocus = () => {
+      if (cancelled || document.visibilityState === 'hidden') return;
+      const ws = lobbyWsRef.current;
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        sendPublishOrHeartbeat(ws, 'publish-room');
+      } else if (!ws || ws.readyState === WebSocket.CLOSED) {
+        if (lobbyReconnectRef.current) {
+          clearTimeout(lobbyReconnectRef.current);
+          lobbyReconnectRef.current = null;
+        }
+        connectHostLobby();
+      }
+    };
+
     connectHostLobby();
+    document.addEventListener('visibilitychange', handleWakeOrFocus);
+    window.addEventListener('focus', handleWakeOrFocus);
+    window.addEventListener('online', handleWakeOrFocus);
 
     return () => {
       cancelled = true;
+      document.removeEventListener('visibilitychange', handleWakeOrFocus);
+      window.removeEventListener('focus', handleWakeOrFocus);
+      window.removeEventListener('online', handleWakeOrFocus);
       if (lobbyReconnectRef.current) {
         clearTimeout(lobbyReconnectRef.current);
         lobbyReconnectRef.current = null;
@@ -9619,6 +9673,10 @@ export function useMeshRoom() {
       addToast('Wait for at least one peer connection before requesting history.', 'info');
       return;
     }
+    if (historyRequestTimerRef.current) {
+      clearTimeout(historyRequestTimerRef.current);
+      historyRequestTimerRef.current = null;
+    }
     const requestId = makeId('hist');
     activeHistoryRequestIdRef.current = requestId;
     setHistoryRequested(true);
@@ -9630,6 +9688,14 @@ export function useMeshRoom() {
         requesterName: myNameRef.current || 'Guest',
       });
     });
+    historyRequestTimerRef.current = setTimeout(() => {
+      historyRequestTimerRef.current = null;
+      if (activeHistoryRequestIdRef.current === requestId) {
+        activeHistoryRequestIdRef.current = null;
+        setHistoryRequested(false);
+        addToast('No one responded to the history request yet. You can try again.', 'info');
+      }
+    }, 20_000);
     addToast('Asked the room to share recent chat history.', 'info');
   }, [addToast, sendToPeer]);
 
@@ -9637,12 +9703,8 @@ export function useMeshRoom() {
     setIncomingHistoryRequests((prev) => prev.filter((r) => r.requestId !== requestId));
   }, []);
 
-  const approveHistoryRequest = useCallback(
-    (requestId: string) => {
-      const pending = incomingHistoryRequestsRef.current.find((r) => r.requestId === requestId);
-      if (!pending) return;
-      setIncomingHistoryRequests((prev) => prev.filter((r) => r.requestId !== requestId));
-
+  const sendRoomHistoryToPeer = useCallback(
+    (requestId: string, requesterId: string, requesterName: string, isAuto = false) => {
       // Notify all room peers immediately so duplicate consent prompts clear
       peersRef.current.forEach((p) => {
         if (p.dc && p.dc.readyState === 'open') {
@@ -9655,9 +9717,11 @@ export function useMeshRoom() {
         }
       });
 
-      const targetPeer = peersRef.current.get(pending.requesterId);
+      const targetPeer = peersRef.current.get(requesterId);
       if (!targetPeer || !targetPeer.dc || targetPeer.dc.readyState !== 'open') {
-        addToast(`${pending.requesterName} disconnected before history could be sent.`, 'info');
+        if (!isAuto) {
+          addToast(`${requesterName} disconnected before history could be sent.`, 'info');
+        }
         return;
       }
 
@@ -9702,9 +9766,25 @@ export function useMeshRoom() {
           ...(i === 0 ? { clipboardSnippets: clipboardSnippetsRef.current.slice(0, 15) } : {}),
         });
       }
-      addToast(`Shared recent room history with ${pending.requesterName}.`, 'success');
+      addToast(
+        isAuto
+          ? `Auto-shared recent room history with ${requesterName}.`
+          : `Shared recent room history with ${requesterName}.`,
+        'success',
+      );
     },
     [addToast, sendToPeer],
+  );
+  sendRoomHistoryToPeerRef.current = sendRoomHistoryToPeer;
+
+  const approveHistoryRequest = useCallback(
+    (requestId: string) => {
+      const pending = incomingHistoryRequestsRef.current.find((r) => r.requestId === requestId);
+      if (!pending) return;
+      setIncomingHistoryRequests((prev) => prev.filter((r) => r.requestId !== requestId));
+      sendRoomHistoryToPeer(requestId, pending.requesterId, pending.requesterName, false);
+    },
+    [sendRoomHistoryToPeer],
   );
 
   return {

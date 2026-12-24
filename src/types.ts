@@ -20,6 +20,7 @@ export interface Settings {
   locInterval: number; // seconds
   signalingMode?: SignalingMode;
   audioSinkId?: string; // preferred audiooutput deviceId
+  historyShareMode?: 'ask' | 'auto' | 'off';
 }
 
 export interface SignalingOptionDef {
@@ -536,5 +537,6 @@ export function getDefaultSettings(): Settings {
     locInterval: 15,
     signalingMode: 'cf',
     audioSinkId: '',
+    historyShareMode: 'ask',
   };
 }

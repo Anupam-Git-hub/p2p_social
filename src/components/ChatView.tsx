@@ -154,6 +154,7 @@ export function ChatView({
   const [showClipboard, setShowClipboard] = useState(false);
   const [clipboardDraft, setClipboardDraft] = useState('');
   const [copiedClipId, setCopiedClipId] = useState<string | null>(null);
+  const [dismissedHistoryBanner, setDismissedHistoryBanner] = useState(false);
   const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null);
   const [reactPickerMsgId, setReactPickerMsgId] = useState<string | null>(null);
   const [isBundlingZip, setIsBundlingZip] = useState(false);
@@ -229,6 +230,7 @@ export function ChatView({
       setReactPickerMsgId(null);
       setShowSearch(false);
       setSearchQuery('');
+      setDismissedHistoryBanner(false);
       el.scrollTop = el.scrollHeight;
       return;
     }
@@ -692,6 +694,43 @@ export function ChatView({
             ))}
           </div>
         )}
+
+        {/* Newcomer room history request banner */}
+        {!isDm &&
+          peerCount > 0 &&
+          !historyReceivedFrom &&
+          onRequestHistory &&
+          !dismissedHistoryBanner &&
+          messages.length <= 3 && (
+            <div
+              className={`${compact ? 'w-full' : 'w-full max-w-3xl mx-auto'} mt-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-[#F6F7F8] px-3 py-2 text-xs dark:border-zinc-800 dark:bg-[#14161B] animate-fade-in`}
+            >
+              <div className="min-w-0 flex items-center gap-2 text-zinc-800 dark:text-zinc-200">
+                <History className="h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
+                <span className="truncate">
+                  New to this room? Request recent shared messages (DMs excluded).
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+                <button
+                  type="button"
+                  disabled={historyRequested}
+                  onClick={onRequestHistory}
+                  className="h-7 px-2.5 rounded-lg bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-55 disabled:cursor-default dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-[11px] font-medium cursor-pointer"
+                >
+                  {historyRequested ? 'Requested…' : 'Request history'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDismissedHistoryBanner(true)}
+                  aria-label="Dismiss history prompt"
+                  className="grid h-7 w-7 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
 
         {showSearch && (
           <div className={`${compact ? 'w-full' : 'w-full max-w-3xl mx-auto'} mt-2 flex items-center gap-1.5`}>

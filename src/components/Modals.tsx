@@ -103,6 +103,29 @@ export function SettingsModal({
             </label>
             <Switch id="set-pa" checked={settings.pa} onChange={(pa) => onUpdate({ pa })} />
           </div>
+          <div className="flex items-center justify-between gap-4">
+            <label htmlFor="set-history-share" className="text-sm text-zinc-800 dark:text-zinc-200">
+              Room history requests
+            </label>
+            <select
+              id="set-history-share"
+              value={settings.historyShareMode || 'ask'}
+              onChange={(e) =>
+                onUpdate({ historyShareMode: e.target.value as 'ask' | 'auto' | 'off' })
+              }
+              className="h-9 rounded-xl border border-zinc-200 bg-[#F6F7F8] px-3 text-xs font-medium text-zinc-950 outline-none dark:border-zinc-800 dark:bg-[#1A1C22] dark:text-zinc-100 cursor-pointer"
+            >
+              <option value="ask" className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100">
+                Ask me first
+              </option>
+              <option value="auto" className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100">
+                Auto-share
+              </option>
+              <option value="off" className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100">
+                Never share
+              </option>
+            </select>
+          </div>
         </section>
 
         {/* Video stage */}

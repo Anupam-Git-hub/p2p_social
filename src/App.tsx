@@ -828,6 +828,9 @@ export default function App() {
                 transfers={room.transfers}
                 incomingOffers={room.incomingOffers}
                 clipboardSnippets={room.clipboardSnippets}
+                incomingHistoryRequests={room.incomingHistoryRequests}
+                historyRequested={room.historyRequested}
+                historyReceivedFrom={room.historyReceivedFrom}
                 copiedInvite={copiedInvite}
                 isManualMode={isManualMode}
                 chatDrawerOpen={callChatOpen}
@@ -855,6 +858,9 @@ export default function App() {
                 onSendFile={room.sendFile}
                 onReactMessage={room.reactToMessage}
                 onShareClipboard={room.shareClipboardSnippet}
+                onRequestHistory={room.requestRoomHistory}
+                onApproveHistory={room.approveHistoryRequest}
+                onDismissHistory={room.dismissHistoryRequest}
                 onAcceptFileOffer={room.acceptFileOffer}
                 onDeclineFileOffer={room.declineFileOffer}
                 onCancelTransfer={room.cancelTransfer}

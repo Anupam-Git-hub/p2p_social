@@ -34,6 +34,7 @@ import {
   type CallState,
   type ChatMessage,
   type ClipboardSnippet,
+  type HistoryRequestPending,
   type IncomingFileOffer,
   type PeerInfo,
   type ReplyTarget,
@@ -67,6 +68,9 @@ interface CallViewProps {
   transfers: TransferProgress[];
   incomingOffers: IncomingFileOffer[];
   clipboardSnippets?: ClipboardSnippet[];
+  incomingHistoryRequests?: HistoryRequestPending[];
+  historyRequested?: boolean;
+  historyReceivedFrom?: string | null;
   copiedInvite: boolean;
   isManualMode?: boolean;
   chatDrawerOpen: boolean;
@@ -91,6 +95,9 @@ interface CallViewProps {
   onSendFile: (thread: string, file: File, overrideName?: string) => Promise<void>;
   onReactMessage?: (thread: string, msgId: string, emoji: string) => void;
   onShareClipboard?: (text: string) => void;
+  onRequestHistory?: () => void;
+  onApproveHistory?: (requestId: string) => void;
+  onDismissHistory?: (requestId: string) => void;
   onAcceptFileOffer: (key: string) => Promise<void>;
   onDeclineFileOffer: (key: string) => void;
   onCancelTransfer: (id: string) => void;
@@ -355,6 +362,9 @@ export function CallView({
   transfers,
   incomingOffers,
   clipboardSnippets = [],
+  incomingHistoryRequests = [],
+  historyRequested = false,
+  historyReceivedFrom = null,
   copiedInvite,
   isManualMode = false,
   chatDrawerOpen,
@@ -379,6 +389,9 @@ export function CallView({
   onSendFile,
   onReactMessage,
   onShareClipboard,
+  onRequestHistory,
+  onApproveHistory,
+  onDismissHistory,
   onAcceptFileOffer,
   onDeclineFileOffer,
   onCancelTransfer,
@@ -1498,6 +1511,10 @@ export function CallView({
             transfers={transfers}
             incomingOffers={incomingOffers}
             clipboardSnippets={clipboardSnippets}
+            peerCount={peers.filter((p) => p.connected).length}
+            incomingHistoryRequests={incomingHistoryRequests}
+            historyRequested={historyRequested}
+            historyReceivedFrom={historyReceivedFrom}
             previewVoice={settings.pv}
             previewAttachment={settings.pa}
             compact
@@ -1506,6 +1523,9 @@ export function CallView({
             onSendFile={onSendFile}
             onReactMessage={onReactMessage}
             onShareClipboard={onShareClipboard}
+            onRequestHistory={onRequestHistory}
+            onApproveHistory={onApproveHistory}
+            onDismissHistory={onDismissHistory}
             onAcceptFileOffer={onAcceptFileOffer}
             onDeclineFileOffer={onDeclineFileOffer}
             onCancelTransfer={onCancelTransfer}

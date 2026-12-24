@@ -52,7 +52,7 @@ const MAX_ROOM_PEERS = 16;
 const MAX_WS_MSG_BYTES = 32 * 1024;
 const RATE_LIMIT_WINDOW_MS = 10_000;
 const RATE_LIMIT_MAX_MSGS = 60;
-const ROOM_HEARTBEAT_TTL_MS = 45_000;
+const ROOM_HEARTBEAT_TTL_MS = 150_000;
 const KNOCK_TTL_MS = 120_000;
 const MAX_PUBLIC_ROOMS = 200;
 
@@ -633,7 +633,15 @@ export class LobbyDurableObject extends DurableObject<Env> {
       const lobbyId = sanitizeId(msg.lobbyId, 48);
       const hostToken = sanitizeId(msg.hostToken, 96);
       const existing = this.rooms.get(lobbyId);
-      if (!existing || existing.hostToken !== hostToken) return;
+      if (!existing) {
+        try {
+          ws.send(JSON.stringify({ type: 'room-missing', lobbyId }));
+        } catch {
+          // Ignore
+        }
+        return;
+      }
+      if (existing.hostToken !== hostToken) return;
 
       let changed = existing.hostClientId !== att.clientId;
       existing.hostClientId = att.clientId;
