@@ -328,7 +328,7 @@ export function MapView({
   const origin = locSharing && myLoc ? { lat: myLoc.lat, lng: myLoc.lng } : null;
 
   return (
-    <div className={`${visible ? 'flex' : 'hidden'} flex-1 min-h-0 flex-col bg-[#F6F7F8] dark:bg-[#090A0C]`}>
+    <div className={`${visible ? 'flex' : 'hidden'} flex-1 min-h-0 flex-col bg-[var(--m3-surface)]`}>
       {/* Full-bleed interactive map */}
       <div className="relative flex-1 min-h-0">
         <div
@@ -343,7 +343,7 @@ export function MapView({
               <button
                 type="button"
                 onClick={onStopShare}
-                className="h-9 px-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-medium inline-flex items-center gap-1.5 shadow-md shadow-black/20 transition-colors cursor-pointer whitespace-nowrap"
+                className="h-9 px-3.5 rounded-2xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-md shadow-black/20 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Square className="h-3 w-3 fill-current" />
                 <span>Stop sharing</span>
@@ -352,7 +352,7 @@ export function MapView({
               <button
                 type="button"
                 onClick={onRequestShare}
-                className="h-9 px-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium inline-flex items-center gap-1.5 shadow-md shadow-black/20 transition-colors cursor-pointer whitespace-nowrap"
+                className="m3-fab h-9 px-3.5 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <MapPin className="h-3.5 w-3.5" strokeWidth={2} />
                 <span>Share live location</span>
@@ -363,10 +363,10 @@ export function MapView({
               <button
                 type="button"
                 onClick={() => setPlacingMeetup((v) => !v)}
-                className={`h-9 px-3 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 shadow-md shadow-black/10 transition-colors cursor-pointer whitespace-nowrap ${
+                className={`m3-elevated m3-state h-9 px-3 rounded-2xl border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   placingMeetup
                     ? 'bg-rose-600 border-rose-500 text-white'
-                    : 'bg-white/94 hover:bg-white text-zinc-900 border-zinc-200 dark:bg-[#111216]/94 dark:hover:bg-[#181A20] dark:text-zinc-100 dark:border-zinc-800 backdrop-blur-md'
+                    : 'bg-[var(--m3-surface-card)]/94 text-[var(--m3-on-surface)] border-[var(--m3-outline-variant)] backdrop-blur-md'
                 }`}
               >
                 <Flag className="h-3.5 w-3.5" strokeWidth={1.85} />
@@ -379,7 +379,7 @@ export function MapView({
                 type="button"
                 onClick={onClearMeetupPin}
                 title="Remove shared meetup pin"
-                className="h-9 px-2.5 rounded-xl bg-white/94 hover:bg-white text-rose-600 border border-zinc-200 dark:bg-[#111216]/94 dark:hover:bg-[#181A20] dark:text-rose-400 dark:border-zinc-800 backdrop-blur-md text-xs font-medium inline-flex items-center gap-1 shadow-md shadow-black/10 transition-colors cursor-pointer whitespace-nowrap"
+                className="m3-elevated m3-state h-9 px-2.5 rounded-2xl bg-[var(--m3-surface-card)]/94 text-rose-600 dark:text-rose-400 border border-[var(--m3-outline-variant)] backdrop-blur-md text-xs font-medium inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
               >
                 <X className="h-3.5 w-3.5" strokeWidth={2} />
                 <span>Clear pin</span>
@@ -390,34 +390,34 @@ export function MapView({
               type="button"
               onClick={handleFitPeers}
               disabled={allLocations.length === 0 && !meetupPin}
-              className="h-9 px-3 rounded-xl bg-white/94 hover:bg-white text-zinc-900 border border-zinc-200 dark:bg-[#111216]/94 dark:hover:bg-[#181A20] dark:text-zinc-100 dark:border-zinc-800 backdrop-blur-md text-xs font-medium inline-flex items-center gap-1.5 shadow-md shadow-black/10 disabled:opacity-50 disabled:pointer-events-none transition-colors cursor-pointer whitespace-nowrap"
+              className="m3-elevated m3-state h-9 px-3 rounded-2xl bg-[var(--m3-surface-card)]/94 text-[var(--m3-on-surface)] border border-[var(--m3-outline-variant)] backdrop-blur-md text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50 disabled:pointer-events-none cursor-pointer whitespace-nowrap"
             >
               <Crosshair className="h-3.5 w-3.5" strokeWidth={1.85} />
               <span>Fit pins</span>
             </button>
 
             <label
-              className="relative inline-flex h-9 items-center gap-1.5 rounded-xl bg-white/94 hover:bg-white pl-2.5 pr-2 border border-zinc-200 focus-within:border-zinc-400 dark:bg-[#111216]/94 dark:hover:bg-[#181A20] dark:border-zinc-800 dark:focus-within:border-zinc-600 backdrop-blur-md shadow-md shadow-black/10 transition-colors cursor-pointer"
+              className="m3-elevated relative inline-flex h-9 items-center gap-1.5 rounded-2xl bg-[var(--m3-surface-card)]/94 pl-2.5 pr-2 border border-[var(--m3-outline-variant)] focus-within:border-[var(--m3-primary)] backdrop-blur-md transition-colors cursor-pointer"
               title="Update interval"
             >
               <Clock
-                className="h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400"
+                className="h-3.5 w-3.5 shrink-0 text-[var(--m3-on-surface-variant)]"
                 strokeWidth={1.85}
               />
-              <span className="text-xs text-zinc-500 dark:text-zinc-400 whitespace-nowrap select-none">
+              <span className="text-xs text-[var(--m3-on-surface-variant)] whitespace-nowrap select-none">
                 Update
               </span>
               <select
                 aria-label="Location update interval"
                 value={intervalSec}
                 onChange={(e) => onChangeInterval(Number(e.target.value))}
-                className="h-full bg-transparent pr-1 text-xs font-medium tabular-nums text-zinc-900 dark:text-zinc-100 outline-none cursor-pointer"
+                className="h-full bg-transparent pr-1 text-xs font-medium tabular-nums text-[var(--m3-on-surface)] outline-none cursor-pointer"
               >
                 {LOCATION_INTERVALS.map((opt) => (
                   <option
                     key={opt.seconds}
                     value={opt.seconds}
-                    className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100"
+                    className="bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)]"
                   >
                     {opt.shortLabel}
                   </option>
@@ -426,22 +426,22 @@ export function MapView({
             </label>
           </div>
 
-          <label className="pointer-events-auto relative inline-flex items-center">
+          <label className="pointer-events-auto m3-elevated relative inline-flex items-center rounded-2xl">
             <Layers
-              className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400"
+              className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--m3-on-surface-variant)]"
               strokeWidth={1.85}
             />
             <select
               aria-label="Map layer"
               value={layer}
               onChange={(e) => onChangeLayer(e.target.value as MapLayerKey)}
-              className="h-9 pl-8 pr-7 rounded-xl bg-white/94 text-zinc-900 border border-zinc-200 dark:bg-[#111216]/94 dark:text-zinc-100 dark:border-zinc-800 backdrop-blur-md text-xs font-medium shadow-md shadow-black/10 outline-none cursor-pointer"
+              className="h-9 pl-8 pr-7 rounded-2xl bg-[var(--m3-surface-card)]/94 text-[var(--m3-on-surface)] border border-[var(--m3-outline-variant)] focus:border-[var(--m3-primary)] backdrop-blur-md text-xs font-medium outline-none cursor-pointer"
             >
               {(Object.keys(MAP_LAYER_LABELS) as MapLayerKey[]).map((key) => (
                 <option
                   key={key}
                   value={key}
-                  className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100"
+                  className="bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)]"
                 >
                   {MAP_LAYER_LABELS[key]}
                 </option>
@@ -452,7 +452,7 @@ export function MapView({
 
         {/* Floating quiet status readout */}
         <div className="pointer-events-none absolute bottom-3 left-3 z-[400] max-w-[calc(100%-9.5rem)] sm:max-w-[calc(100%-12rem)]">
-          <div className="inline-flex max-w-full items-center gap-2 rounded-xl bg-white/92 dark:bg-[#111216]/92 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 px-3 py-1.5 text-xs text-zinc-700 dark:text-zinc-300 shadow-sm">
+          <div className="m3-elevated inline-flex max-w-full items-center gap-2 rounded-2xl bg-[var(--m3-surface-card)]/94 backdrop-blur-md border border-[var(--m3-outline-variant)] px-3 py-1.5 text-xs text-[var(--m3-on-surface)]">
             <span
               className={`h-2 w-2 rounded-full shrink-0 ${
                 locError
@@ -481,9 +481,9 @@ export function MapView({
       </div>
 
       {/* Compact active sharers & meetup pin strip */}
-      <div className="shrink-0 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111216] px-4 py-2.5">
+      <div className="shrink-0 border-t border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] px-4 py-2.5">
         {allLocations.length === 0 && !meetupPin ? (
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="text-xs text-[var(--m3-on-surface-variant)]">
             No live locations shared yet. Enable sharing to send coordinates directly to connected peers every {formatIntervalLabel(intervalSec, 'long')}, or set a Meet here pin.
           </p>
         ) : (
@@ -500,7 +500,7 @@ export function MapView({
                     className="inline-flex items-center gap-2 text-left hover:opacity-75 transition-opacity cursor-pointer"
                   >
                     <span className="h-2 w-2 rounded-xs bg-rose-600 shrink-0" />
-                    <span className="font-medium text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
+                    <span className="font-medium text-[var(--m3-on-surface)] whitespace-nowrap">
                       {meetupPin.label || 'Meet here'}
                     </span>
                     {distLabel ? (
@@ -508,17 +508,17 @@ export function MapView({
                         {distLabel}
                       </span>
                     ) : (
-                      <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums whitespace-nowrap">
+                      <span className="font-mono text-[11px] text-[var(--m3-on-surface-variant)] tabular-nums whitespace-nowrap">
                         {meetupPin.lat.toFixed(4)}, {meetupPin.lng.toFixed(4)}
                       </span>
                     )}
                   </button>
-                  <div className="flex items-center gap-2 border-l border-zinc-200 dark:border-zinc-800 pl-2">
+                  <div className="flex items-center gap-2 border-l border-[var(--m3-outline-variant)] pl-2">
                     <a
                       href={gmapsPinUrl(meetupPin.lat, meetupPin.lng)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:underline dark:text-blue-400 whitespace-nowrap"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--m3-primary)] hover:underline whitespace-nowrap"
                     >
                       <span>Maps</span>
                       <ExternalLink className="h-3 w-3" />
@@ -527,7 +527,7 @@ export function MapView({
                       href={gmapsDirUrl(meetupPin.lat, meetupPin.lng, origin)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:underline dark:text-blue-400 whitespace-nowrap"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--m3-primary)] hover:underline whitespace-nowrap"
                     >
                       <Navigation className="h-3 w-3" />
                       <span className="hidden sm:inline">Directions</span>
@@ -554,24 +554,24 @@ export function MapView({
                   >
                     <span
                       className={`h-2 w-2 rounded-full shrink-0 ${
-                        isMe ? 'bg-emerald-500' : 'bg-blue-600'
+                        isMe ? 'bg-emerald-500' : 'bg-[var(--m3-primary)]'
                       }`}
                     />
-                    <span className="font-medium text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
+                    <span className="font-medium text-[var(--m3-on-surface)] whitespace-nowrap">
                       {loc.name}
                       {isMe ? ' (You)' : ''}
                     </span>
-                    <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums whitespace-nowrap">
+                    <span className="font-mono text-[11px] text-[var(--m3-on-surface-variant)] tabular-nums whitespace-nowrap">
                       {distLabel ? `${distLabel} · ` : ''}
                       {loc.lat.toFixed(4)}, {loc.lng.toFixed(4)}
                     </span>
                   </button>
-                  <div className="flex items-center gap-2 border-l border-zinc-200 dark:border-zinc-800 pl-2">
+                  <div className="flex items-center gap-2 border-l border-[var(--m3-outline-variant)] pl-2">
                     <a
                       href={gmapsPinUrl(loc.lat, loc.lng)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:underline dark:text-blue-400 whitespace-nowrap"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--m3-primary)] hover:underline whitespace-nowrap"
                     >
                       <span>Maps</span>
                       <ExternalLink className="h-3 w-3" />
@@ -583,7 +583,7 @@ export function MapView({
                         rel="noopener noreferrer"
                         title={`Directions to ${loc.name}`}
                         aria-label={`Directions to ${loc.name}`}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:underline dark:text-blue-400 whitespace-nowrap"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--m3-primary)] hover:underline whitespace-nowrap"
                       >
                         <Navigation className="h-3 w-3" />
                         <span className="hidden sm:inline">Directions</span>

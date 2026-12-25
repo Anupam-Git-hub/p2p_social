@@ -59,10 +59,11 @@ export default function App() {
   // Call elapsed timer
   const [callElapsed, setCallElapsed] = useState(0);
 
-  // Sync Tailwind v4 `.dark` class on <html>
+  // Sync Tailwind v4 `.dark` class and Material palette attribute on <html>
   useEffect(() => {
     document.documentElement.classList.toggle('dark', room.settings.dark);
-  }, [room.settings.dark]);
+    document.documentElement.dataset.palette = room.settings.palette || 'indigo';
+  }, [room.settings.dark, room.settings.palette]);
 
   // Keep call elapsed timer ticking only while a call is active
   useEffect(() => {
@@ -242,7 +243,9 @@ export default function App() {
           initialQuality={room.settings.q}
           initialMode={room.settings.signalingMode || 'cf'}
           dark={room.settings.dark}
+          palette={room.settings.palette || 'indigo'}
           onToggleTheme={() => room.updateSettings({ dark: !room.settings.dark })}
+          onChangePalette={(palette) => room.updateSettings({ palette })}
           onJoin={async (name, roomCode, quality, mode, passphrase, manualInit, publicConfig) => {
             const ok = await room.joinRoom(
               name,
@@ -360,7 +363,7 @@ export default function App() {
   const callHeaderDark = isCallView;
 
   return (
-    <div className="h-dvh w-full flex flex-col overflow-hidden bg-[#F6F7F8] text-zinc-950 dark:bg-[#090A0C] dark:text-[#F4F5F7] pt-safe">
+    <div className="h-dvh w-full flex flex-col overflow-hidden bg-[var(--m3-surface)] text-[var(--m3-on-surface)] pt-safe">
       <div className="flex-1 min-h-0 flex overflow-hidden">
         <Sidebar
           myName={room.myName}
@@ -414,7 +417,7 @@ export default function App() {
             className={`h-[52px] lg:h-14 px-3 sm:px-5 border-b flex items-center justify-between gap-2 sm:gap-4 shrink-0 transition-colors ${
               callHeaderDark
                 ? 'bg-[#0B0C0E] border-white/[0.08] text-zinc-100'
-                : 'bg-white border-zinc-200 dark:bg-[#111216] dark:border-zinc-800/90 text-zinc-950 dark:text-[#F4F5F7]'
+                : 'bg-[var(--m3-surface-card)] border-[var(--m3-outline-variant)] text-[var(--m3-on-surface)]'
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
@@ -422,10 +425,10 @@ export default function App() {
                 type="button"
                 onClick={() => setMobileSidebarOpen(true)}
                 aria-label="Open menu"
-                className={`lg:hidden grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-colors cursor-pointer ${
+                className={`lg:hidden grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-colors cursor-pointer m3-state ${
                   callHeaderDark
                     ? 'text-zinc-300 hover:bg-white/[0.08]'
-                    : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-[#1A1C22]'
+                    : 'text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                 }`}
               >
                 <Menu className="h-[19px] w-[19px]" strokeWidth={1.85} />
@@ -443,10 +446,10 @@ export default function App() {
                 }}
                 aria-label={desktopSidebarOpen && !(isCallView && Boolean(room.callState) && callChatOpen) ? 'Collapse sidebar' : 'Expand sidebar'}
                 title={desktopSidebarOpen && !(isCallView && Boolean(room.callState) && callChatOpen) ? 'Hide sidebar' : 'Show sidebar'}
-                className={`hidden lg:grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors cursor-pointer ${
+                className={`hidden lg:grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-colors cursor-pointer m3-state ${
                   callHeaderDark
                     ? 'text-zinc-400 hover:bg-white/[0.08] hover:text-zinc-100'
-                    : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100'
+                    : 'text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                 }`}
               >
                 <PanelLeft className="h-[18px] w-[18px]" strokeWidth={1.75} />
@@ -458,10 +461,10 @@ export default function App() {
                 </h1>
                 <span
                   className={`hidden sm:inline text-xs truncate whitespace-nowrap tabular-nums ${
-                    callHeaderDark ? 'text-zinc-400' : 'text-zinc-500 dark:text-zinc-400'
+                    callHeaderDark ? 'text-zinc-400' : 'text-[var(--m3-on-surface-variant)]'
                   }`}
                 >
-                  <span className="mr-2" aria-hidden="true">·</span>
+                  <span className="mr-2 opacity-50" aria-hidden="true">·</span>
                   {headerMeta}
                 </span>
               </div>
@@ -474,7 +477,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => room.openView('call')}
-                    className="h-9 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center gap-2 tabular-nums transition-colors cursor-pointer whitespace-nowrap"
+                    className="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center gap-2 tabular-nums shadow-sm transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-white" />
                     <span>Return · {formatDuration(callElapsed)}</span>
@@ -485,7 +488,7 @@ export default function App() {
                       onClick={() => room.updateSettings({ pip: true })}
                       aria-label="Show floating video"
                       title="Show mini video"
-                      className="grid h-9 w-9 place-items-center rounded-xl border border-zinc-200 text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-[#1A1C22] transition-colors cursor-pointer"
+                      className="grid h-9 w-9 place-items-center rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)] m3-state cursor-pointer"
                     >
                       <PictureInPicture2 className="h-4 w-4" strokeWidth={1.85} />
                     </button>
@@ -501,7 +504,7 @@ export default function App() {
                     onClick={() => void room.startCall(room.activeView, false)}
                     aria-label={`Voice call ${activeDmName}`}
                     title="Voice call"
-                    className="grid h-9 w-9 place-items-center rounded-xl border border-zinc-200 text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-40 disabled:pointer-events-none dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-[#1A1C22] transition-colors cursor-pointer"
+                    className="grid h-9 w-9 place-items-center rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)] disabled:opacity-40 disabled:pointer-events-none m3-state cursor-pointer"
                   >
                     <Phone className="h-4 w-4" strokeWidth={1.85} />
                   </button>
@@ -509,7 +512,7 @@ export default function App() {
                     type="button"
                     disabled={!activeDmPeer?.connected}
                     onClick={() => void room.startCall(room.activeView, true)}
-                    className="h-9 px-3.5 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-40 disabled:pointer-events-none dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                    className="h-9 px-3.5 rounded-xl m3-fab disabled:opacity-40 disabled:pointer-events-none text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     <Video className="h-3.5 w-3.5" strokeWidth={2} />
                     <span className="hidden sm:inline">Video call</span>
@@ -523,12 +526,12 @@ export default function App() {
                     type="button"
                     onClick={() => void handleCopyInvite()}
                     aria-label={isManualMode ? 'Pair peer (QR / code)' : 'Copy invite link'}
-                    className="h-9 px-3 rounded-xl border border-zinc-200 text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-[#1A1C22] text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                    className="h-9 px-3 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)] m3-state text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     {isManualMode ? (
                       <QrCode className="h-3.5 w-3.5" strokeWidth={1.85} />
                     ) : copiedInvite ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-500" strokeWidth={2} />
+                      <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={2} />
                     ) : (
                       <Link2 className="h-3.5 w-3.5" strokeWidth={1.85} />
                     )}
@@ -540,7 +543,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => room.openView('call')}
-                      className="h-9 px-3.5 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                      className="h-9 px-3.5 rounded-xl m3-fab text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                     >
                       <Video className="h-3.5 w-3.5" strokeWidth={2} />
                       <span className="hidden sm:inline">Call</span>
@@ -555,14 +558,14 @@ export default function App() {
                   onClick={() => setCallChatOpen((v) => !v)}
                   className={`relative h-9 px-3 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                     callChatOpen
-                      ? 'bg-zinc-100 text-zinc-950'
+                      ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)]'
                       : 'border border-white/[0.12] text-zinc-200 hover:bg-white/[0.08]'
                   }`}
                 >
                   <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.85} />
                   <span className="hidden sm:inline">Chat</span>
                   {totalUnread > 0 && !callChatOpen && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--m3-primary)]" />
                   )}
                 </button>
               )}
@@ -600,29 +603,29 @@ export default function App() {
                 room.incomingKnocks.slice(0, 2).map((k) => (
                   <div
                     key={k.knockId}
-                    className="pointer-events-auto w-full max-w-md flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl bg-zinc-950 text-white border border-amber-500/40 px-4 py-3 shadow-2xl shadow-black/45 animate-pop-in"
+                    className="pointer-events-auto w-full max-w-md flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] border border-amber-500/45 px-4 py-3 m3-elevated animate-pop-in"
                   >
-                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-400">
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
                       <UserCheck className="h-5 w-5" strokeWidth={1.85} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-display text-sm font-semibold">
                         {k.requesterName}
                       </div>
-                      <div className="text-xs text-zinc-400">Knocking to join room</div>
+                      <div className="text-xs text-[var(--m3-on-surface-variant)]">Knocking to join room</div>
                     </div>
                     <div className="flex items-center gap-1.5 ml-auto shrink-0">
                       <button
                         type="button"
                         onClick={() => room.declineKnock(k.knockId)}
-                        className="h-9 px-3 rounded-xl bg-white/[0.08] text-zinc-300 hover:bg-white/[0.16] hover:text-white text-xs font-medium transition-colors cursor-pointer"
+                        className="h-9 px-3 rounded-xl bg-[var(--m3-surface-container)] text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state text-xs font-medium cursor-pointer"
                       >
                         Decline
                       </button>
                       <button
                         type="button"
                         onClick={() => void room.approveKnock(k.knockId)}
-                        className="h-9 px-3.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-medium transition-colors cursor-pointer"
+                        className="h-9 px-3.5 rounded-xl m3-fab text-xs font-medium cursor-pointer"
                       >
                         Approve
                       </button>
@@ -630,15 +633,15 @@ export default function App() {
                   </div>
                 ))}
               {room.incomingCall && (
-                <div className="pointer-events-auto w-full max-w-md flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl bg-zinc-950 text-white border border-emerald-500/40 px-4 py-3 shadow-2xl shadow-black/45 animate-pop-in">
-                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-500/15 text-emerald-400">
+                <div className="pointer-events-auto w-full max-w-md flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] border border-emerald-500/45 px-4 py-3 m3-elevated animate-pop-in">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
                     <PhoneIncoming className="h-5 w-5" strokeWidth={1.85} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-display text-sm font-semibold">
                       {room.incomingCall.peerName}
                     </div>
-                    <div className="text-xs text-zinc-400">
+                    <div className="text-xs text-[var(--m3-on-surface-variant)]">
                       Incoming {room.incomingCall.video ? 'video' : 'audio'} call
                     </div>
                   </div>
@@ -647,7 +650,7 @@ export default function App() {
                       type="button"
                       onClick={room.declineIncomingCall}
                       aria-label="Decline call"
-                      className="grid h-10 w-10 place-items-center rounded-xl bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
+                      className="grid h-10 w-10 place-items-center rounded-xl bg-red-500/15 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
                     >
                       <PhoneOff className="h-4 w-4" strokeWidth={2} />
                     </button>
@@ -655,7 +658,7 @@ export default function App() {
                       type="button"
                       onClick={() => void room.acceptIncomingCall()}
                       aria-label="Accept call"
-                      className="h-10 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="h-10 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
                     >
                       {room.incomingCall.video ? (
                         <Video className="h-4 w-4" strokeWidth={2} />
@@ -669,15 +672,15 @@ export default function App() {
               )}
 
               {room.tttIncoming && !isGameView && (
-                <div className="pointer-events-auto w-full max-w-md flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl bg-zinc-950 text-white border border-blue-500/40 px-4 py-3 shadow-2xl shadow-black/45 animate-pop-in">
-                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-500/15 text-blue-400">
+                <div className="pointer-events-auto w-full max-w-md flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] border border-[var(--m3-primary)]/40 px-4 py-3 m3-elevated animate-pop-in">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)]">
                     <Gamepad2 className="h-5 w-5" strokeWidth={1.85} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-display text-sm font-semibold">
                       {room.tttIncoming.peerName}
                     </div>
-                    <div className="text-xs text-zinc-400">
+                    <div className="text-xs text-[var(--m3-on-surface-variant)]">
                       Tic-Tac-Toe invite ·{' '}
                       {room.tttIncoming.variant === 'infinity' ? 'Infinity' : 'Classic'}
                     </div>
@@ -687,7 +690,7 @@ export default function App() {
                       type="button"
                       onClick={room.declineTttInvite}
                       aria-label="Decline game invite"
-                      className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.08] text-zinc-300 hover:bg-white/[0.16] hover:text-white transition-colors cursor-pointer"
+                      className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--m3-surface-container)] text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state cursor-pointer"
                     >
                       <X className="h-4 w-4" strokeWidth={2} />
                     </button>
@@ -695,7 +698,7 @@ export default function App() {
                       type="button"
                       onClick={room.acceptTttInvite}
                       aria-label="Accept game invite"
-                      className="h-10 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="h-10 px-3.5 rounded-xl m3-fab text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <span>Accept</span>
                     </button>
@@ -706,7 +709,7 @@ export default function App() {
               {hiddenFileOffers.slice(0, 2).map((offer) => (
                 <div
                   key={offer.key}
-                  className="pointer-events-auto w-full max-w-md flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl bg-zinc-950 text-white border border-white/[0.16] px-4 py-3 shadow-2xl shadow-black/45 animate-pop-in"
+                  className="pointer-events-auto w-full max-w-md flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] border border-[var(--m3-outline-variant)] px-4 py-3 m3-elevated animate-pop-in"
                 >
                   <button
                     type="button"
@@ -721,14 +724,14 @@ export default function App() {
                     }}
                     className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
                   >
-                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/[0.09] text-zinc-200">
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)]">
                       <FileDown className="h-5 w-5" strokeWidth={1.85} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-display text-sm font-semibold">
                         {offer.fileName}
                       </div>
-                      <div className="truncate text-xs text-zinc-400 tabular-nums">
+                      <div className="truncate text-xs text-[var(--m3-on-surface-variant)] tabular-nums">
                         {offer.senderName} · {formatBytes(offer.size)}
                       </div>
                     </div>
@@ -738,7 +741,7 @@ export default function App() {
                       type="button"
                       onClick={() => room.declineFileOffer(offer.key)}
                       aria-label={`Decline ${offer.fileName}`}
-                      className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.08] text-zinc-300 hover:bg-white/[0.16] hover:text-white transition-colors cursor-pointer"
+                      className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--m3-surface-container)] text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state cursor-pointer"
                     >
                       <X className="h-4 w-4" strokeWidth={2} />
                     </button>
@@ -755,7 +758,7 @@ export default function App() {
                         }
                       }}
                       aria-label={`Accept ${offer.fileName}`}
-                      className="h-10 px-3.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="h-10 px-3.5 rounded-xl m3-fab text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <span>Accept</span>
                     </button>

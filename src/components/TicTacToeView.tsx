@@ -94,7 +94,7 @@ function MarkGlyph({ mark, className = '' }: { mark: TttMark; className?: string
         viewBox="0 0 64 64"
         fill="none"
         aria-hidden="true"
-        className={`text-zinc-950 dark:text-zinc-100 ${className}`}
+        className={`text-[var(--m3-on-surface)] ${className}`}
       >
         <line x1="15" y1="15" x2="49" y2="49" stroke="currentColor" strokeWidth="8.5" strokeLinecap="round" />
         <line x1="49" y1="15" x2="15" y2="49" stroke="currentColor" strokeWidth="8.5" strokeLinecap="round" />
@@ -106,7 +106,7 @@ function MarkGlyph({ mark, className = '' }: { mark: TttMark; className?: string
       viewBox="0 0 64 64"
       fill="none"
       aria-hidden="true"
-      className={`text-blue-600 dark:text-blue-400 ${className}`}
+      className={`text-[var(--m3-primary)] ${className}`}
     >
       <circle cx="32" cy="32" r="18" stroke="currentColor" strokeWidth="8.5" />
     </svg>
@@ -505,12 +505,12 @@ export function TicTacToeView({
 
   // Explicit status text (never hue-only)
   let statusText = '';
-  let statusTone = 'text-zinc-700 dark:text-zinc-300';
+  let statusTone = 'text-[var(--m3-on-surface)]';
   if (mode === 'p2p') {
     if (!tttGame && watchedGame) {
       if (watchedGame.winner === 'draw') {
         statusText = `Watching · Draw · Round ${watchedGame.round}`;
-        statusTone = 'text-zinc-900 dark:text-zinc-100 font-medium';
+        statusTone = 'text-[var(--m3-on-surface)] font-medium';
       } else if (watchedGame.winner === 'X') {
         statusText = `Watching · ${watchedGame.playerXName} won Round ${watchedGame.round}`;
         statusTone = 'text-emerald-700 dark:text-emerald-400 font-medium';
@@ -521,7 +521,7 @@ export function TicTacToeView({
         const mover =
           watchedGame.turn === 'X' ? watchedGame.playerXName : watchedGame.playerOName;
         statusText = `Watching · ${mover}'s turn (${watchedGame.turn})`;
-        statusTone = 'text-zinc-700 dark:text-zinc-300 font-medium';
+        statusTone = 'text-[var(--m3-on-surface)] font-medium';
       }
     } else if (!tttGame) {
       if (tttOutgoing) {
@@ -531,44 +531,44 @@ export function TicTacToeView({
       } else {
         statusText = 'Choose a peer to start a match';
       }
-      statusTone = 'text-zinc-500 dark:text-zinc-400';
+      statusTone = 'text-[var(--m3-on-surface-variant)]';
     } else if (tttGame.winner === 'draw') {
       statusText = `Draw · Round ${tttGame.round}`;
-      statusTone = 'text-zinc-900 dark:text-zinc-100 font-medium';
+      statusTone = 'text-[var(--m3-on-surface)] font-medium';
     } else if (tttGame.winner === tttGame.myMark) {
       statusText = `You won Round ${tttGame.round}`;
       statusTone = 'text-emerald-700 dark:text-emerald-400 font-medium';
     } else if (tttGame.winner !== null) {
       statusText = `${tttGame.peerName} won Round ${tttGame.round}`;
-      statusTone = 'text-zinc-900 dark:text-zinc-100 font-medium';
+      statusTone = 'text-[var(--m3-on-surface)] font-medium';
     } else if (tttGame.turn === tttGame.myMark) {
       statusText = `Your turn (${tttGame.myMark})`;
-      statusTone = 'text-zinc-950 dark:text-zinc-100 font-medium';
+      statusTone = 'text-[var(--m3-on-surface)] font-medium';
     } else {
       statusText = `${tttGame.peerName}'s turn (${tttGame.turn})`;
-      statusTone = 'text-zinc-600 dark:text-zinc-400';
+      statusTone = 'text-[var(--m3-on-surface-variant)]';
     }
   } else if (mode === 'bot') {
     if (botState.winner === 'draw') {
       statusText = 'Draw';
-      statusTone = 'text-zinc-900 dark:text-zinc-100 font-medium';
+      statusTone = 'text-[var(--m3-on-surface)] font-medium';
     } else if (botState.winner === humanMark) {
       statusText = 'You win';
       statusTone = 'text-emerald-700 dark:text-emerald-400 font-medium';
     } else if (botState.winner !== null) {
       statusText = 'Bot wins';
-      statusTone = 'text-zinc-900 dark:text-zinc-100 font-medium';
+      statusTone = 'text-[var(--m3-on-surface)] font-medium';
     } else if (isBotThinking) {
       statusText = 'Bot is thinking…';
-      statusTone = 'text-zinc-600 dark:text-zinc-400';
+      statusTone = 'text-[var(--m3-on-surface-variant)]';
     } else {
       statusText = `Your turn (${humanMark})`;
-      statusTone = 'text-zinc-950 dark:text-zinc-100 font-medium';
+      statusTone = 'text-[var(--m3-on-surface)] font-medium';
     }
   } else {
     if (passState.winner === 'draw') {
       statusText = 'Draw';
-      statusTone = 'text-zinc-900 dark:text-zinc-100 font-medium';
+      statusTone = 'text-[var(--m3-on-surface)] font-medium';
     } else if (passState.winner === 'X') {
       statusText = 'Player X wins';
       statusTone = 'text-emerald-700 dark:text-emerald-400 font-medium';
@@ -577,7 +577,7 @@ export function TicTacToeView({
       statusTone = 'text-emerald-700 dark:text-emerald-400 font-medium';
     } else {
       statusText = `Player ${passState.turn}'s turn`;
-      statusTone = 'text-zinc-950 dark:text-zinc-100 font-medium';
+      statusTone = 'text-[var(--m3-on-surface)] font-medium';
     }
   }
 
@@ -599,7 +599,7 @@ export function TicTacToeView({
       aria-label="Tic-Tac-Toe"
       className={
         visible
-          ? 'flex-1 min-h-0 overflow-y-auto thin-scroll bg-[#F6F7F8] dark:bg-[#090A0C]'
+          ? 'flex-1 min-h-0 overflow-y-auto thin-scroll bg-[var(--m3-surface)]'
           : 'hidden'
       }
     >
@@ -612,48 +612,48 @@ export function TicTacToeView({
           {/* Board stage */}
           <div className="lg:col-span-7 w-full max-w-[404px] mx-auto flex flex-col gap-3.5">
             {/* Compact 3-column scoreboard */}
-            <div className="rounded-2xl bg-white dark:bg-[#111216] border border-zinc-200 dark:border-zinc-800/90 p-1.5 grid grid-cols-3 gap-1">
+            <div className="m3-elevated rounded-3xl bg-[var(--m3-surface-card)] border border-[var(--m3-outline-variant)] p-1.5 grid grid-cols-3 gap-1">
               <div
-                className={`min-w-0 rounded-xl px-2.5 sm:px-3 py-2 text-center transition-colors ${
+                className={`min-w-0 rounded-2xl px-2.5 sm:px-3 py-2 text-center transition-colors ${
                   winner === 'X'
                     ? 'bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/35'
                     : !isP2PIdle && !winner && turn === 'X'
-                      ? 'bg-zinc-950/[0.045] dark:bg-white/[0.06] ring-1 ring-inset ring-zinc-300 dark:ring-zinc-700'
+                      ? 'bg-[var(--m3-secondary-container)] ring-1 ring-inset ring-[var(--m3-outline-variant)]'
                       : ''
                 }`}
               >
-                <div className="min-w-0 flex items-center justify-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+                <div className="min-w-0 flex items-center justify-center gap-1.5 text-xs text-[var(--m3-on-surface-variant)]">
                   <MarkGlyph mark="X" className="h-3 w-3 shrink-0" />
                   <span className="truncate font-medium">{labelX}</span>
                 </div>
-                <div className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-zinc-950 dark:text-zinc-100 leading-tight">
+                <div className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[var(--m3-on-surface)] leading-tight">
                   {scoreX}
                 </div>
               </div>
 
-              <div className="min-w-0 rounded-xl px-2.5 sm:px-3 py-2 text-center">
-                <div className="truncate text-xs font-medium text-zinc-500 dark:text-zinc-400">
+              <div className="min-w-0 rounded-2xl px-2.5 sm:px-3 py-2 text-center">
+                <div className="truncate text-xs font-medium text-[var(--m3-on-surface-variant)]">
                   {boardVariant === 'infinity' ? 'Round' : 'Draws'}
                 </div>
-                <div className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-zinc-950 dark:text-zinc-100 leading-tight">
+                <div className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[var(--m3-on-surface)] leading-tight">
                   {boardVariant === 'infinity' ? round : scoreDraws}
                 </div>
               </div>
 
               <div
-                className={`min-w-0 rounded-xl px-2.5 sm:px-3 py-2 text-center transition-colors ${
+                className={`min-w-0 rounded-2xl px-2.5 sm:px-3 py-2 text-center transition-colors ${
                   winner === 'O'
                     ? 'bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/35'
                     : !isP2PIdle && !winner && turn === 'O'
-                      ? 'bg-blue-600/[0.06] dark:bg-blue-400/[0.09] ring-1 ring-inset ring-blue-500/30'
+                      ? 'bg-[var(--m3-primary-container)] ring-1 ring-inset ring-[var(--m3-primary)]/35'
                       : ''
                 }`}
               >
-                <div className="min-w-0 flex items-center justify-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+                <div className="min-w-0 flex items-center justify-center gap-1.5 text-xs text-[var(--m3-on-surface-variant)]">
                   <MarkGlyph mark="O" className="h-3 w-3 shrink-0" />
                   <span className="truncate font-medium">{labelO}</span>
                 </div>
-                <div className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-zinc-950 dark:text-zinc-100 leading-tight">
+                <div className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[var(--m3-on-surface)] leading-tight">
                   {scoreO}
                 </div>
               </div>
@@ -666,13 +666,13 @@ export function TicTacToeView({
               )}
               <span className={statusTone}>{statusText}</span>
               {fadingCell !== null && (
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">· oldest fades</span>
+                <span className="text-xs text-[var(--m3-on-surface-variant)]">· oldest fades</span>
               )}
             </div>
 
             {/* 3x3 tactile board */}
             <div
-              className={`w-full aspect-square rounded-2xl bg-white dark:bg-[#111216] border border-zinc-200 dark:border-zinc-800/90 p-3 sm:p-3.5 transition-opacity ${
+              className={`m3-elevated w-full aspect-square rounded-3xl bg-[var(--m3-surface-card)] border border-[var(--m3-outline-variant)] p-3 sm:p-3.5 transition-opacity ${
                 isP2PIdle ? 'opacity-65' : 'opacity-100'
               }`}
             >
@@ -701,16 +701,16 @@ export function TicTacToeView({
                         aria-label={cellLabel}
                         disabled={!isPlayable}
                         onClick={() => handleCellClick(idx)}
-                        className={`group relative grid place-items-center rounded-xl border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 dark:focus-visible:outline-zinc-100 ${
+                        className={`group relative grid place-items-center rounded-2xl border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--m3-primary)] ${
                           isWinCell
-                            ? 'bg-emerald-500/[0.08] dark:bg-emerald-500/[0.12] border-emerald-500/45 dark:border-emerald-400/40 cursor-default'
+                            ? 'bg-emerald-500/[0.1] border-emerald-500/45 cursor-default'
                             : isFading
-                              ? 'border-dashed border-zinc-400 dark:border-zinc-600 bg-[#F6F7F8]/80 dark:bg-[#181A20]/70 cursor-default'
+                              ? 'border-dashed border-[var(--m3-outline)] bg-[var(--m3-surface-container)] cursor-default'
                               : cell
-                                ? 'bg-white dark:bg-[#15171D] border-zinc-200 dark:border-zinc-800 cursor-default'
+                                ? 'bg-[var(--m3-surface-card)] border-[var(--m3-outline-variant)] cursor-default'
                                 : isPlayable
-                                  ? 'bg-[#F6F7F8] dark:bg-[#181A20] border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-100 hover:border-zinc-300 dark:hover:bg-[#1F222A] dark:hover:border-zinc-700 cursor-pointer'
-                                  : 'bg-[#F6F7F8]/75 dark:bg-[#181A20]/65 border-zinc-200/60 dark:border-zinc-800/70 cursor-default'
+                                  ? 'm3-state bg-[var(--m3-surface-low)] border-[var(--m3-outline-variant)] hover:border-[var(--m3-primary)]/45 cursor-pointer'
+                                  : 'bg-[var(--m3-surface-low)]/75 border-[var(--m3-outline-variant)]/60 cursor-default'
                         }`}
                       >
                         {cell ? (
@@ -769,10 +769,10 @@ export function TicTacToeView({
                           type="button"
                           disabled={tttGame.rematchMe}
                           onClick={onRequestRematch}
-                          className={`h-9 px-3.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-default whitespace-nowrap ${
+                          className={`h-9 px-3.5 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-default whitespace-nowrap ${
                             tttGame.rematchPeer && !tttGame.rematchMe
-                              ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                              : 'bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white'
+                              ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm'
+                              : 'm3-fab'
                           }`}
                         >
                           <RotateCcw className="h-3.5 w-3.5" strokeWidth={2} />
@@ -788,22 +788,22 @@ export function TicTacToeView({
                       <button
                         type="button"
                         onClick={onLeaveGame}
-                        className="h-9 px-3 rounded-xl border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#111216] dark:text-zinc-300 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                        className="m3-state h-9 px-3 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                       >
                         <LogOut className="h-3.5 w-3.5" strokeWidth={1.85} />
                         <span>Leave match</span>
                       </button>
                     </>
                   ) : watchedGame ? (
-                    <span className="inline-flex items-center gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-300">
+                    <span className="inline-flex items-center gap-2 text-xs font-medium text-[var(--m3-on-surface)]">
                       <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
-                      <Eye className="h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" strokeWidth={1.85} />
+                      <Eye className="h-3.5 w-3.5 shrink-0 text-[var(--m3-on-surface-variant)]" strokeWidth={1.85} />
                       <span>
                         Watching live · {watchedGame.variant === 'infinity' ? 'Infinity' : 'Classic'}
                       </span>
                     </span>
                   ) : (
-                    <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                    <span className="text-xs text-[var(--m3-on-surface-variant)]">
                       Peer matches are visible to everyone in the room
                     </span>
                   )
@@ -817,10 +817,10 @@ export function TicTacToeView({
                           resetLocalRound(prev, prev.winner !== null),
                         )
                       }
-                      className={`h-9 px-3.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap ${
+                      className={`h-9 px-3.5 rounded-2xl text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap ${
                         activeLocalState.winner !== null
-                          ? 'bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white'
-                          : 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#111216] dark:text-zinc-200 dark:hover:bg-[#1A1C22]'
+                          ? 'm3-fab font-semibold'
+                          : 'm3-state border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] font-medium'
                       }`}
                     >
                       <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.9} />
@@ -830,7 +830,7 @@ export function TicTacToeView({
                       <button
                         type="button"
                         onClick={() => setActiveLocalState(createLocalMatch())}
-                        className="h-9 px-3 rounded-xl text-xs font-medium text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100 transition-colors cursor-pointer whitespace-nowrap"
+                        className="m3-state h-9 px-3 rounded-2xl text-xs font-medium text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer whitespace-nowrap"
                       >
                         Reset scores
                       </button>
@@ -844,7 +844,7 @@ export function TicTacToeView({
                 onClick={handleToggleMute}
                 aria-label={muted ? 'Unmute game sounds' : 'Mute game sounds'}
                 title={muted ? 'Unmute sounds' : 'Mute sounds'}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#111216] dark:text-zinc-400 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100 transition-colors cursor-pointer"
+                className="m3-state grid h-9 w-9 shrink-0 place-items-center rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
               >
                 {muted ? (
                   <VolumeX className="h-4 w-4" strokeWidth={1.8} />
@@ -855,24 +855,24 @@ export function TicTacToeView({
             </div>
 
             {canInteract && (
-              <p className="hidden sm:block text-center text-[11px] text-zinc-500 dark:text-zinc-400">
+              <p className="hidden sm:block text-center text-[11px] text-[var(--m3-on-surface-variant)]">
                 Press keys 1–9 to place a mark
               </p>
             )}
           </div>
 
           {/* Match setup & peers panel */}
-          <aside className="lg:col-span-5 w-full max-w-[404px] lg:max-w-none mx-auto rounded-2xl bg-white dark:bg-[#111216] border border-zinc-200 dark:border-zinc-800/90 divide-y divide-zinc-200/80 dark:divide-zinc-800/80">
+          <aside className="m3-elevated lg:col-span-5 w-full max-w-[404px] lg:max-w-none mx-auto rounded-3xl bg-[var(--m3-surface-card)] border border-[var(--m3-outline-variant)] divide-y divide-[var(--m3-outline-variant)]">
             {/* Mode & rules */}
             <div className="p-4 sm:p-5 space-y-4">
               <div>
-                <div className="mb-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                <div className="mb-1.5 text-xs font-medium text-[var(--m3-on-surface-variant)]">
                   Mode
                 </div>
                 <div
                   role="tablist"
                   aria-label="Game mode"
-                  className="grid grid-cols-3 gap-1 rounded-xl bg-[#F6F7F8] dark:bg-[#181A20] border border-zinc-200/70 dark:border-zinc-800 p-1"
+                  className="grid grid-cols-3 gap-1 rounded-2xl bg-[var(--m3-surface-low)] border border-[var(--m3-outline-variant)] p-1"
                 >
                   {(
                     [
@@ -891,10 +891,10 @@ export function TicTacToeView({
                         role="tab"
                         aria-selected={active}
                         onClick={() => setMode(id)}
-                        className={`relative h-9 rounded-lg px-2 text-xs inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                        className={`relative h-9 rounded-xl px-2 text-xs inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                           active
-                            ? 'bg-white dark:bg-[#111216] text-zinc-950 dark:text-zinc-100 font-medium shadow-xs'
-                            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100'
+                            ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold shadow-2xs'
+                            : 'text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                         }`}
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
@@ -902,7 +902,7 @@ export function TicTacToeView({
                         {showDot && (
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              tttIncoming ? 'bg-blue-600' : 'bg-emerald-500'
+                              tttIncoming ? 'bg-[var(--m3-primary)]' : 'bg-emerald-500'
                             }`}
                             aria-hidden="true"
                           />
@@ -915,9 +915,9 @@ export function TicTacToeView({
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Rules</span>
+                  <span className="text-xs font-medium text-[var(--m3-on-surface-variant)]">Rules</span>
                   {variantLocked && (
-                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <span className="text-[11px] text-[var(--m3-on-surface-variant)]">
                       Locked during match
                     </span>
                   )}
@@ -925,7 +925,7 @@ export function TicTacToeView({
                 <div
                   role="tablist"
                   aria-label="Game rules"
-                  className={`grid grid-cols-2 gap-1 rounded-xl bg-[#F6F7F8] dark:bg-[#181A20] border border-zinc-200/70 dark:border-zinc-800 p-1 ${
+                  className={`grid grid-cols-2 gap-1 rounded-2xl bg-[var(--m3-surface-low)] border border-[var(--m3-outline-variant)] p-1 ${
                     variantLocked ? 'opacity-65' : ''
                   }`}
                 >
@@ -944,10 +944,10 @@ export function TicTacToeView({
                         aria-selected={active}
                         disabled={variantLocked}
                         onClick={() => handleChangeVariant(id)}
-                        className={`h-9 rounded-lg px-2.5 text-xs transition-colors cursor-pointer disabled:cursor-default ${
+                        className={`h-9 rounded-xl px-2.5 text-xs transition-colors cursor-pointer disabled:cursor-default ${
                           active
-                            ? 'bg-white dark:bg-[#111216] text-zinc-950 dark:text-zinc-100 font-medium shadow-xs'
-                            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100'
+                            ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold shadow-2xs'
+                            : 'text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                         }`}
                       >
                         {label}
@@ -955,7 +955,7 @@ export function TicTacToeView({
                     );
                   })}
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                <p className="mt-2 text-xs leading-relaxed text-[var(--m3-on-surface-variant)]">
                   {selectorVariant === 'infinity'
                     ? 'Each player keeps up to three marks. Placing a fourth clears your oldest mark — no draws.'
                     : 'First player to line up three marks across a row, column, or diagonal wins.'}
@@ -968,17 +968,17 @@ export function TicTacToeView({
               {mode === 'p2p' && (
                 <>
                   {tttIncoming && (
-                    <div className="rounded-xl border border-blue-500/35 bg-blue-600/[0.05] dark:bg-blue-500/[0.08] p-3 flex flex-wrap min-[380px]:flex-nowrap items-center gap-3">
+                    <div className="rounded-2xl border border-[var(--m3-primary)]/40 bg-[var(--m3-primary-container)]/50 p-3 flex flex-wrap min-[380px]:flex-nowrap items-center gap-3">
                       <div
                         className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-[11px] font-semibold ${getAvatarTone(tttIncoming.peerId)}`}
                       >
                         {getInitials(tttIncoming.peerName)}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-medium text-zinc-950 dark:text-zinc-100">
+                        <div className="truncate text-sm font-medium text-[var(--m3-on-surface)]">
                           {tttIncoming.peerName}
                         </div>
-                        <div className="text-xs text-zinc-600 dark:text-zinc-400">
+                        <div className="text-xs text-[var(--m3-on-surface-variant)]">
                           Invited you · {tttIncoming.variant === 'infinity' ? 'Infinity' : 'Classic'}
                         </div>
                       </div>
@@ -987,14 +987,14 @@ export function TicTacToeView({
                           type="button"
                           onClick={onDeclineInvite}
                           aria-label="Decline invite"
-                          className="grid h-8 w-8 place-items-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111216] dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                          className="m3-state grid h-8 w-8 place-items-center rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] cursor-pointer"
                         >
                           <X className="h-3.5 w-3.5" strokeWidth={2} />
                         </button>
                         <button
                           type="button"
                           onClick={onAcceptInvite}
-                          className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition-colors cursor-pointer"
+                          className="m3-fab h-8 px-3 rounded-xl text-xs font-semibold cursor-pointer"
                         >
                           Accept
                         </button>
@@ -1005,59 +1005,59 @@ export function TicTacToeView({
                   {tttGame ? (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                        <span className="text-xs font-medium text-[var(--m3-on-surface-variant)]">
                           Active match
                         </span>
-                        <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                        <span className="font-mono text-xs tabular-nums text-[var(--m3-on-surface-variant)]">
                           Round {tttGame.round}
                         </span>
                       </div>
-                      <div className="flex items-center gap-3 rounded-xl bg-[#F6F7F8] dark:bg-[#181A20] border border-zinc-200/70 dark:border-zinc-800 p-3">
+                      <div className="flex items-center gap-3 rounded-2xl bg-[var(--m3-surface-low)] border border-[var(--m3-outline-variant)] p-3">
                         <div
                           className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-[11px] font-semibold ${getAvatarTone(tttGame.peerId)}`}
                         >
                           {getInitials(tttGame.peerName)}
                           <span
-                            className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#F6F7F8] dark:ring-[#181A20] ${
+                            className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--m3-surface-low)] ${
                               opponentPeer?.connected ? 'bg-emerald-500' : 'bg-zinc-400'
                             }`}
                           />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm font-medium text-zinc-950 dark:text-zinc-100">
+                          <div className="truncate text-sm font-medium text-[var(--m3-on-surface)]">
                             {tttGame.peerName}
                           </div>
-                          <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                          <div className="text-xs text-[var(--m3-on-surface-variant)]">
                             You are {tttGame.myMark} · {tttGame.peerName} is{' '}
                             {oppositeMark(tttGame.myMark)}
                           </div>
                         </div>
                       </div>
-                      <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                      <p className="text-xs leading-relaxed text-[var(--m3-on-surface-variant)]">
                         Everyone in this room can watch this match live. Moves sync directly over WebRTC and X and O swap on rematch.
                       </p>
                     </div>
                   ) : (
                     <>
                       {tttOutgoing && (
-                        <div className="rounded-xl bg-[#F6F7F8] dark:bg-[#181A20] border border-zinc-200/70 dark:border-zinc-800 p-3 flex flex-wrap min-[380px]:flex-nowrap items-center gap-3">
+                        <div className="rounded-2xl bg-[var(--m3-surface-low)] border border-[var(--m3-outline-variant)] p-3 flex flex-wrap min-[380px]:flex-nowrap items-center gap-3">
                           <div
                             className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-[11px] font-semibold ${getAvatarTone(tttOutgoing.peerId)}`}
                           >
                             {getInitials(tttOutgoing.peerName)}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <div className="truncate text-sm font-medium text-zinc-950 dark:text-zinc-100">
+                            <div className="truncate text-sm font-medium text-[var(--m3-on-surface)]">
                               {tttOutgoing.peerName}
                             </div>
-                            <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                            <div className="text-xs text-[var(--m3-on-surface-variant)]">
                               Waiting · {tttOutgoing.variant === 'infinity' ? 'Infinity' : 'Classic'}
                             </div>
                           </div>
                           <button
                             type="button"
                             onClick={onCancelInvite}
-                            className="h-8 px-2.5 ml-auto rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111216] dark:text-zinc-300 dark:hover:bg-zinc-800 text-xs font-medium transition-colors cursor-pointer shrink-0"
+                            className="m3-state h-8 px-2.5 ml-auto rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] text-xs font-medium cursor-pointer shrink-0"
                           >
                             Cancel
                           </button>
@@ -1067,11 +1067,11 @@ export function TicTacToeView({
                       {tttLiveGames.length > 0 && (
                         <div>
                           <div className="mb-2 flex items-center justify-between">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--m3-on-surface-variant)]">
                               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                               <span>Live in room</span>
                             </span>
-                            <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                            <span className="font-mono text-xs tabular-nums text-[var(--m3-on-surface-variant)]">
                               {tttLiveGames.length}
                             </span>
                           </div>
@@ -1083,17 +1083,17 @@ export function TicTacToeView({
                                   key={live.gameId}
                                   type="button"
                                   onClick={() => setWatchedGameId(live.gameId)}
-                                  className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left border transition-colors cursor-pointer ${
+                                  className={`m3-state w-full flex items-center justify-between gap-2.5 rounded-2xl px-3 py-2 text-left border cursor-pointer ${
                                     isSelected
-                                      ? 'bg-emerald-500/[0.07] dark:bg-emerald-500/[0.1] border-emerald-500/35'
-                                      : 'bg-[#F6F7F8]/80 dark:bg-[#181A20]/80 border-zinc-200/60 dark:border-zinc-800/80 hover:bg-zinc-100 dark:hover:bg-[#1F222A]'
+                                      ? 'bg-emerald-500/[0.09] border-emerald-500/35'
+                                      : 'bg-[var(--m3-surface-low)] border-[var(--m3-outline-variant)]'
                                   }`}
                                 >
                                   <div className="min-w-0 flex-1">
-                                    <div className="truncate text-[13px] font-medium text-zinc-950 dark:text-zinc-100 leading-tight">
+                                    <div className="truncate text-[13px] font-medium text-[var(--m3-on-surface)] leading-tight">
                                       {live.playerXName} vs {live.playerOName}
                                     </div>
-                                    <div className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+                                    <div className="mt-0.5 text-[11px] text-[var(--m3-on-surface-variant)] tabular-nums">
                                       {live.variant === 'infinity' ? 'Infinity' : 'Classic'} · R{live.round} · {live.scores.X}–{live.scores.O}
                                     </div>
                                   </div>
@@ -1101,7 +1101,7 @@ export function TicTacToeView({
                                     className={`text-xs font-medium shrink-0 inline-flex items-center gap-1 ${
                                       isSelected
                                         ? 'text-emerald-700 dark:text-emerald-400'
-                                        : 'text-zinc-600 dark:text-zinc-300'
+                                        : 'text-[var(--m3-on-surface-variant)]'
                                     }`}
                                   >
                                     <Eye className="h-3.5 w-3.5" strokeWidth={1.85} />
@@ -1116,17 +1116,17 @@ export function TicTacToeView({
 
                       <div>
                         <div className="mb-2 flex items-center justify-between">
-                          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                          <span className="text-xs font-medium text-[var(--m3-on-surface-variant)]">
                             Connected peers
                           </span>
-                          <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                          <span className="font-mono text-xs tabular-nums text-[var(--m3-on-surface-variant)]">
                             {connectedPeers.length}
                           </span>
                         </div>
 
                         {connectedPeers.length === 0 ? (
-                          <div className="rounded-xl bg-[#F6F7F8] dark:bg-[#181A20] border border-zinc-200/70 dark:border-zinc-800 p-3.5 space-y-3">
-                            <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                          <div className="rounded-2xl bg-[var(--m3-surface-low)] border border-[var(--m3-outline-variant)] p-3.5 space-y-3">
+                            <p className="text-xs leading-relaxed text-[var(--m3-on-surface-variant)]">
                               {isManualMode
                                 ? 'No connected peers yet. Pair directly via QR or code to play live, or practice against the local bot.'
                                 : 'No connected peers in this room yet. Share the invite link to play live, or practice against the local bot.'}
@@ -1135,12 +1135,12 @@ export function TicTacToeView({
                               <button
                                 type="button"
                                 onClick={onCopyInvite}
-                                className="h-8 px-3 rounded-lg bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                                className="m3-fab h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                               >
                                 {isManualMode ? (
                                   <QrCode className="h-3.5 w-3.5" strokeWidth={1.85} />
                                 ) : copiedInvite ? (
-                                  <Check className="h-3.5 w-3.5 text-emerald-400 dark:text-emerald-600" strokeWidth={2} />
+                                  <Check className="h-3.5 w-3.5" strokeWidth={2} />
                                 ) : (
                                   <Link2 className="h-3.5 w-3.5" strokeWidth={1.85} />
                                 )}
@@ -1155,7 +1155,7 @@ export function TicTacToeView({
                               <button
                                 type="button"
                                 onClick={() => setMode('bot')}
-                                className="h-8 px-3 rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111216] dark:text-zinc-200 dark:hover:bg-zinc-800 text-xs font-medium transition-colors cursor-pointer"
+                                className="m3-state h-8 px-3 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] text-xs font-medium cursor-pointer"
                               >
                                 Play vs Bot
                               </button>
@@ -1169,19 +1169,19 @@ export function TicTacToeView({
                               return (
                                 <div
                                   key={peer.id}
-                                  className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 bg-[#F6F7F8]/80 dark:bg-[#181A20]/80 border border-zinc-200/60 dark:border-zinc-800/80"
+                                  className="flex items-center gap-2.5 rounded-2xl px-2.5 py-2 bg-[var(--m3-surface-low)] border border-[var(--m3-outline-variant)]"
                                 >
                                   <div
                                     className={`relative grid h-8 w-8 shrink-0 place-items-center rounded-full font-display text-[11px] font-semibold ${getAvatarTone(peer.id)}`}
                                   >
                                     {getInitials(peer.name)}
-                                    <span className="absolute -right-0.5 -bottom-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-[#F6F7F8] dark:ring-[#181A20]" />
+                                    <span className="absolute -right-0.5 -bottom-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-[var(--m3-surface-low)]" />
                                   </div>
                                   <div className="min-w-0 flex-1">
-                                    <div className="truncate text-[13px] font-medium text-zinc-950 dark:text-zinc-100 leading-tight">
+                                    <div className="truncate text-[13px] font-medium text-[var(--m3-on-surface)] leading-tight">
                                       {peer.name}
                                     </div>
-                                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+                                    <div className="text-[11px] text-[var(--m3-on-surface-variant)] tabular-nums">
                                       {isPlaying
                                         ? peer.rtt !== null
                                           ? `Playing · ${peer.rtt} ms`
@@ -1195,7 +1195,7 @@ export function TicTacToeView({
                                     <button
                                       type="button"
                                       onClick={onCancelInvite}
-                                      className="h-8 px-2.5 rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-[#111216] dark:text-zinc-300 dark:hover:bg-zinc-800 text-xs font-medium transition-colors cursor-pointer shrink-0"
+                                      className="m3-state h-8 px-2.5 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] text-xs font-medium cursor-pointer shrink-0"
                                     >
                                       Cancel
                                     </button>
@@ -1203,7 +1203,7 @@ export function TicTacToeView({
                                     <button
                                       type="button"
                                       onClick={() => onSendInvite(peer.id, variant)}
-                                      className="h-8 px-3 rounded-lg bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium transition-colors cursor-pointer shrink-0"
+                                      className="m3-fab h-8 px-3 rounded-xl text-xs font-semibold cursor-pointer shrink-0"
                                     >
                                       Challenge
                                     </button>
@@ -1222,10 +1222,10 @@ export function TicTacToeView({
               {mode === 'bot' && (
                 <div className="space-y-4">
                   <div>
-                    <div className="mb-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                    <div className="mb-1.5 text-xs font-medium text-[var(--m3-on-surface-variant)]">
                       Difficulty
                     </div>
-                    <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#F6F7F8] dark:bg-[#181A20] border border-zinc-200/70 dark:border-zinc-800 p-1">
+                    <div className="grid grid-cols-3 gap-1 rounded-2xl bg-[var(--m3-surface-low)] border border-[var(--m3-outline-variant)] p-1">
                       {(
                         [
                           { id: 'easy', label: 'Easy' },
@@ -1239,10 +1239,10 @@ export function TicTacToeView({
                             key={id}
                             type="button"
                             onClick={() => setDifficulty(id)}
-                            className={`h-8 rounded-lg px-2 text-xs transition-colors cursor-pointer ${
+                            className={`h-8 rounded-xl px-2 text-xs transition-colors cursor-pointer ${
                               active
-                                ? 'bg-white dark:bg-[#111216] text-zinc-950 dark:text-zinc-100 font-medium shadow-xs'
-                                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100'
+                                ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold shadow-2xs'
+                                : 'text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                             }`}
                           >
                             {label}
@@ -1253,10 +1253,10 @@ export function TicTacToeView({
                   </div>
 
                   <div>
-                    <div className="mb-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                    <div className="mb-1.5 text-xs font-medium text-[var(--m3-on-surface-variant)]">
                       Play as
                     </div>
-                    <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#F6F7F8] dark:bg-[#181A20] border border-zinc-200/70 dark:border-zinc-800 p-1">
+                    <div className="grid grid-cols-2 gap-1 rounded-2xl bg-[var(--m3-surface-low)] border border-[var(--m3-outline-variant)] p-1">
                       {(
                         [
                           { id: 'X', label: 'X · First' },
@@ -1269,10 +1269,10 @@ export function TicTacToeView({
                             key={id}
                             type="button"
                             onClick={() => handleChangeHumanMark(id)}
-                            className={`h-8 rounded-lg px-2 text-xs inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                            className={`h-8 rounded-xl px-2 text-xs inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                               active
-                                ? 'bg-white dark:bg-[#111216] text-zinc-950 dark:text-zinc-100 font-medium shadow-xs'
-                                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100'
+                                ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold shadow-2xs'
+                                : 'text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                             }`}
                           >
                             <MarkGlyph mark={id} className="h-3 w-3 shrink-0" />
@@ -1283,7 +1283,7 @@ export function TicTacToeView({
                     </div>
                   </div>
 
-                  <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                  <p className="text-xs leading-relaxed text-[var(--m3-on-surface-variant)]">
                     Runs locally in your browser. Hard plays optimally in Classic mode.
                   </p>
                 </div>
@@ -1292,10 +1292,10 @@ export function TicTacToeView({
               {mode === 'local' && (
                 <div className="space-y-3">
                   <div>
-                    <div className="text-sm font-medium text-zinc-950 dark:text-zinc-100">
+                    <div className="text-sm font-medium text-[var(--m3-on-surface)]">
                       Pass and play
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--m3-on-surface-variant)]">
                       Take turns placing X and O on this same screen. Player X starts each round.
                     </p>
                   </div>
@@ -1306,7 +1306,7 @@ export function TicTacToeView({
                     <button
                       type="button"
                       onClick={() => setPassState(createLocalMatch())}
-                      className="h-8 px-3 rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111216] dark:text-zinc-200 dark:hover:bg-zinc-800 text-xs font-medium transition-colors cursor-pointer"
+                      className="m3-state h-8 px-3 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] text-xs font-medium cursor-pointer"
                     >
                       New match
                     </button>

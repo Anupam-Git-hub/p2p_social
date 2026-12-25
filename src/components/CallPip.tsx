@@ -349,13 +349,13 @@ export function CallPip({
               }
             }}
             aria-label="Floating call video. Drag to move or tap to return to call."
-            className={`group overflow-hidden rounded-2xl bg-[#111216] border shadow-2xl animate-pop-in transition-transform duration-150 ${
+            className={`group overflow-hidden rounded-3xl bg-[#121620] border shadow-2xl animate-pop-in transition-transform duration-150 ${
               isDragging
-                ? 'cursor-grabbing scale-[1.03] border-white/30 shadow-black/70 ring-1 ring-white/20'
-                : 'cursor-grab border-zinc-300/60 dark:border-white/15 shadow-black/45'
+                ? 'cursor-grabbing scale-[1.03] border-[var(--m3-primary)] shadow-black/70 ring-2 ring-[var(--m3-primary)]/40'
+                : 'cursor-grab border-[var(--m3-primary)]/45 shadow-black/50'
             }`}
           >
-            <div className="relative h-28 sm:h-32 w-full bg-[#0B0C0E]">
+            <div className="relative h-28 sm:h-32 w-full bg-[#0B0E14]">
               <video
                 ref={videoRef}
                 autoPlay
@@ -371,7 +371,7 @@ export function CallPip({
               />
               {!hasVideo && (
                 <div className="pointer-events-none absolute inset-0 grid place-items-center">
-                  <div className="grid h-11 w-11 place-items-center rounded-full bg-zinc-800 border border-white/10 font-display text-xs font-semibold text-zinc-100">
+                  <div className="grid h-11 w-11 place-items-center rounded-full bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] border border-white/10 font-display text-xs font-semibold">
                     {initials}
                   </div>
                 </div>
@@ -397,7 +397,7 @@ export function CallPip({
                     }}
                     aria-label="Hide floating video"
                     title="Hide mini video"
-                    className="grid h-7 w-7 place-items-center rounded-lg bg-black/45 hover:bg-black/75 text-white/90 hover:text-white transition-colors cursor-pointer"
+                    className="grid h-7 w-7 place-items-center rounded-xl bg-black/45 hover:bg-black/75 text-white/90 hover:text-white transition-colors cursor-pointer"
                   >
                     <EyeOff className="h-3.5 w-3.5" strokeWidth={1.9} />
                   </button>
@@ -409,7 +409,7 @@ export function CallPip({
                     }}
                     aria-label="Return to call"
                     title="Return to call"
-                    className="grid h-7 w-7 place-items-center rounded-lg bg-black/45 hover:bg-black/75 text-white/90 hover:text-white transition-colors cursor-pointer"
+                    className="grid h-7 w-7 place-items-center rounded-xl bg-[var(--m3-primary-container)]/90 hover:bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] transition-colors cursor-pointer"
                   >
                     <Maximize2 className="h-3 w-3" strokeWidth={2} />
                   </button>
@@ -417,7 +417,7 @@ export function CallPip({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 px-2.5 py-2 bg-[#14161B] border-t border-white/[0.08] text-white">
+            <div className="flex items-center gap-1.5 px-2.5 py-2 bg-[#151A26] border-t border-white/[0.08] text-white">
               <span className="flex-1 min-w-0 truncate text-xs font-medium pointer-events-none">
                 {label}
               </span>
@@ -428,7 +428,7 @@ export function CallPip({
                   onToggleMic();
                 }}
                 aria-label={micEnabled ? 'Mute microphone' : 'Unmute microphone'}
-                className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors cursor-pointer ${
+                className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl transition-colors cursor-pointer ${
                   micEnabled
                     ? 'bg-white/10 hover:bg-white/20 text-white'
                     : 'bg-red-500/25 text-red-400 hover:bg-red-500/35'
@@ -443,7 +443,7 @@ export function CallPip({
                   onEndCall();
                 }}
                 aria-label="End call"
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-red-600 hover:bg-red-500 text-white transition-colors cursor-pointer"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-red-600 hover:bg-red-500 text-white transition-colors cursor-pointer"
               >
                 <PhoneOff className="h-3.5 w-3.5" />
               </button>

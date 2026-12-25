@@ -4,10 +4,12 @@ import {
   DEFAULT_ROOM,
   getDefaultSettings,
   LOCATION_INTERVALS,
+  MATERIAL_PALETTES,
   SETTINGS_KEY,
   SIGNALING_MODES,
   VIDEO_QUALITIES,
   type ChatWallpaper,
+  type MaterialPalette,
   type Settings,
   type SignalingMode,
   type VideoQuality,
@@ -15,6 +17,10 @@ import {
 
 export function isValidChatWallpaper(value: unknown): value is ChatWallpaper {
   return typeof value === 'string' && CHAT_WALLPAPERS.some((w) => w.id === value);
+}
+
+export function isValidMaterialPalette(value: unknown): value is MaterialPalette {
+  return typeof value === 'string' && MATERIAL_PALETTES.some((p) => p.id === value);
 }
 
 export function isValidQuality(value: unknown): value is VideoQuality {
@@ -46,6 +52,9 @@ export function loadSettings(): Settings {
     }
     if (!isValidChatWallpaper(merged.chatWallpaper)) {
       merged.chatWallpaper = defaults.chatWallpaper;
+    }
+    if (!isValidMaterialPalette(merged.palette)) {
+      merged.palette = defaults.palette;
     }
     return merged;
   } catch {
@@ -365,12 +374,12 @@ export function getInitials(name: string): string {
 }
 
 const AVATAR_TONES = [
-  'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-100',
-  'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-100',
-  'bg-blue-100 text-blue-800 dark:bg-blue-950/90 dark:text-blue-200',
-  'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/90 dark:text-emerald-200',
-  'bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-200',
-  'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/90 dark:text-indigo-200',
+  'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/75 dark:text-indigo-100',
+  'bg-teal-100 text-teal-800 dark:bg-teal-900/75 dark:text-teal-100',
+  'bg-rose-100 text-rose-800 dark:bg-rose-900/75 dark:text-rose-100',
+  'bg-amber-100 text-amber-900 dark:bg-amber-900/75 dark:text-amber-100',
+  'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/75 dark:text-emerald-100',
+  'bg-violet-100 text-violet-800 dark:bg-violet-900/75 dark:text-violet-100',
 ];
 
 export function getAvatarTone(seed: string): string {

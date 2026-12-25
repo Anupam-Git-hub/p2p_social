@@ -7,12 +7,14 @@ import {
   CHAT_WALLPAPERS,
   getSignalingOption,
   LOCATION_INTERVALS,
+  MATERIAL_PALETTES,
   RES_MAP,
   VIDEO_QUALITIES,
   type AspectRatio,
   type BrokerStatus,
   type CfConnectionState,
   type ChatWallpaper,
+  type MaterialPalette,
   type PeerInfo,
   type Settings,
   type SignalingMode,
@@ -46,13 +48,15 @@ export function ModalShell({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full ${maxWidthClass} max-h-[88dvh] overflow-y-auto thin-scroll rounded-3xl bg-white dark:bg-[#111216] border border-zinc-200 dark:border-zinc-800 p-6 text-zinc-950 dark:text-[#F4F5F7] shadow-2xl shadow-black/25 dark:shadow-black/65 animate-pop-in`}
+        className={`w-full ${maxWidthClass} max-h-[88dvh] overflow-y-auto thin-scroll rounded-[28px] bg-[var(--m3-surface-card)] border border-[var(--m3-outline-variant)] p-6 text-[var(--m3-on-surface)] m3-elevated animate-pop-in`}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-semibold tracking-tight">{title}</h2>
+            <h2 className="font-display text-lg font-semibold tracking-tight text-[var(--m3-on-surface)]">
+              {title}
+            </h2>
             {subtitle && (
-              <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+              <p className="mt-1 text-xs leading-relaxed text-[var(--m3-on-surface-variant)]">
                 {subtitle}
               </p>
             )}
@@ -61,7 +65,7 @@ export function ModalShell({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state cursor-pointer"
           >
             <X className="h-4 w-4" strokeWidth={1.85} />
           </button>
@@ -91,26 +95,27 @@ export function SettingsModal({
 }) {
   const [confirmWipe, setConfirmWipe] = useState(false);
   const currentWallpaper: ChatWallpaper = settings.chatWallpaper || 'none';
+  const currentPalette: MaterialPalette = settings.palette || 'indigo';
   return (
     <ModalShell title="Settings" subtitle="Preferences are saved locally in this browser." onClose={onClose}>
       <div className="space-y-6">
         {/* Messaging */}
         <section className="space-y-3.5">
-          <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Messaging</h3>
+          <h3 className="text-xs font-medium text-[var(--m3-on-surface-variant)]">Messaging</h3>
           <div className="flex items-center justify-between gap-4">
-            <label htmlFor="set-pv" className="text-sm text-zinc-800 dark:text-zinc-200 cursor-pointer">
+            <label htmlFor="set-pv" className="text-sm text-[var(--m3-on-surface)] cursor-pointer">
               Preview voice note before sending
             </label>
             <Switch id="set-pv" checked={settings.pv} onChange={(pv) => onUpdate({ pv })} />
           </div>
           <div className="flex items-center justify-between gap-4">
-            <label htmlFor="set-pa" className="text-sm text-zinc-800 dark:text-zinc-200 cursor-pointer">
+            <label htmlFor="set-pa" className="text-sm text-[var(--m3-on-surface)] cursor-pointer">
               Preview attachments before sending
             </label>
             <Switch id="set-pa" checked={settings.pa} onChange={(pa) => onUpdate({ pa })} />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <label htmlFor="set-history-share" className="min-w-0 text-sm text-zinc-800 dark:text-zinc-200">
+            <label htmlFor="set-history-share" className="min-w-0 text-sm text-[var(--m3-on-surface)]">
               Room history requests
             </label>
             <select
@@ -119,15 +124,15 @@ export function SettingsModal({
               onChange={(e) =>
                 onUpdate({ historyShareMode: e.target.value as 'ask' | 'auto' | 'off' })
               }
-              className="h-9 rounded-xl border border-zinc-200 bg-[#F6F7F8] px-3 text-xs font-medium text-zinc-950 outline-none dark:border-zinc-800 dark:bg-[#1A1C22] dark:text-zinc-100 cursor-pointer"
+              className="h-9 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] px-3 text-xs font-medium text-[var(--m3-on-surface)] outline-none focus:border-[var(--m3-primary)] cursor-pointer"
             >
-              <option value="ask" className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100">
+              <option value="ask" className="bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)]">
                 Ask me first
               </option>
-              <option value="auto" className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100">
+              <option value="auto" className="bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)]">
                 Auto-share
               </option>
-              <option value="off" className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100">
+              <option value="off" className="bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)]">
                 Never share
               </option>
             </select>
@@ -135,17 +140,17 @@ export function SettingsModal({
         </section>
 
         {/* Video stage */}
-        <section className="space-y-4 pt-5 border-t border-zinc-200/80 dark:border-zinc-800/80">
-          <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Video stage</h3>
+        <section className="space-y-4 pt-5 border-t border-[var(--m3-outline-variant)]/70">
+          <h3 className="text-xs font-medium text-[var(--m3-on-surface-variant)]">Video stage</h3>
 
           <div>
             <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 mb-2">
-              <span className="text-sm text-zinc-800 dark:text-zinc-200">Default quality</span>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+              <span className="text-sm text-[var(--m3-on-surface)]">Default quality</span>
+              <span className="text-xs text-[var(--m3-on-surface-variant)] tabular-nums">
                 {RES_MAP[settings.q].detail}
               </span>
             </div>
-            <div className="grid grid-cols-2 min-[340px]:grid-cols-4 gap-1 rounded-xl bg-zinc-100 dark:bg-[#1A1C22] p-1">
+            <div className="grid grid-cols-2 min-[340px]:grid-cols-4 gap-1 rounded-2xl bg-[var(--m3-surface-low)] border border-[var(--m3-outline-variant)]/60 p-1">
               {VIDEO_QUALITIES.map((q) => {
                 const active = settings.q === q;
                 return (
@@ -153,18 +158,16 @@ export function SettingsModal({
                     key={q}
                     type="button"
                     onClick={() => onUpdate({ q })}
-                    className={`min-h-[42px] px-1.5 py-1 rounded-lg flex flex-col items-center justify-center leading-tight cursor-pointer transition-colors ${
+                    className={`min-h-[42px] px-1.5 py-1 rounded-xl flex flex-col items-center justify-center leading-tight cursor-pointer transition-colors ${
                       active
-                        ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-100 dark:text-zinc-950'
-                        : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                        ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold shadow-xs'
+                        : 'text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state'
                     }`}
                   >
-                    <span className="text-xs font-medium tabular-nums">{RES_MAP[q].label}</span>
+                    <span className="text-xs tabular-nums">{RES_MAP[q].label}</span>
                     <span
                       className={`mt-0.5 text-[10px] tabular-nums ${
-                        active
-                          ? 'text-zinc-600 dark:text-zinc-700'
-                          : 'text-zinc-500 dark:text-zinc-400'
+                        active ? 'opacity-80' : 'text-[var(--m3-on-surface-variant)]'
                       }`}
                     >
                       {RES_MAP[q].bitrateLabel}
@@ -176,7 +179,7 @@ export function SettingsModal({
           </div>
 
           <div className="flex items-center justify-between gap-4">
-            <label htmlFor="set-auto" className="text-sm text-zinc-800 dark:text-zinc-200 cursor-pointer">
+            <label htmlFor="set-auto" className="text-sm text-[var(--m3-on-surface)] cursor-pointer">
               Adaptive auto-grid
             </label>
             <Switch
@@ -188,10 +191,10 @@ export function SettingsModal({
 
           <div>
             <div className="flex items-center justify-between text-sm mb-2">
-              <label htmlFor="set-w" className="text-zinc-800 dark:text-zinc-200">
+              <label htmlFor="set-w" className="text-[var(--m3-on-surface)]">
                 Custom tile width
               </label>
-              <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+              <span className="font-mono text-xs tabular-nums text-[var(--m3-on-surface-variant)]">
                 {settings.w} px
               </span>
             </div>
@@ -202,22 +205,22 @@ export function SettingsModal({
               max={440}
               value={settings.w}
               onChange={(e) => onUpdate({ w: Number(e.target.value), autoGrid: false })}
-              className="w-full accent-zinc-950 dark:accent-zinc-100 cursor-pointer"
+              className="w-full accent-[var(--m3-primary)] cursor-pointer"
             />
           </div>
 
           <div className="flex items-center justify-between gap-4">
-            <label htmlFor="set-ar" className="text-sm text-zinc-800 dark:text-zinc-200">
+            <label htmlFor="set-ar" className="text-sm text-[var(--m3-on-surface)]">
               Custom aspect ratio
             </label>
             <select
               id="set-ar"
               value={settings.ar}
               onChange={(e) => onUpdate({ ar: e.target.value as AspectRatio, autoGrid: false })}
-              className="h-9 rounded-xl border border-zinc-200 bg-[#F6F7F8] px-3 text-xs font-medium text-zinc-950 outline-none dark:border-zinc-800 dark:bg-[#1A1C22] dark:text-zinc-100 cursor-pointer"
+              className="h-9 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] px-3 text-xs font-medium text-[var(--m3-on-surface)] outline-none focus:border-[var(--m3-primary)] cursor-pointer"
             >
               {ASPECTS.map((ar) => (
-                <option key={ar} value={ar} className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100">
+                <option key={ar} value={ar} className="bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)]">
                   {ar}
                 </option>
               ))}
@@ -225,7 +228,7 @@ export function SettingsModal({
           </div>
 
           <div className="flex items-center justify-between gap-4">
-            <label htmlFor="set-fit" className="text-sm text-zinc-800 dark:text-zinc-200 cursor-pointer">
+            <label htmlFor="set-fit" className="text-sm text-[var(--m3-on-surface)] cursor-pointer">
               Fit whole video (contain)
             </label>
             <Switch
@@ -236,7 +239,7 @@ export function SettingsModal({
           </div>
 
           <div className="flex items-center justify-between gap-4">
-            <label htmlFor="set-pip" className="text-sm text-zinc-800 dark:text-zinc-200 cursor-pointer">
+            <label htmlFor="set-pip" className="text-sm text-[var(--m3-on-surface)] cursor-pointer">
               Floating mini video while browsing
             </label>
             <Switch
@@ -248,23 +251,23 @@ export function SettingsModal({
         </section>
 
         {/* Live location */}
-        <section className="space-y-3.5 pt-5 border-t border-zinc-200/80 dark:border-zinc-800/80">
-          <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Live location</h3>
+        <section className="space-y-3.5 pt-5 border-t border-[var(--m3-outline-variant)]/70">
+          <h3 className="text-xs font-medium text-[var(--m3-on-surface-variant)]">Live location</h3>
           <div className="flex items-center justify-between gap-4">
-            <label htmlFor="set-loc-int" className="text-sm text-zinc-800 dark:text-zinc-200">
+            <label htmlFor="set-loc-int" className="text-sm text-[var(--m3-on-surface)]">
               Update interval
             </label>
             <select
               id="set-loc-int"
               value={settings.locInterval}
               onChange={(e) => onUpdate({ locInterval: Number(e.target.value) })}
-              className="h-9 rounded-xl border border-zinc-200 bg-[#F6F7F8] px-3 text-xs font-medium tabular-nums text-zinc-950 outline-none dark:border-zinc-800 dark:bg-[#1A1C22] dark:text-zinc-100 cursor-pointer"
+              className="h-9 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] px-3 text-xs font-medium tabular-nums text-[var(--m3-on-surface)] outline-none focus:border-[var(--m3-primary)] cursor-pointer"
             >
               {LOCATION_INTERVALS.map((opt) => (
                 <option
                   key={opt.seconds}
                   value={opt.seconds}
-                  className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100"
+                  className="bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)]"
                 >
                   {opt.label}
                 </option>
@@ -273,11 +276,11 @@ export function SettingsModal({
           </div>
           {locConsented && (
             <div className="flex items-center justify-between gap-4">
-              <span className="text-sm text-zinc-800 dark:text-zinc-200">Location consent saved</span>
+              <span className="text-sm text-[var(--m3-on-surface)]">Location consent saved</span>
               <button
                 type="button"
                 onClick={onResetLocConsent}
-                className="text-xs font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100 underline underline-offset-4 cursor-pointer"
+                className="text-xs font-medium text-[var(--m3-primary)] hover:underline underline-offset-4 cursor-pointer"
               >
                 Reset
               </button>
@@ -286,16 +289,53 @@ export function SettingsModal({
         </section>
 
         {/* Appearance */}
-        <section className="space-y-3.5 pt-5 border-t border-zinc-200/80 dark:border-zinc-800/80">
-          <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Appearance</h3>
+        <section className="space-y-4 pt-5 border-t border-[var(--m3-outline-variant)]/70">
+          <h3 className="text-xs font-medium text-[var(--m3-on-surface-variant)]">Appearance</h3>
           <div className="flex items-center justify-between gap-4">
-            <label htmlFor="set-dark" className="text-sm text-zinc-800 dark:text-zinc-200 cursor-pointer">
+            <label htmlFor="set-dark" className="text-sm text-[var(--m3-on-surface)] cursor-pointer">
               Dark mode
             </label>
             <Switch id="set-dark" checked={settings.dark} onChange={(dark) => onUpdate({ dark })} />
           </div>
+
           <div className="space-y-2">
-            <span className="text-sm text-zinc-800 dark:text-zinc-200 block">Chat wallpaper</span>
+            <span className="text-sm text-[var(--m3-on-surface)] block">Color palette</span>
+            <div className="grid grid-cols-5 gap-2">
+              {MATERIAL_PALETTES.map((p) => {
+                const active = currentPalette === p.id;
+                const shortName = p.label.split(' ').pop() || p.label;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={active}
+                    title={p.label}
+                    onClick={() => onUpdate({ palette: p.id })}
+                    className={`rounded-2xl border p-2 flex flex-col items-center gap-1.5 transition-colors cursor-pointer ${
+                      active
+                        ? 'border-[var(--m3-primary)] bg-[var(--m3-primary-container)]/50 text-[var(--m3-on-primary-container)]'
+                        : 'border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state'
+                    }`}
+                  >
+                    <span
+                      style={{ backgroundColor: p.swatch }}
+                      className={`h-6 w-6 rounded-full grid place-items-center transition-transform ${
+                        active
+                          ? 'ring-2 ring-[var(--m3-on-surface)] ring-offset-2 ring-offset-[var(--m3-surface-card)] scale-105'
+                          : ''
+                      }`}
+                    >
+                      {active && <Check className="h-3.5 w-3.5 text-white" strokeWidth={2.8} />}
+                    </span>
+                    <span className="text-[11px] font-medium truncate max-w-full">{shortName}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <span className="text-sm text-[var(--m3-on-surface)] block">Chat wallpaper</span>
             <div className="grid grid-cols-3 gap-2">
               {CHAT_WALLPAPERS.map((wp) => {
                 const active = currentWallpaper === wp.id;
@@ -305,19 +345,17 @@ export function SettingsModal({
                     key={wp.id}
                     type="button"
                     onClick={() => onUpdate({ chatWallpaper: wp.id })}
-                    className={`rounded-xl border p-1.5 text-center transition-colors cursor-pointer ${
+                    className={`rounded-2xl border p-1.5 text-center transition-colors cursor-pointer ${
                       active
-                        ? 'border-zinc-950 bg-zinc-50 dark:border-zinc-100 dark:bg-[#1A1C22]'
-                        : 'border-zinc-200 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700'
+                        ? 'border-[var(--m3-primary)] bg-[var(--m3-primary-container)]/40 text-[var(--m3-on-primary-container)]'
+                        : 'border-[var(--m3-outline-variant)] hover:border-[var(--m3-outline)] text-[var(--m3-on-surface)] m3-state'
                     }`}
                   >
                     <div
-                      className={`h-8 w-full rounded-lg bg-[#F6F7F8] dark:bg-[#0D0E12] border border-zinc-200/60 dark:border-zinc-800/70 ${swatchClass}`}
+                      className={`h-8 w-full rounded-xl bg-[var(--m3-surface-low)] border border-[var(--m3-outline-variant)]/60 ${swatchClass}`}
                       aria-hidden="true"
                     />
-                    <span className="mt-1 block text-[11px] font-medium text-zinc-800 dark:text-zinc-200">
-                      {wp.label}
-                    </span>
+                    <span className="mt-1 block text-[11px] font-medium">{wp.label}</span>
                   </button>
                 );
               })}
@@ -327,9 +365,9 @@ export function SettingsModal({
 
         {/* Privacy & local data */}
         {onWipeLocalSession && (
-          <section className="space-y-3 pt-5 border-t border-zinc-200/80 dark:border-zinc-800/80">
-            <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Privacy &amp; local data</h3>
-            <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+          <section className="space-y-3 pt-5 border-t border-[var(--m3-outline-variant)]/70">
+            <h3 className="text-xs font-medium text-[var(--m3-on-surface-variant)]">Privacy &amp; local data</h3>
+            <p className="text-xs leading-relaxed text-[var(--m3-on-surface-variant)]">
               Chats stay strictly in memory and clear when you leave or close the tab. Wipe local
               session data to also erase your saved name, preferences, location consent, and blocked
               list.
@@ -358,7 +396,7 @@ export function SettingsModal({
                 <button
                   type="button"
                   onClick={() => setConfirmWipe(false)}
-                  className="h-9 px-3 rounded-xl border border-zinc-200 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 text-xs font-medium transition-colors cursor-pointer"
+                  className="h-9 px-3 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)] m3-state text-xs font-medium cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -371,7 +409,7 @@ export function SettingsModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-10 px-5 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-sm font-medium transition-colors cursor-pointer"
+            className="h-10 px-5 rounded-xl m3-fab text-sm font-medium cursor-pointer"
           >
             Done
           </button>
@@ -504,16 +542,16 @@ export function BrokersModal({
       onClose={onClose}
     >
       {/* Active method summary */}
-      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#181A20] px-3.5 py-3 mb-4">
+      <div className="rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] px-3.5 py-3 mb-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-          <div className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+          <div className="text-xs font-semibold text-[var(--m3-on-surface)]">
             {option.title}
           </div>
-          <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">
+          <span className="text-[11px] font-medium text-[var(--m3-on-surface-variant)] tabular-nums">
             #{option.rank} · {option.ratingLabel}
           </span>
         </div>
-        <div className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">
+        <div className="mt-0.5 text-[11px] text-[var(--m3-on-surface-variant)]">
           {option.subtitle}
           {isEncrypted && (
             <> · {hasPassphrase ? 'Passphrase active' : 'Room-code key'}</>
@@ -522,12 +560,12 @@ export function BrokersModal({
       </div>
 
       {/* Active room / manual pair row */}
-      <div className="flex items-center justify-between gap-3 pb-4 border-b border-zinc-200/80 dark:border-zinc-800/80">
+      <div className="flex items-center justify-between gap-3 pb-4 border-b border-[var(--m3-outline-variant)]/70">
         <div className="min-w-0 flex-1">
-          <div className="text-xs text-zinc-500 dark:text-zinc-400">
+          <div className="text-xs text-[var(--m3-on-surface-variant)]">
             {isManual ? 'Pairing mode' : 'Active room'}
           </div>
-          <div className="font-mono text-sm font-medium truncate text-zinc-950 dark:text-zinc-100 mt-0.5">
+          <div className="font-mono text-sm font-medium truncate text-[var(--m3-on-surface)] mt-0.5">
             {isManual ? 'Manual direct pairing' : customRoom ? customRoom : 'Shared default room'}
           </div>
         </div>
@@ -538,7 +576,7 @@ export function BrokersModal({
               onClose();
               onOpenManualPair?.();
             }}
-            className="h-9 px-3 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+            className="h-9 px-3.5 rounded-xl m3-fab text-xs font-medium inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <QrCode className="h-3.5 w-3.5" />
             <span>Pair peer</span>
@@ -547,7 +585,7 @@ export function BrokersModal({
           <button
             type="button"
             onClick={onCopyInvite}
-            className="h-9 px-3 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-[#1A1C22] text-xs font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+            className="h-9 px-3 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)] m3-state text-xs font-medium inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             {copiedInvite ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Link2 className="h-3.5 w-3.5" />}
             <span>{copiedInvite ? 'Copied' : 'Copy link'}</span>
@@ -556,20 +594,20 @@ export function BrokersModal({
       </div>
 
       {/* Mode-specific details */}
-      <div className="divide-y divide-zinc-200/80 dark:divide-zinc-800/80">
+      <div className="divide-y divide-[var(--m3-outline-variant)]/70">
         {signalingMode === 'cf' && (
           <>
             <div className="py-3 flex items-center gap-3">
               <span className={`h-2 w-2 rounded-full shrink-0 ${cfDotClass}`} aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-medium text-zinc-950 dark:text-zinc-100 truncate">
+                <div className="text-sm font-medium text-[var(--m3-on-surface)] truncate">
                   {option.title}
                 </div>
-                <div className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                <div className="font-mono text-[11px] text-[var(--m3-on-surface-variant)] truncate">
                   {CF_SIGNAL_HOST}
                 </div>
               </div>
-              <div className="text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+              <div className="text-xs text-[var(--m3-on-surface-variant)] whitespace-nowrap">
                 {cfStatusText}
               </div>
             </div>
@@ -587,14 +625,14 @@ export function BrokersModal({
                   aria-hidden="true"
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium text-zinc-950 dark:text-zinc-100">
+                  <div className="text-sm font-medium text-[var(--m3-on-surface)]">
                     TURN relay
                   </div>
-                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <div className="text-[11px] text-[var(--m3-on-surface-variant)]">
                     Fallback for strict Wi-Fi &amp; mobile networks
                   </div>
                 </div>
-                <div className="text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                <div className="text-xs text-[var(--m3-on-surface-variant)] whitespace-nowrap">
                   {turnStatus === 'active'
                     ? 'Active'
                     : turnStatus === 'loading'
@@ -613,36 +651,36 @@ export function BrokersModal({
             )}
 
             <div className="py-3 space-y-2">
-              <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+              <div className="text-xs font-medium text-[var(--m3-on-surface)]">
                 Cloudflare Free Tier limits
               </div>
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
                 <div className="flex items-baseline justify-between gap-2 sm:block">
-                  <dt className="text-zinc-500 dark:text-zinc-400">Daily requests</dt>
-                  <dd className="font-medium text-zinc-900 dark:text-zinc-100 tabular-nums">
+                  <dt className="text-[var(--m3-on-surface-variant)]">Daily requests</dt>
+                  <dd className="font-medium text-[var(--m3-on-surface)] tabular-nums">
                     {CF_LIMITS.requestsPerDay}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-2 sm:block">
-                  <dt className="text-zinc-500 dark:text-zinc-400">Daily compute</dt>
-                  <dd className="font-medium text-zinc-900 dark:text-zinc-100 tabular-nums">
+                  <dt className="text-[var(--m3-on-surface-variant)]">Daily compute</dt>
+                  <dd className="font-medium text-[var(--m3-on-surface)] tabular-nums">
                     {CF_LIMITS.durationPerDay}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-2 sm:block">
-                  <dt className="text-zinc-500 dark:text-zinc-400">Room capacity</dt>
-                  <dd className="font-medium text-zinc-900 dark:text-zinc-100 tabular-nums">
+                  <dt className="text-[var(--m3-on-surface-variant)]">Room capacity</dt>
+                  <dd className="font-medium text-[var(--m3-on-surface)] tabular-nums">
                     Max {CF_LIMITS.maxPeersPerRoom} peers / room
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-2 sm:block">
-                  <dt className="text-zinc-500 dark:text-zinc-400">Rate limit</dt>
-                  <dd className="font-medium text-zinc-900 dark:text-zinc-100 tabular-nums">
+                  <dt className="text-[var(--m3-on-surface-variant)]">Rate limit</dt>
+                  <dd className="font-medium text-[var(--m3-on-surface)] tabular-nums">
                     {CF_LIMITS.rateLimit}
                   </dd>
                 </div>
               </dl>
-              <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+              <p className="text-[11px] leading-relaxed text-[var(--m3-on-surface-variant)]">
                 {CF_LIMITS.resetTime}. Calls, chat, files, and locations travel direct P2P and do
                 not count toward this quota; idle sockets sleep automatically.
               </p>
@@ -651,7 +689,7 @@ export function BrokersModal({
         )}
 
         {signalingMode === 'manual' && (
-          <div className="py-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+          <div className="py-3 text-xs leading-relaxed text-[var(--m3-on-surface-variant)]">
             Zero server contacted and no daily server limits. Once paired, voice, video, and screen
             sharing renegotiate automatically over the open direct channel.
           </div>
@@ -668,18 +706,18 @@ export function BrokersModal({
                   aria-hidden="true"
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium text-zinc-950 dark:text-zinc-100">{b.name}</div>
-                  <div className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                  <div className="text-sm font-medium text-[var(--m3-on-surface)]">{b.name}</div>
+                  <div className="font-mono text-[11px] text-[var(--m3-on-surface-variant)] truncate">
                     {b.host}
                   </div>
                 </div>
-                <div className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums whitespace-nowrap">
+                <div className="text-xs text-[var(--m3-on-surface-variant)] tabular-nums whitespace-nowrap">
                   {b.connected ? 'Connected' : 'Offline'} · {b.peerCount}{' '}
                   {b.peerCount === 1 ? 'peer' : 'peers'}
                 </div>
               </div>
             ))}
-            <div className="py-2.5 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+            <div className="py-2.5 text-[11px] leading-relaxed text-[var(--m3-on-surface-variant)]">
               {signalingMode === 'mqtt-enc'
                 ? 'Room topics are hashed and handshakes are encrypted in your browser. No personal daily quota (public test broker fair-use).'
                 : 'Legacy unencrypted signaling kept for older file copies. Avoid for private rooms or live location. No personal daily quota.'}
@@ -695,12 +733,12 @@ export function BrokersModal({
             aria-hidden="true"
           />
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-medium text-zinc-950 dark:text-zinc-100">Direct P2P</div>
-            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+            <div className="text-sm font-medium text-[var(--m3-on-surface)]">Direct P2P</div>
+            <div className="text-[11px] text-[var(--m3-on-surface-variant)]">
               Chat, files, calls, and live map
             </div>
           </div>
-          <div className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums whitespace-nowrap">
+          <div className="text-xs text-[var(--m3-on-surface-variant)] tabular-nums whitespace-nowrap">
             {linkedPeerCount} linked
           </div>
         </div>
@@ -709,20 +747,20 @@ export function BrokersModal({
         {roomSas && (
           <div className="py-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-500" strokeWidth={2} />
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--m3-on-surface)]">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" strokeWidth={2} />
                 <span>Safety fingerprint (SAS)</span>
               </div>
-              <span className="font-mono text-xs font-semibold tabular-nums text-zinc-950 dark:text-zinc-100">
+              <span className="font-mono text-xs font-semibold tabular-nums text-[var(--m3-on-surface)]">
                 {roomSas.code}
               </span>
             </div>
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#181A20] px-3 py-2 text-xs font-mono text-zinc-800 dark:text-zinc-200 break-words">
+            <div className="rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] px-3 py-2 text-xs font-mono text-[var(--m3-on-surface)] break-words">
               {roomSas.words}
             </div>
             {peers.filter((p) => p.connected && peerSasMap[p.id]).length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                <div className="text-[11px] text-[var(--m3-on-surface-variant)]">
                   Pairwise safety number — compare out-of-band to verify no interception:
                 </div>
                 {peers
@@ -732,22 +770,22 @@ export function BrokersModal({
                     return (
                       <div
                         key={p.id}
-                        className="flex items-start justify-between gap-2.5 rounded-lg border border-zinc-200/70 dark:border-zinc-800 px-2.5 py-2 text-[11px]"
+                        className="flex items-start justify-between gap-2.5 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)]/60 px-2.5 py-2 text-[11px]"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                            <span className="font-medium text-zinc-900 dark:text-zinc-100 truncate max-w-full">
+                            <span className="font-medium text-[var(--m3-on-surface)] truncate max-w-full">
                               {p.name}
                             </span>
                             <span className="text-[10px] text-emerald-700 dark:text-emerald-400 shrink-0">
                               {sas.dtlsBound ? 'DTLS key verified' : 'Session ID'}
                             </span>
                           </div>
-                          <div className="mt-0.5 font-mono text-zinc-500 dark:text-zinc-400 break-words">
+                          <div className="mt-0.5 font-mono text-[var(--m3-on-surface-variant)] break-words">
                             {sas.words}
                           </div>
                         </div>
-                        <span className="font-mono font-semibold tabular-nums text-zinc-950 dark:text-zinc-100 shrink-0">
+                        <span className="font-mono font-semibold tabular-nums text-[var(--m3-on-surface)] shrink-0">
                           {sas.code}
                         </span>
                       </div>
@@ -763,7 +801,7 @@ export function BrokersModal({
         <button
           type="button"
           onClick={onClose}
-          className="h-10 px-5 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-sm font-medium transition-colors cursor-pointer"
+          className="h-10 px-5 rounded-xl m3-fab text-sm font-medium cursor-pointer"
         >
           Close
         </button>
@@ -785,11 +823,11 @@ export function LocationConsentModal({
 }) {
   return (
     <ModalShell title="Share live location?" onClose={onCancel}>
-      <div className="space-y-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+      <div className="space-y-3 text-sm leading-relaxed text-[var(--m3-on-surface-variant)]">
         <p>
           Your latitude, longitude, and accuracy will be sent directly over WebRTC peer-to-peer data
           channels to connected peers in this room every{' '}
-          <span className="font-medium text-zinc-950 dark:text-zinc-100">
+          <span className="font-medium text-[var(--m3-on-surface)]">
             {formatIntervalLabel(intervalSec, 'long')}
           </span>{' '}
           while active.
@@ -799,21 +837,21 @@ export function LocationConsentModal({
           your location is never sent to signaling servers, brokers, or stored remotely.
         </p>
       </div>
-      <div className="mt-4 pt-4 border-t border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between gap-4">
-        <label htmlFor="consent-loc-int" className="text-sm text-zinc-800 dark:text-zinc-200">
+      <div className="mt-4 pt-4 border-t border-[var(--m3-outline-variant)]/70 flex items-center justify-between gap-4">
+        <label htmlFor="consent-loc-int" className="text-sm text-[var(--m3-on-surface)]">
           Update every
         </label>
         <select
           id="consent-loc-int"
           value={intervalSec}
           onChange={(e) => onChangeInterval(Number(e.target.value))}
-          className="h-9 rounded-xl border border-zinc-200 bg-[#F6F7F8] px-3 text-xs font-medium tabular-nums text-zinc-950 outline-none dark:border-zinc-800 dark:bg-[#1A1C22] dark:text-zinc-100 cursor-pointer"
+          className="h-9 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] px-3 text-xs font-medium tabular-nums text-[var(--m3-on-surface)] outline-none focus:border-[var(--m3-primary)] cursor-pointer"
         >
           {LOCATION_INTERVALS.map((opt) => (
             <option
               key={opt.seconds}
               value={opt.seconds}
-              className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100"
+              className="bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)]"
             >
               {opt.label}
             </option>
@@ -824,14 +862,14 @@ export function LocationConsentModal({
         <button
           type="button"
           onClick={onCancel}
-          className="h-10 px-4 rounded-xl border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-[#1A1C22] transition-colors cursor-pointer"
+          className="h-10 px-4 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-sm font-medium text-[var(--m3-on-surface)] m3-state cursor-pointer"
         >
           Cancel
         </button>
         <button
           type="button"
           onClick={onConfirm}
-          className="h-10 px-4 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-sm font-medium transition-colors cursor-pointer"
+          className="h-10 px-4 rounded-xl m3-fab text-sm font-medium cursor-pointer"
         >
           Consent &amp; share
         </button>
@@ -849,14 +887,14 @@ export function LeaveModal({
 }) {
   return (
     <ModalShell title="Leave this room?" onClose={onCancel}>
-      <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+      <p className="text-sm leading-relaxed text-[var(--m3-on-surface-variant)]">
         Any active call, unsent messages, and live location sharing will stop immediately.
       </p>
       <div className="mt-6 flex items-center justify-end gap-2">
         <button
           type="button"
           onClick={onCancel}
-          className="h-10 px-4 rounded-xl border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-[#1A1C22] transition-colors cursor-pointer"
+          className="h-10 px-4 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-sm font-medium text-[var(--m3-on-surface)] m3-state cursor-pointer"
         >
           Stay
         </button>
@@ -941,15 +979,15 @@ export function ToastStack({
           key={t.id}
           type="button"
           onClick={() => onDismiss(t.id)}
-          className="pointer-events-auto flex items-center gap-2.5 rounded-xl bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950 px-3.5 py-2.5 text-xs font-medium shadow-xl shadow-black/25 animate-pop-in cursor-pointer"
+          className="pointer-events-auto flex items-center gap-2.5 rounded-2xl bg-[var(--m3-on-surface)] text-[var(--m3-surface)] px-4 py-2.5 text-xs font-medium m3-elevated animate-pop-in cursor-pointer"
         >
           <span
-            className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+            className={`h-2 w-2 rounded-full shrink-0 ${
               t.tone === 'error'
                 ? 'bg-red-400 dark:bg-red-600'
                 : t.tone === 'success'
                   ? 'bg-emerald-400 dark:bg-emerald-600'
-                  : 'bg-zinc-400 dark:bg-zinc-500'
+                  : 'bg-[var(--m3-primary)]'
             }`}
           />
           <span className="text-left">{t.message}</span>

@@ -9,6 +9,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import {
+  ArrowDown,
   ArrowUp,
   Check,
   CheckCircle2,
@@ -190,6 +191,7 @@ export function ChatView({
   const recTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const prevThreadRef = useRef(threadId);
   const nearBottomRef = useRef(true);
+  const [isNearBottom, setIsNearBottom] = useState(true);
 
   const threadTransfers = transfers.filter((t) => t.thread === threadId);
   const threadOffers = incomingOffers.filter((o) => o.thread === threadId);
@@ -218,7 +220,9 @@ export function ChatView({
   const handleScroll = () => {
     const el = listRef.current;
     if (!el) return;
-    nearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+    const near = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+    nearBottomRef.current = near;
+    setIsNearBottom(near);
   };
 
   useEffect(() => {
@@ -228,6 +232,7 @@ export function ChatView({
     if (threadChanged) {
       prevThreadRef.current = threadId;
       nearBottomRef.current = true;
+      setIsNearBottom(true);
       setShowEmoji(false);
       setReplyTo(null);
       setReactPickerMsgId(null);
@@ -240,8 +245,17 @@ export function ChatView({
     const last = messages[messages.length - 1];
     if (nearBottomRef.current || (last && last.from === myId)) {
       el.scrollTop = el.scrollHeight;
+      setIsNearBottom(true);
     }
   }, [messages, threadId, myId]);
+
+  const scrollToLatest = () => {
+    const el = listRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    nearBottomRef.current = true;
+    setIsNearBottom(true);
+  };
 
   // Close emoji / reaction pickers on outside click or Escape
   useEffect(() => {
@@ -564,7 +578,7 @@ export function ChatView({
 
   return (
     <div
-      className="relative flex-1 min-h-0 flex flex-col bg-[#F6F7F8] dark:bg-[#090A0C]"
+      className="relative flex-1 min-h-0 flex flex-col bg-[var(--m3-surface)]"
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}
@@ -572,13 +586,13 @@ export function ChatView({
     >
       {/* Drag-and-drop overlay */}
       {isDragging && (
-        <div className="pointer-events-none absolute inset-3 z-20 rounded-2xl border-2 border-dashed border-zinc-400 bg-white/85 dark:border-zinc-600 dark:bg-[#111216]/90 backdrop-blur-xs grid place-items-center animate-fade-in">
+        <div className="pointer-events-none absolute inset-3 z-20 rounded-3xl border-2 border-dashed border-[var(--m3-primary)] bg-[var(--m3-surface-card)]/90 backdrop-blur-xs grid place-items-center animate-fade-in">
           <div className="text-center">
-            <Upload className="h-6 w-6 mx-auto text-zinc-700 dark:text-zinc-200 mb-2" strokeWidth={1.75} />
-            <div className="font-display text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+            <Upload className="h-6 w-6 mx-auto text-[var(--m3-primary)] mb-2" strokeWidth={1.75} />
+            <div className="font-display text-sm font-semibold text-[var(--m3-on-surface)]">
               Drop file or files to send
             </div>
-            <div className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="mt-0.5 text-xs text-[var(--m3-on-surface-variant)]">
               Multiple files automatically bundle into a .zip
             </div>
           </div>
@@ -586,11 +600,11 @@ export function ChatView({
       )}
 
       {/* Compact chat utility bar: pending offers, search & shared clipboard */}
-      <div className="shrink-0 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/90 dark:bg-[#111216]/90 px-3 sm:px-4 py-1.5">
+      <div className="shrink-0 border-b border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)]/92 px-3 sm:px-4 py-1.5">
         <div className={`${compact ? 'w-full' : 'w-full max-w-3xl mx-auto'} flex items-center justify-between gap-2`}>
-          <div className="flex items-center gap-2 min-w-0 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+          <div className="flex items-center gap-2 min-w-0 text-xs text-[var(--m3-on-surface-variant)] tabular-nums">
             {threadOffers.length > 0 && (
-              <span className="font-medium text-blue-600 dark:text-blue-400 truncate">
+              <span className="font-medium text-[var(--m3-primary)] truncate">
                 {threadOffers.length} incoming file {threadOffers.length === 1 ? 'offer' : 'offers'}
               </span>
             )}
@@ -617,7 +631,7 @@ export function ChatView({
                     : 'Request recent room chat history from connected members'
                 }
                 aria-label={historyRequested ? 'History requested' : 'Request room history'}
-                className="h-8 px-2 sm:px-2.5 rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 disabled:opacity-55 disabled:cursor-default dark:border-zinc-800 dark:bg-[#14161B] dark:text-zinc-300 dark:hover:bg-[#1A1C22] text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                className="m3-state h-8 px-2 sm:px-2.5 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] disabled:opacity-55 disabled:cursor-default text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <History className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
                 {!compact && (
@@ -639,10 +653,10 @@ export function ChatView({
               }}
               aria-label="Search messages"
               title="Search messages"
-              className={`h-8 px-2 sm:px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+              className={`m3-state h-8 px-2 sm:px-2.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 showSearch
-                  ? 'border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                  : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-[#14161B] dark:text-zinc-300 dark:hover:bg-[#1A1C22]'
+                  ? 'border-[var(--m3-primary)]/35 bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)]'
+                  : 'border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)]'
               }`}
             >
               <Search className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
@@ -653,10 +667,10 @@ export function ChatView({
               onClick={() => setShowClipboard((v) => !v)}
               aria-label="Shared quick clipboard"
               title="Shared quick clipboard"
-              className={`h-8 px-2 sm:px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
+              className={`m3-state h-8 px-2 sm:px-2.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer tabular-nums whitespace-nowrap ${
                 showClipboard
-                  ? 'border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                  : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-[#14161B] dark:text-zinc-300 dark:hover:bg-[#1A1C22]'
+                  ? 'border-[var(--m3-primary)]/35 bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)]'
+                  : 'border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)]'
               }`}
             >
               <Clipboard className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
@@ -674,10 +688,10 @@ export function ChatView({
             {incomingHistoryRequests.map((req) => (
               <div
                 key={req.requestId}
-                className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-xl border border-amber-300/70 bg-amber-50/70 px-3 py-2 text-xs dark:border-amber-500/30 dark:bg-amber-950/25 animate-fade-in"
+                className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-tertiary-container)]/50 px-3 py-2 text-xs animate-fade-in"
               >
-                <div className="min-w-0 flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
-                  <History className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                <div className="min-w-0 flex items-center gap-2 text-[var(--m3-on-surface)]">
+                  <History className="h-3.5 w-3.5 shrink-0 text-[var(--m3-primary)]" />
                   <span className="truncate">
                     <strong className="font-semibold">{req.requesterName}</strong> asked for recent room chat (DMs excluded)
                   </span>
@@ -686,14 +700,14 @@ export function ChatView({
                   <button
                     type="button"
                     onClick={() => onDismissHistory?.(req.requestId)}
-                    className="h-7 px-2.5 rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-[#14161B] dark:text-zinc-300 dark:hover:bg-zinc-800 text-[11px] font-medium cursor-pointer"
+                    className="m3-state h-7 px-2.5 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] text-[11px] font-medium cursor-pointer"
                   >
                     Ignore
                   </button>
                   <button
                     type="button"
                     onClick={() => onApproveHistory?.(req.requestId)}
-                    className="h-7 px-2.5 rounded-lg bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-[11px] font-medium cursor-pointer"
+                    className="m3-fab h-7 px-2.5 rounded-xl text-[11px] font-semibold cursor-pointer"
                   >
                     Share history
                   </button>
@@ -711,10 +725,10 @@ export function ChatView({
           !dismissedHistoryBanner &&
           messages.length <= 3 && (
             <div
-              className={`${compact ? 'w-full' : 'w-full max-w-3xl mx-auto'} mt-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-[#F6F7F8] px-3 py-2 text-xs dark:border-zinc-800 dark:bg-[#14161B] animate-fade-in`}
+              className={`${compact ? 'w-full' : 'w-full max-w-3xl mx-auto'} mt-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-container)] px-3 py-2 text-xs animate-fade-in`}
             >
-              <div className="min-w-0 flex items-center gap-2 text-zinc-800 dark:text-zinc-200">
-                <History className="h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
+              <div className="min-w-0 flex items-center gap-2 text-[var(--m3-on-surface)]">
+                <History className="h-3.5 w-3.5 shrink-0 text-[var(--m3-primary)]" />
                 <span className="truncate">
                   New to this room? Request recent shared messages (DMs excluded).
                 </span>
@@ -724,7 +738,7 @@ export function ChatView({
                   type="button"
                   disabled={historyRequested}
                   onClick={onRequestHistory}
-                  className="h-7 px-2.5 rounded-lg bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-55 disabled:cursor-default dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-[11px] font-medium cursor-pointer"
+                  className="m3-fab h-7 px-2.5 rounded-xl disabled:opacity-55 disabled:cursor-default text-[11px] font-semibold cursor-pointer"
                 >
                   {historyRequested ? 'Requested…' : 'Request history'}
                 </button>
@@ -732,7 +746,7 @@ export function ChatView({
                   type="button"
                   onClick={() => setDismissedHistoryBanner(true)}
                   aria-label="Dismiss history prompt"
-                  className="grid h-7 w-7 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+                  className="m3-state grid h-7 w-7 place-items-center rounded-lg text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -743,21 +757,21 @@ export function ChatView({
         {showSearch && (
           <div className={`${compact ? 'w-full' : 'w-full max-w-3xl mx-auto'} mt-2 flex items-center gap-1.5`}>
             <div className="relative flex-1 min-w-0">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--m3-on-surface-variant)]" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter by message, sender, attachment, or quote…"
-                className="h-8 w-full rounded-lg border border-zinc-200 bg-[#F6F7F8] pl-8 pr-8 text-xs text-zinc-950 placeholder:text-zinc-500 outline-none focus:border-zinc-400 dark:border-zinc-800 dark:bg-[#181A20] dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-zinc-600"
+                className="h-8 w-full rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] pl-8 pr-8 text-xs text-[var(--m3-on-surface)] placeholder:text-[var(--m3-on-surface-variant)]/75 outline-none focus:border-[var(--m3-primary)]"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 grid h-6 w-6 place-items-center rounded text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 grid h-6 w-6 place-items-center rounded text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -767,7 +781,7 @@ export function ChatView({
         )}
 
         {showClipboard && (
-          <div className={`${compact ? 'w-full' : 'w-full max-w-3xl mx-auto'} mt-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#14161B] p-2.5 space-y-2 animate-fade-in`}>
+          <div className={`${compact ? 'w-full' : 'w-full max-w-3xl mx-auto'} mt-2 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-container)] p-2.5 space-y-2 animate-fade-in`}>
             <div className="flex items-center gap-1.5">
               <input
                 type="text"
@@ -781,7 +795,7 @@ export function ChatView({
                   }
                 }}
                 placeholder="Share a text snippet to room clipboard…"
-                className="h-8 flex-1 min-w-0 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs text-zinc-950 placeholder:text-zinc-500 outline-none focus:border-zinc-400 dark:border-zinc-800 dark:bg-[#111216] dark:text-zinc-100 dark:placeholder:text-zinc-400"
+                className="h-8 flex-1 min-w-0 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] px-2.5 text-xs text-[var(--m3-on-surface)] placeholder:text-[var(--m3-on-surface-variant)]/75 outline-none focus:border-[var(--m3-primary)]"
               />
               <button
                 type="button"
@@ -791,7 +805,7 @@ export function ChatView({
                   onShareClipboard?.(clipboardDraft);
                   setClipboardDraft('');
                 }}
-                className="h-8 px-2.5 rounded-lg bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium cursor-pointer shrink-0"
+                className="m3-fab h-8 px-3 rounded-xl disabled:opacity-40 text-xs font-semibold cursor-pointer shrink-0"
               >
                 Share
               </button>
@@ -809,13 +823,13 @@ export function ChatView({
                     onNotify('Allow clipboard access or paste directly into the box.', 'info');
                   }
                 }}
-                className="h-8 px-2.5 rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-[#111216] dark:text-zinc-200 dark:hover:bg-zinc-800 text-xs font-medium cursor-pointer shrink-0"
+                className="m3-state h-8 px-2.5 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] text-xs font-medium cursor-pointer shrink-0"
               >
                 Paste
               </button>
             </div>
             {clipboardSnippets.length === 0 ? (
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 px-1">
+              <p className="text-[11px] text-[var(--m3-on-surface-variant)] px-1">
                 No shared snippets yet. Up to 15 snippets sync across the room in memory.
               </p>
             ) : (
@@ -823,13 +837,13 @@ export function ChatView({
                 {clipboardSnippets.map((clip) => (
                   <div
                     key={clip.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#111216] px-2.5 py-1.5 text-xs"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] px-2.5 py-1.5 text-xs"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-mono text-[11px] text-zinc-900 dark:text-zinc-100">
+                      <div className="truncate font-mono text-[11px] text-[var(--m3-on-surface)]">
                         {clip.text}
                       </div>
-                      <div className="text-[10px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+                      <div className="text-[10px] text-[var(--m3-on-surface-variant)] tabular-nums">
                         {clip.senderId === myId ? 'You' : clip.senderName} · {formatTime(clip.ts)}
                       </div>
                     </div>
@@ -843,7 +857,7 @@ export function ChatView({
                           onNotify('Could not copy snippet.', 'error');
                         });
                       }}
-                      className="h-7 px-2 rounded-md border border-zinc-200 dark:border-zinc-700 text-[11px] font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 inline-flex items-center gap-1 cursor-pointer shrink-0"
+                      className="m3-state h-7 px-2 rounded-lg border border-[var(--m3-outline-variant)] text-[11px] font-medium text-[var(--m3-on-surface)] inline-flex items-center gap-1 cursor-pointer shrink-0"
                     >
                       {copiedClipId === clip.id ? (
                         <Check className="h-3 w-3 text-emerald-500" />
@@ -860,353 +874,369 @@ export function ChatView({
         )}
       </div>
 
-      {/* Message list */}
-      <div
-        ref={listRef}
-        onScroll={handleScroll}
-        className={`flex-1 min-h-0 overflow-y-auto thin-scroll py-5 ${
-          chatWallpaper !== 'none' ? `chat-wallpaper-${chatWallpaper}` : ''
-        }`}
-      >
-        <div className={`${containerWidth} flex flex-col`}>
-          {messages.length === 0 ? (
-            <div className={`${compact ? 'py-12' : 'py-24'} max-w-md`}>
-              <h3 className="font-display text-base font-semibold tracking-tight text-zinc-950 dark:text-[#F4F5F7]">
-                {isDm ? `Private conversation with ${threadLabel}` : 'Shared room is ready'}
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-                {isDm
-                  ? 'Messages, voice notes, and files stay between the two of you over a direct channel.'
-                  : 'Everything posted here travels directly to connected peers—nothing is stored on a server.'}
-              </p>
-              {!compact && (
-                <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                  {!isDm && onRequestHistory && peerCount > 0 && (
+      {/* Message list + Jump-to-Latest tonal FAB */}
+      <div className="relative flex-1 min-h-0 flex flex-col">
+        <div
+          ref={listRef}
+          onScroll={handleScroll}
+          className={`flex-1 min-h-0 overflow-y-auto thin-scroll py-5 ${
+            chatWallpaper !== 'none' ? `chat-wallpaper-${chatWallpaper}` : ''
+          }`}
+        >
+          <div className={`${containerWidth} flex flex-col`}>
+            {messages.length === 0 ? (
+              <div className={`${compact ? 'py-12' : 'py-24'} max-w-md`}>
+                <h3 className="font-display text-base font-semibold tracking-tight text-[var(--m3-on-surface)]">
+                  {isDm ? `Private conversation with ${threadLabel}` : 'Shared room is ready'}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--m3-on-surface-variant)]">
+                  {isDm
+                    ? 'Messages, voice notes, and files stay between the two of you over a direct channel.'
+                    : 'Everything posted here travels directly to connected peers—nothing is stored on a server.'}
+                </p>
+                {!compact && (
+                  <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-medium text-[var(--m3-primary)]">
+                    {!isDm && onRequestHistory && peerCount > 0 && (
+                      <button
+                        type="button"
+                        disabled={historyRequested}
+                        onClick={onRequestHistory}
+                        className="inline-flex items-center gap-1.5 hover:underline underline-offset-4 disabled:opacity-50 cursor-pointer"
+                      >
+                        <History className="h-3.5 w-3.5" />
+                        <span>
+                          {historyRequested
+                            ? 'History requested…'
+                            : 'Request recent room history'}
+                        </span>
+                      </button>
+                    )}
                     <button
                       type="button"
-                      disabled={historyRequested}
-                      onClick={onRequestHistory}
-                      className="inline-flex items-center gap-1.5 underline underline-offset-4 decoration-zinc-300 hover:decoration-zinc-900 disabled:opacity-50 dark:decoration-zinc-700 dark:hover:decoration-zinc-200 cursor-pointer"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 hover:underline underline-offset-4 cursor-pointer"
                     >
-                      <History className="h-3.5 w-3.5" />
-                      <span>
-                        {historyRequested
-                          ? 'History requested…'
-                          : 'Request recent room history'}
-                      </span>
+                      <Paperclip className="h-3.5 w-3.5" />
+                      <span>Attach file(s)</span>
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 underline underline-offset-4 decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-700 dark:hover:decoration-zinc-200 cursor-pointer"
-                  >
-                    <Paperclip className="h-3.5 w-3.5" />
-                    <span>Attach file(s)</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => folderInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 underline underline-offset-4 decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-700 dark:hover:decoration-zinc-200 cursor-pointer"
-                  >
-                    <FolderArchive className="h-3.5 w-3.5" />
-                    <span>Send folder (.zip)</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void startRecording()}
-                    className="inline-flex items-center gap-1.5 underline underline-offset-4 decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-700 dark:hover:decoration-zinc-200 cursor-pointer"
-                  >
-                    <Mic className="h-3.5 w-3.5" />
-                    <span>Record voice note</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : filteredMessages.length === 0 ? (
-            <div className="py-16 text-center text-xs text-zinc-500 dark:text-zinc-400">
-              No messages matching &ldquo;{searchQuery.trim()}&rdquo;.
-            </div>
-          ) : (
-            filteredMessages.map((msg, idx) => {
-              const prev = idx > 0 ? filteredMessages[idx - 1] : null;
-              const isMe = msg.from === myId;
-              const showHistoryDivider =
-                !isDm &&
-                Boolean(msg.historySharedBy) &&
-                (!prev || !prev.historySharedBy);
-              const isGrouped =
-                Boolean(prev) &&
-                !showHistoryDivider &&
-                prev!.from === msg.from &&
-                msg.ts - prev!.ts < 3 * 60 * 1000;
-              const f = msg.file;
-              const isVoiceNote = Boolean(f && f.name.startsWith('voice_note'));
-              const reactions = Object.entries(msg.reactions || {}).filter(
-                ([, senders]) => senders.length > 0,
-              );
-              const replyLabelSender = isMe ? 'You' : msg.name;
-              const replyPreviewSource =
-                msg.text || (f ? (isVoiceNote ? 'Voice note' : f.name) : '');
-
-              return (
-                <div
-                  key={msg.id}
-                  className={`group flex flex-col ${isMe ? 'items-end' : 'items-start'} ${
-                    idx === 0 ? '' : isGrouped ? 'mt-1' : 'mt-4'
-                  } animate-rise-in`}
-                >
-                  {showHistoryDivider && (
-                    <div className="w-full my-3 flex items-center gap-3 text-[11px] text-zinc-500 dark:text-zinc-400">
-                      <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-                      <span>Room history shared by {msg.historySharedBy}</span>
-                      <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-                    </div>
-                  )}
-                  {!isGrouped && (
-                    <div className="mb-1 px-1 flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
-                      <span className="font-medium text-zinc-700 dark:text-zinc-300">
-                        {isMe ? 'You' : msg.name}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">{formatTime(msg.ts)}</span>
-                    </div>
-                  )}
-
-                  <div className={`relative flex items-end gap-1.5 w-full max-w-full ${isMe ? 'flex-row-reverse' : 'flex-row'}`}>
-                    <div
-                      className={`min-w-0 ${compact ? 'max-w-[calc(100%-4.25rem)]' : 'max-w-[calc(100%-4.25rem)] sm:max-w-[min(560px,85%)]'} break-words text-[14.5px] leading-relaxed ${
-                        isMe
-                          ? 'rounded-2xl rounded-br-md bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950 px-3.5 py-2.5'
-                          : 'rounded-2xl rounded-bl-md bg-white text-zinc-950 border border-zinc-200/90 dark:bg-[#14161B] dark:text-[#F4F5F7] dark:border-zinc-800/90 px-3.5 py-2.5'
-                      }`}
+                    <button
+                      type="button"
+                      onClick={() => folderInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 hover:underline underline-offset-4 cursor-pointer"
                     >
-                      {msg.replyToPreview && (
-                        <div
-                          className={`mb-2 rounded-lg border-l-2 px-2.5 py-1.5 text-xs ${
-                            isMe
-                              ? 'border-white/50 bg-white/10 text-white/90 dark:border-zinc-950/40 dark:bg-black/10 dark:text-zinc-900'
-                              : 'border-zinc-400 bg-zinc-100 text-zinc-700 dark:border-zinc-600 dark:bg-[#1B1E25] dark:text-zinc-300'
-                          }`}
-                        >
-                          {msg.replyToSender && (
-                            <div className="font-semibold text-[11px] truncate">
-                              {msg.replyToSender}
-                            </div>
-                          )}
-                          <div className="truncate opacity-85">{msg.replyToPreview}</div>
-                        </div>
-                      )}
+                      <FolderArchive className="h-3.5 w-3.5" />
+                      <span>Send folder (.zip)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void startRecording()}
+                      className="inline-flex items-center gap-1.5 hover:underline underline-offset-4 cursor-pointer"
+                    >
+                      <Mic className="h-3.5 w-3.5" />
+                      <span>Record voice note</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : filteredMessages.length === 0 ? (
+              <div className="py-16 text-center text-xs text-[var(--m3-on-surface-variant)]">
+                No messages matching &ldquo;{searchQuery.trim()}&rdquo;.
+              </div>
+            ) : (
+              filteredMessages.map((msg, idx) => {
+                const prev = idx > 0 ? filteredMessages[idx - 1] : null;
+                const isMe = msg.from === myId;
+                const showHistoryDivider =
+                  !isDm &&
+                  Boolean(msg.historySharedBy) &&
+                  (!prev || !prev.historySharedBy);
+                const isGrouped =
+                  Boolean(prev) &&
+                  !showHistoryDivider &&
+                  prev!.from === msg.from &&
+                  msg.ts - prev!.ts < 3 * 60 * 1000;
+                const f = msg.file;
+                const isVoiceNote = Boolean(f && f.name.startsWith('voice_note'));
+                const reactions = Object.entries(msg.reactions || {}).filter(
+                  ([, senders]) => senders.length > 0,
+                );
+                const replyLabelSender = isMe ? 'You' : msg.name;
+                const replyPreviewSource =
+                  msg.text || (f ? (isVoiceNote ? 'Voice note' : f.name) : '');
 
-                      {msg.text && <p className="whitespace-pre-wrap">{msg.text}</p>}
+                return (
+                  <div
+                    key={msg.id}
+                    className={`group flex flex-col ${isMe ? 'items-end' : 'items-start'} ${
+                      idx === 0 ? '' : isGrouped ? 'mt-1' : 'mt-4'
+                    } animate-rise-in`}
+                  >
+                    {showHistoryDivider && (
+                      <div className="w-full my-3 flex items-center gap-3 text-[11px] text-[var(--m3-on-surface-variant)]">
+                        <span className="h-px flex-1 bg-[var(--m3-outline-variant)]" />
+                        <span>Room history shared by {msg.historySharedBy}</span>
+                        <span className="h-px flex-1 bg-[var(--m3-outline-variant)]" />
+                      </div>
+                    )}
+                    {!isGrouped && (
+                      <div className="mb-1 px-1 flex items-center gap-1.5 text-[11px] text-[var(--m3-on-surface-variant)]">
+                        <span className="font-medium text-[var(--m3-on-surface)]">
+                          {isMe ? 'You' : msg.name}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums">{formatTime(msg.ts)}</span>
+                      </div>
+                    )}
 
-                      {f && (() => {
-                        const isInline =
-                          f.inline !== false && Boolean(f.url) && !f.savedDirect && !f.cleared;
-                        const canClearTemp = Boolean(!isInline && f.url && (f.opfsName || f.storageMode === 'memory'));
-                        const subtitleParts = [formatBytes(f.size)];
-                        if (f.savedDirect) subtitleParts.push('Saved to device');
-                        else if (f.cleared) subtitleParts.push('Temp copy cleared');
-                        else if (f.note) subtitleParts.push(f.note);
-                        else if (!isInline && f.url) subtitleParts.push('Ready to save');
-
-                        return (
-                          <div className="space-y-2">
-                            {isInline && f.mime.startsWith('image/') && (
-                              <img
-                                src={f.url}
-                                alt={f.name}
-                                onClick={() => onZoomImage(f.url, f.name)}
-                                className="max-h-64 w-auto rounded-xl object-cover cursor-zoom-in block bg-black/5 dark:bg-white/5"
-                              />
-                            )}
-
-                            {isInline && f.mime.startsWith('video/') && (
-                              <video
-                                controls
-                                playsInline
-                                src={f.url}
-                                className="max-h-64 w-full rounded-xl block bg-black"
-                              />
-                            )}
-
-                            {isInline && f.mime.startsWith('audio/') && (
-                              <audio
-                                controls
-                                src={f.url}
-                                className="h-9 w-full max-w-[260px] block"
-                              />
-                            )}
-
-                            {isInline && f.text && (
-                              <pre
-                                className={`max-h-36 overflow-auto thin-scroll rounded-xl p-2.5 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap ${
-                                  isMe
-                                    ? 'bg-white/10 text-white/95 dark:bg-black/10 dark:text-zinc-950'
-                                    : 'bg-zinc-100 text-zinc-800 dark:bg-[#1B1E25] dark:text-zinc-200'
-                                }`}
-                              >
-                                {f.text}
-                              </pre>
-                            )}
-
-                            <div className="flex items-center justify-between gap-3 pt-0.5">
-                              <div className="flex items-center gap-2 min-w-0">
-                                {isVoiceNote ? (
-                                  <Mic className="h-3.5 w-3.5 shrink-0 opacity-75" />
-                                ) : f.savedDirect ? (
-                                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
-                                ) : (
-                                  <FileText className="h-3.5 w-3.5 shrink-0 opacity-75" />
-                                )}
-                                <div className="min-w-0 text-xs">
-                                  <div className="truncate font-medium">
-                                    {isVoiceNote ? 'Voice note' : f.name}
-                                  </div>
-                                  <div className="opacity-65 tabular-nums text-[11px] truncate">
-                                    {subtitleParts.join(' · ')}
-                                  </div>
-                                </div>
+                    <div className={`relative flex items-end gap-1.5 w-full max-w-full ${isMe ? 'flex-row-reverse' : 'flex-row'}`}>
+                      <div
+                        className={`min-w-0 ${compact ? 'max-w-[calc(100%-4.25rem)]' : 'max-w-[calc(100%-4.25rem)] sm:max-w-[min(560px,85%)]'} break-words text-[14.5px] leading-relaxed ${
+                          isMe
+                            ? 'rounded-[20px] rounded-br-md bg-[var(--m3-primary)] text-[var(--m3-on-primary)] shadow-xs px-3.5 py-2.5'
+                            : 'rounded-[20px] rounded-bl-md bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] border border-[var(--m3-outline-variant)] shadow-2xs px-3.5 py-2.5'
+                        }`}
+                      >
+                        {msg.replyToPreview && (
+                          <div
+                            className={`mb-2 rounded-xl px-2.5 py-1.5 text-xs ${
+                              isMe
+                                ? 'bg-black/15 text-[var(--m3-on-primary)]'
+                                : 'bg-[var(--m3-surface-container)] text-[var(--m3-on-surface-variant)]'
+                            }`}
+                          >
+                            {msg.replyToSender && (
+                              <div className={`font-semibold text-[11px] truncate ${isMe ? '' : 'text-[var(--m3-on-surface)]'}`}>
+                                {msg.replyToSender}
                               </div>
+                            )}
+                            <div className="truncate opacity-85">{msg.replyToPreview}</div>
+                          </div>
+                        )}
 
-                              {isInline && f.url && (
-                                <a
-                                  href={f.url}
-                                  download={f.name}
-                                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
-                                  title={`Save ${f.name}`}
-                                  aria-label={`Save ${f.name}`}
-                                >
-                                  <Download className="h-3.5 w-3.5" strokeWidth={1.85} />
-                                </a>
+                        {msg.text && <p className="whitespace-pre-wrap">{msg.text}</p>}
+
+                        {f && (() => {
+                          const isInline =
+                            f.inline !== false && Boolean(f.url) && !f.savedDirect && !f.cleared;
+                          const canClearTemp = Boolean(!isInline && f.url && (f.opfsName || f.storageMode === 'memory'));
+                          const subtitleParts = [formatBytes(f.size)];
+                          if (f.savedDirect) subtitleParts.push('Saved to device');
+                          else if (f.cleared) subtitleParts.push('Temp copy cleared');
+                          else if (f.note) subtitleParts.push(f.note);
+                          else if (!isInline && f.url) subtitleParts.push('Ready to save');
+
+                          return (
+                            <div className="space-y-2">
+                              {isInline && f.mime.startsWith('image/') && (
+                                <img
+                                  src={f.url}
+                                  alt={f.name}
+                                  onClick={() => onZoomImage(f.url, f.name)}
+                                  className="max-h-64 w-auto rounded-xl object-cover cursor-zoom-in block bg-black/5 dark:bg-white/5"
+                                />
                               )}
 
-                              {!isInline && f.url && !f.savedDirect && !f.cleared && (
-                                <div className="flex items-center gap-1 shrink-0">
+                              {isInline && f.mime.startsWith('video/') && (
+                                <video
+                                  controls
+                                  playsInline
+                                  src={f.url}
+                                  className="max-h-64 w-full rounded-xl block bg-black"
+                                />
+                              )}
+
+                              {isInline && f.mime.startsWith('audio/') && (
+                                <audio
+                                  controls
+                                  src={f.url}
+                                  className="h-9 w-full max-w-[260px] block"
+                                />
+                              )}
+
+                              {isInline && f.text && (
+                                <pre
+                                  className={`max-h-36 overflow-auto thin-scroll rounded-xl p-2.5 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap ${
+                                    isMe
+                                      ? 'bg-black/15 text-[var(--m3-on-primary)]'
+                                      : 'bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)]'
+                                  }`}
+                                >
+                                  {f.text}
+                                </pre>
+                              )}
+
+                              <div className="flex items-center justify-between gap-3 pt-0.5">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  {isVoiceNote ? (
+                                    <Mic className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                                  ) : f.savedDirect ? (
+                                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                                  ) : (
+                                    <FileText className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                                  )}
+                                  <div className="min-w-0 text-xs">
+                                    <div className="truncate font-medium">
+                                      {isVoiceNote ? 'Voice note' : f.name}
+                                    </div>
+                                    <div className="opacity-70 tabular-nums text-[11px] truncate">
+                                      {subtitleParts.join(' · ')}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {isInline && f.url && (
                                   <a
                                     href={f.url}
                                     download={f.name}
-                                    className={`inline-flex h-8 px-2.5 items-center gap-1 rounded-lg text-[11px] font-medium transition-colors ${
-                                      isMe
-                                        ? 'bg-white/15 hover:bg-white/25 dark:bg-black/10 dark:hover:bg-black/20'
-                                        : 'bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white'
-                                    }`}
+                                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
                                     title={`Save ${f.name}`}
+                                    aria-label={`Save ${f.name}`}
                                   >
-                                    <Download className="h-3 w-3" strokeWidth={2} />
-                                    <span>Save</span>
+                                    <Download className="h-3.5 w-3.5" strokeWidth={1.85} />
                                   </a>
-                                  {canClearTemp && (
-                                    <button
-                                      type="button"
-                                      onClick={() => onReleaseFile(threadId, msg.id)}
-                                      title="Clear temporary browser copy"
-                                      aria-label={`Clear temporary copy of ${f.name}`}
-                                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition-colors cursor-pointer"
-                                    >
-                                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.85} />
-                                    </button>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })()}
-                    </div>
+                                )}
 
-                    {/* Hover / tap actions: Reply & React */}
-                    <div className="flex items-center gap-0.5 shrink-0 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setReplyTo({
-                            id: msg.id,
-                            sender: replyLabelSender,
-                            preview: buildReplyPreview(replyPreviewSource) || 'Message',
-                          });
-                          inputRef.current?.focus();
-                        }}
-                        title="Reply"
-                        aria-label="Reply to message"
-                        className="grid h-7 w-7 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
-                      >
-                        <CornerUpLeft className="h-3.5 w-3.5" strokeWidth={1.85} />
-                      </button>
-                      {onReactMessage && (
+                                {!isInline && f.url && !f.savedDirect && !f.cleared && (
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <a
+                                      href={f.url}
+                                      download={f.name}
+                                      className={`inline-flex h-8 px-2.5 items-center gap-1 rounded-xl text-[11px] font-semibold transition-colors ${
+                                        isMe
+                                          ? 'bg-white/20 hover:bg-white/30'
+                                          : 'm3-fab'
+                                      }`}
+                                      title={`Save ${f.name}`}
+                                    >
+                                      <Download className="h-3 w-3" strokeWidth={2} />
+                                      <span>Save</span>
+                                    </a>
+                                    {canClearTemp && (
+                                      <button
+                                        type="button"
+                                        onClick={() => onReleaseFile(threadId, msg.id)}
+                                        title="Clear temporary browser copy"
+                                        aria-label={`Clear temporary copy of ${f.name}`}
+                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition-colors cursor-pointer"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.85} />
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })()}
+                      </div>
+
+                      {/* Hover / tap actions: Reply & React */}
+                      <div className="flex items-center gap-0.5 shrink-0 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                         <button
                           type="button"
-                          data-react-popover="true"
-                          onClick={() =>
-                            setReactPickerMsgId((curr) => (curr === msg.id ? null : msg.id))
-                          }
-                          title="Add reaction"
-                          aria-label="Add reaction"
-                          className="grid h-7 w-7 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+                          onClick={() => {
+                            setReplyTo({
+                              id: msg.id,
+                              sender: replyLabelSender,
+                              preview: buildReplyPreview(replyPreviewSource) || 'Message',
+                            });
+                            inputRef.current?.focus();
+                          }}
+                          title="Reply"
+                          aria-label="Reply to message"
+                          className="m3-state grid h-7 w-7 place-items-center rounded-lg text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
                         >
-                          <Smile className="h-3.5 w-3.5" strokeWidth={1.85} />
+                          <CornerUpLeft className="h-3.5 w-3.5" strokeWidth={1.85} />
                         </button>
+                        {onReactMessage && (
+                          <button
+                            type="button"
+                            data-react-popover="true"
+                            onClick={() =>
+                              setReactPickerMsgId((curr) => (curr === msg.id ? null : msg.id))
+                            }
+                            title="Add reaction"
+                            aria-label="Add reaction"
+                            className="m3-state grid h-7 w-7 place-items-center rounded-lg text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
+                          >
+                            <Smile className="h-3.5 w-3.5" strokeWidth={1.85} />
+                          </button>
+                        )}
+                      </div>
+
+                      {reactPickerMsgId === msg.id && onReactMessage && (
+                        <div
+                          data-react-popover="true"
+                          className={`m3-elevated absolute bottom-full mb-1.5 z-30 flex items-center gap-0.5 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] p-1 animate-pop-in ${
+                            isMe ? 'right-0' : 'left-0'
+                          }`}
+                        >
+                          {QUICK_REACTIONS.map((emo) => (
+                            <button
+                              key={emo}
+                              type="button"
+                              onClick={() => {
+                                onReactMessage(threadId, msg.id, emo);
+                                setReactPickerMsgId(null);
+                              }}
+                              className="m3-state grid h-7 w-7 place-items-center rounded-lg text-sm cursor-pointer"
+                            >
+                              {emo}
+                            </button>
+                          ))}
+                        </div>
                       )}
                     </div>
 
-                    {reactPickerMsgId === msg.id && onReactMessage && (
-                      <div
-                        data-react-popover="true"
-                        className={`absolute bottom-full mb-1.5 z-30 flex items-center gap-0.5 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg dark:border-zinc-700 dark:bg-[#14161B] animate-pop-in ${
-                          isMe ? 'right-0' : 'left-0'
-                        }`}
-                      >
-                        {QUICK_REACTIONS.map((emo) => (
-                          <button
-                            key={emo}
-                            type="button"
-                            onClick={() => {
-                              onReactMessage(threadId, msg.id, emo);
-                              setReactPickerMsgId(null);
-                            }}
-                            className="grid h-7 w-7 place-items-center rounded-lg text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
-                          >
-                            {emo}
-                          </button>
-                        ))}
+                    {/* Emoji reaction chips */}
+                    {reactions.length > 0 && (
+                      <div className="mt-1 flex flex-wrap items-center gap-1 px-0.5">
+                        {reactions.map(([emoji, peerIds]) => {
+                          const reactedByMe = peerIds.includes(myId);
+                          return (
+                            <button
+                              key={emoji}
+                              type="button"
+                              onClick={() => onReactMessage?.(threadId, msg.id, emoji)}
+                              className={`m3-state h-6 px-2 rounded-xl border text-xs inline-flex items-center gap-1 tabular-nums cursor-pointer ${
+                                reactedByMe
+                                  ? 'border-[var(--m3-primary)]/40 bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-medium'
+                                  : 'border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface-variant)]'
+                              }`}
+                            >
+                              <span>{emoji}</span>
+                              <span className="font-mono text-[11px]">{peerIds.length}</span>
+                            </button>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
-
-                  {/* Emoji reaction chips */}
-                  {reactions.length > 0 && (
-                    <div className="mt-1 flex flex-wrap items-center gap-1 px-0.5">
-                      {reactions.map(([emoji, peerIds]) => {
-                        const reactedByMe = peerIds.includes(myId);
-                        return (
-                          <button
-                            key={emoji}
-                            type="button"
-                            onClick={() => onReactMessage?.(threadId, msg.id, emoji)}
-                            className={`h-6 px-2 rounded-lg border text-xs inline-flex items-center gap-1 tabular-nums transition-colors cursor-pointer ${
-                              reactedByMe
-                                ? 'border-blue-500/50 bg-blue-500/10 text-blue-700 dark:border-blue-400/50 dark:bg-blue-400/15 dark:text-blue-300'
-                                : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-[#14161B] dark:text-zinc-300 dark:hover:bg-[#1A1C22]'
-                            }`}
-                          >
-                            <span>{emoji}</span>
-                            <span className="font-mono text-[11px]">{peerIds.length}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            })
-          )}
+                );
+              })
+            )}
+          </div>
         </div>
+
+        {!isNearBottom && messages.length > 0 && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center z-10">
+            <button
+              type="button"
+              onClick={scrollToLatest}
+              aria-label="Jump to latest messages"
+              className="pointer-events-auto m3-tonal-fab h-9 px-3.5 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer animate-pop-in"
+            >
+              <ArrowDown className="h-3.5 w-3.5" strokeWidth={2.2} />
+              {!compact && <span>Latest</span>}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Composer dock */}
       <div className={`${containerWidth} shrink-0 pb-3 sm:pb-4 space-y-2`}>
         {/* Typing & offline note */}
-        <div className="min-h-[18px] px-1 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+        <div className="min-h-[18px] px-1 flex items-center justify-between text-xs text-[var(--m3-on-surface-variant)]">
           <span className="truncate">
             {typingNames.length > 0
               ? `${typingNames.join(', ')} ${typingNames.length === 1 ? 'is' : 'are'} typing…`
@@ -1220,19 +1250,19 @@ export function ChatView({
         {threadOffers.map((offer) => (
           <div
             key={offer.key}
-            className="flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl border border-zinc-300 bg-white px-3.5 py-2.5 dark:border-zinc-700 dark:bg-[#14161B] animate-rise-in"
+            className="m3-elevated flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] px-3.5 py-2.5 animate-rise-in"
           >
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-zinc-100 text-zinc-800 dark:bg-[#1D2028] dark:text-zinc-200">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)]">
               <FileDown className="h-5 w-5" strokeWidth={1.75} />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+              <div className="truncate text-xs font-semibold text-[var(--m3-on-surface)]">
                 {offer.fileName}
               </div>
-              <div className="truncate text-[11px] text-zinc-600 dark:text-zinc-400 tabular-nums">
+              <div className="truncate text-[11px] text-[var(--m3-on-surface-variant)] tabular-nums">
                 {offer.senderName} · {formatBytes(offer.size)}
               </div>
-              <div className="truncate text-[10.5px] text-zinc-500 dark:text-zinc-500">
+              <div className="truncate text-[10.5px] text-[var(--m3-on-surface-variant)] opacity-80">
                 {storageModeHint(preferredStorageMode)}
               </div>
             </div>
@@ -1240,14 +1270,14 @@ export function ChatView({
               <button
                 type="button"
                 onClick={() => onDeclineFileOffer(offer.key)}
-                className="h-9 px-3 rounded-xl text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="m3-state h-9 px-3 rounded-xl text-xs font-medium text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
               >
                 Decline
               </button>
               <button
                 type="button"
                 onClick={() => void onAcceptFileOffer(offer.key)}
-                className="h-9 px-3.5 rounded-xl text-xs font-medium bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white transition-colors cursor-pointer"
+                className="m3-fab h-9 px-3.5 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 Accept
               </button>
@@ -1273,13 +1303,13 @@ export function ChatView({
             return (
               <div
                 key={tr.id}
-                className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 dark:border-zinc-800 dark:bg-[#111216]"
+                className="flex items-center gap-3 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] px-3.5 py-2.5"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                  <div className="truncate text-xs font-medium text-[var(--m3-on-surface)]">
                     Waiting for {targetLabel} to accept {tr.fileName}
                   </div>
-                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+                  <div className="text-[11px] text-[var(--m3-on-surface-variant)] tabular-nums">
                     {typeof tr.size === 'number' ? `${formatBytes(tr.size)} · ` : ''}No data sent yet
                   </div>
                 </div>
@@ -1287,7 +1317,7 @@ export function ChatView({
                   <button
                     type="button"
                     onClick={() => onCancelTransfer(tr.id)}
-                    className="h-9 sm:h-8 px-2.5 shrink-0 rounded-lg text-[11px] font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                    className="m3-state h-9 sm:h-8 px-2.5 shrink-0 rounded-xl text-[11px] font-medium text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -1321,27 +1351,27 @@ export function ChatView({
             return (
               <div
                 key={tr.id}
-                className="rounded-xl border border-amber-300/70 bg-white px-3.5 py-2.5 dark:border-amber-500/30 dark:bg-[#111216]"
+                className="rounded-2xl border border-amber-300/70 bg-[var(--m3-surface-card)] px-3.5 py-2.5 dark:border-amber-500/30"
               >
                 <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="h-2 w-2 rounded-full bg-amber-500 shrink-0" aria-hidden="true" />
-                    <span className="truncate text-zinc-900 dark:text-zinc-100 font-medium">
+                    <span className="truncate text-[var(--m3-on-surface)] font-medium">
                       {pausedTitle}
                     </span>
                   </div>
-                  <span className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 shrink-0">
+                  <span className="font-mono tabular-nums text-[var(--m3-on-surface-variant)] shrink-0">
                     {tr.progress}%
                   </span>
                 </div>
-                <div className="h-1 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                <div className="h-1.5 w-full rounded-full bg-[var(--m3-surface-container)] overflow-hidden">
                   <div
                     className="h-full w-full origin-left rounded-full bg-amber-500 dark:bg-amber-400 transition-transform duration-150"
                     style={{ transform: `scaleX(${tr.progress / 100})` }}
                   />
                 </div>
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                  <span className="min-w-0 truncate text-[11px] text-zinc-600 dark:text-zinc-400 tabular-nums">
+                  <span className="min-w-0 truncate text-[11px] text-[var(--m3-on-surface-variant)] tabular-nums">
                     {pausedMeta.join(' · ')}
                   </span>
                   <div className="flex items-center gap-1.5 shrink-0 ml-auto">
@@ -1349,7 +1379,7 @@ export function ChatView({
                       <button
                         type="button"
                         onClick={() => onCancelTransfer(tr.id)}
-                        className="h-9 sm:h-8 px-2.5 rounded-lg text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                        className="m3-state h-9 sm:h-8 px-2.5 rounded-xl text-xs font-medium text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
                       >
                         Discard
                       </button>
@@ -1361,7 +1391,7 @@ export function ChatView({
                           pendingResumeIdRef.current = tr.id;
                           resumeFileInputRef.current?.click();
                         }}
-                        className="h-9 sm:h-8 px-3 rounded-lg text-xs font-medium bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="m3-fab h-9 sm:h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <FolderSearch className="h-3.5 w-3.5" strokeWidth={2} />
                         <span>Re-select file</span>
@@ -1370,7 +1400,7 @@ export function ChatView({
                       <button
                         type="button"
                         onClick={() => onResumeTransfer(tr.id)}
-                        className="h-9 sm:h-8 px-3 rounded-lg text-xs font-medium bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="m3-fab h-9 sm:h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Play className="h-3.5 w-3.5" strokeWidth={2} />
                         <span>Resume</span>
@@ -1411,14 +1441,14 @@ export function ChatView({
           return (
             <div
               key={tr.id}
-              className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 dark:border-zinc-800 dark:bg-[#111216]"
+              className="rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] px-3.5 py-2"
             >
               <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
-                <span className="truncate text-zinc-800 dark:text-zinc-200 font-medium">
+                <span className="truncate text-[var(--m3-on-surface)] font-medium">
                   {title}
                 </span>
                 <div className="flex items-center gap-1 shrink-0">
-                  <span className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mr-0.5">
+                  <span className="font-mono tabular-nums text-[var(--m3-on-surface-variant)] mr-0.5">
                     {tr.progress}%
                   </span>
                   {tr.resumable && tr.status !== 'finishing' && (
@@ -1427,7 +1457,7 @@ export function ChatView({
                       onClick={() => onPauseTransfer(tr.id)}
                       aria-label={`Pause ${tr.fileName}`}
                       title="Pause transfer"
-                      className="grid h-8 w-8 sm:h-7 sm:w-7 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+                      className="m3-state grid h-8 w-8 sm:h-7 sm:w-7 place-items-center rounded-lg text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
                     >
                       <Pause className="h-3.5 w-3.5" strokeWidth={2} />
                     </button>
@@ -1438,21 +1468,21 @@ export function ChatView({
                       onClick={() => onCancelTransfer(tr.id)}
                       aria-label={`Cancel ${tr.fileName}`}
                       title="Cancel transfer"
-                      className="grid h-8 w-8 sm:h-7 sm:w-7 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+                      className="m3-state grid h-8 w-8 sm:h-7 sm:w-7 place-items-center rounded-lg text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
                     >
                       <X className="h-3.5 w-3.5" strokeWidth={2} />
                     </button>
                   )}
                 </div>
               </div>
-              <div className="h-1 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+              <div className="h-1.5 w-full rounded-full bg-[var(--m3-surface-container)] overflow-hidden">
                 <div
-                  className="h-full w-full origin-left rounded-full bg-zinc-950 dark:bg-zinc-100 transition-transform duration-150"
+                  className="h-full w-full origin-left rounded-full bg-[var(--m3-primary)] transition-transform duration-150"
                   style={{ transform: `scaleX(${tr.progress / 100})` }}
                 />
               </div>
               {metaParts.length > 0 && (
-                <div className="mt-1 truncate text-[10.5px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+                <div className="mt-1 truncate text-[10.5px] text-[var(--m3-on-surface-variant)] tabular-nums">
                   {metaParts.join(' · ')}
                 </div>
               )}
@@ -1462,16 +1492,16 @@ export function ChatView({
 
         {/* Voice preview bar */}
         {pendingVoice && (
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-3.5 py-2.5 dark:border-zinc-800 dark:bg-[#111216] animate-rise-in">
+          <div className="m3-elevated flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] px-3.5 py-2.5 animate-rise-in">
             <audio controls src={pendingVoice.url} className="h-9 flex-1 min-w-[160px]" />
-            <span className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums whitespace-nowrap">
+            <span className="text-xs text-[var(--m3-on-surface-variant)] tabular-nums whitespace-nowrap">
               {formatDuration(pendingVoice.duration)} · {formatBytes(pendingVoice.file.size)}
             </span>
             <div className="flex items-center gap-1.5 ml-auto">
               <button
                 type="button"
                 onClick={clearPendingVoice}
-                className="h-9 px-3 rounded-xl text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+                className="m3-state h-9 px-3 rounded-xl text-xs font-medium text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
               >
                 Discard
               </button>
@@ -1482,7 +1512,7 @@ export function ChatView({
                   clearPendingVoice();
                   void onSendFile(threadId, file);
                 }}
-                className="h-9 px-3.5 rounded-xl text-xs font-medium bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white cursor-pointer"
+                className="m3-fab h-9 px-3.5 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 Send
               </button>
@@ -1494,7 +1524,7 @@ export function ChatView({
         {pendingFile && (() => {
           const isLarge = pendingFile.file.size > INLINE_FILE_MAX_BYTES;
           return (
-            <div className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-3.5 py-2.5 dark:border-zinc-800 dark:bg-[#111216] animate-rise-in">
+            <div className="m3-elevated flex items-center gap-3 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] px-3.5 py-2.5 animate-rise-in">
               <div className="shrink-0">
                 {pendingFile.url && pendingFile.file.type.startsWith('image/') ? (
                   <img
@@ -1509,21 +1539,21 @@ export function ChatView({
                     className="h-12 w-16 rounded-xl object-cover bg-black"
                   />
                 ) : (
-                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-zinc-100 text-zinc-600 dark:bg-[#1A1C22] dark:text-zinc-300">
+                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)]">
                     <FileText className="h-5 w-5" strokeWidth={1.75} />
                   </div>
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-xs font-medium text-zinc-950 dark:text-zinc-100">
+                <div className="truncate text-xs font-medium text-[var(--m3-on-surface)]">
                   {pendingFile.file.name}
                 </div>
-                <div className="truncate text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+                <div className="truncate text-[11px] text-[var(--m3-on-surface-variant)] tabular-nums">
                   {formatBytes(pendingFile.file.size)}
                   {isLarge ? ' · Receiver will accept & save directly' : ''}
                 </div>
                 {pendingFile.textPreview && (
-                  <p className="mt-0.5 truncate font-mono text-[10.5px] text-zinc-500 dark:text-zinc-400">
+                  <p className="mt-0.5 truncate font-mono text-[10.5px] text-[var(--m3-on-surface-variant)]">
                     {pendingFile.textPreview}
                   </p>
                 )}
@@ -1533,7 +1563,7 @@ export function ChatView({
                   type="button"
                   onClick={clearPendingFile}
                   aria-label="Discard attachment"
-                  className="grid h-9 w-9 place-items-center rounded-xl text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+                  className="m3-state grid h-9 w-9 place-items-center rounded-xl text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" strokeWidth={1.75} />
                 </button>
@@ -1544,7 +1574,7 @@ export function ChatView({
                     clearPendingFile();
                     void onSendFile(threadId, file);
                   }}
-                  className="h-9 px-3.5 rounded-xl text-xs font-medium bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white cursor-pointer"
+                  className="m3-fab h-9 px-3.5 rounded-xl text-xs font-semibold cursor-pointer"
                 >
                   {isLarge ? 'Send offer' : 'Send'}
                 </button>
@@ -1553,20 +1583,20 @@ export function ChatView({
           );
         })()}
 
-        {/* Active recording bar OR standard composer */}
+        {/* Reply preview (tonal rounded inset, no vertical stripe) */}
         {replyTo && (
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs dark:border-zinc-800 dark:bg-[#111216] animate-rise-in">
-            <div className="min-w-0 flex-1 border-l-2 border-zinc-400 pl-2.5 dark:border-zinc-600">
-              <div className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] px-2.5 py-2 text-xs animate-rise-in">
+            <div className="min-w-0 flex-1 rounded-xl bg-[var(--m3-surface-container)] px-2.5 py-1.5">
+              <div className="font-semibold text-[var(--m3-on-surface)] truncate">
                 Replying to {replyTo.sender}
               </div>
-              <div className="truncate text-zinc-500 dark:text-zinc-400">{replyTo.preview}</div>
+              <div className="truncate text-[var(--m3-on-surface-variant)]">{replyTo.preview}</div>
             </div>
             <button
               type="button"
               onClick={() => setReplyTo(null)}
               aria-label="Cancel reply"
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+              className="m3-state grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -1574,44 +1604,44 @@ export function ChatView({
         )}
 
         {isRecording ? (
-          <div className="h-[54px] flex items-center gap-3 rounded-2xl border border-red-200 bg-white px-4 dark:border-red-900/60 dark:bg-[#111216] animate-fade-in">
+          <div className="h-[54px] flex items-center gap-3 rounded-[22px] border border-red-300 dark:border-red-900/60 bg-[var(--m3-surface-card)] px-4 m3-elevated animate-fade-in">
             <span className="h-2.5 w-2.5 rounded-full bg-red-500 animate-pulse shrink-0" />
-            <span className="font-mono text-sm font-medium tabular-nums text-zinc-950 dark:text-zinc-100">
+            <span className="font-mono text-sm font-medium tabular-nums text-[var(--m3-on-surface)]">
               {formatDuration(recSeconds)}
             </span>
-            <span className="text-xs text-zinc-500 dark:text-zinc-400 flex-1 truncate">
+            <span className="text-xs text-[var(--m3-on-surface-variant)] flex-1 truncate">
               Recording voice note…
             </span>
             <button
               type="button"
               onClick={() => void stopRecording(false)}
-              className="h-9 px-3 rounded-xl text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+              className="m3-state h-9 px-3 rounded-xl text-xs font-medium text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={() => void finishRecording()}
-              className="h-9 px-3.5 rounded-xl text-xs font-medium bg-red-600 text-white hover:bg-red-500 inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3.5 rounded-xl text-xs font-semibold bg-red-600 text-white hover:bg-red-500 inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Square className="h-3 w-3 fill-current" />
               <span>Stop</span>
             </button>
           </div>
         ) : (
-          <div className="relative min-w-0 flex items-center gap-0.5 sm:gap-1 rounded-2xl border border-zinc-200 bg-white p-1.5 focus-within:border-zinc-400 dark:border-zinc-800 dark:bg-[#111216] dark:focus-within:border-zinc-600 transition-colors">
+          <div className="m3-elevated relative min-w-0 flex items-center gap-0.5 sm:gap-1 rounded-[22px] border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] p-1.5 focus-within:border-[var(--m3-primary)] transition-colors">
             <div ref={emojiWrapRef} className="relative shrink-0">
               <button
                 type="button"
                 onClick={() => setShowEmoji((v) => !v)}
                 aria-label="Insert emoji"
                 title="Emoji"
-                className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100 transition-colors cursor-pointer"
+                className="m3-state grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
               >
                 <Smile className="h-[19px] w-[19px]" strokeWidth={1.75} />
               </button>
               {showEmoji && (
-                <div className="absolute bottom-12 left-0 z-30 w-56 rounded-2xl border border-zinc-200 bg-white p-2 shadow-xl shadow-zinc-950/10 dark:border-zinc-800 dark:bg-[#14161B] dark:shadow-black/50 animate-pop-in">
+                <div className="m3-elevated absolute bottom-12 left-0 z-30 w-56 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] p-2 animate-pop-in">
                   <div className="grid grid-cols-5 gap-0.5">
                     {EMOJIS.map((emo) => (
                       <button
@@ -1621,7 +1651,7 @@ export function ChatView({
                           setDraft((d) => d + emo);
                           inputRef.current?.focus();
                         }}
-                        className="grid h-10 w-10 place-items-center rounded-xl text-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                        className="m3-state grid h-10 w-10 place-items-center rounded-xl text-lg cursor-pointer"
                       >
                         {emo}
                       </button>
@@ -1637,7 +1667,7 @@ export function ChatView({
               onClick={() => fileInputRef.current?.click()}
               aria-label="Attach files"
               title="Attach file(s) — multi-select zips automatically"
-              className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-45 dark:text-zinc-400 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100 transition-colors cursor-pointer"
+              className="m3-state grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] disabled:opacity-45 cursor-pointer"
             >
               <Paperclip className="h-[19px] w-[19px]" strokeWidth={1.75} />
             </button>
@@ -1648,7 +1678,7 @@ export function ChatView({
               onClick={() => folderInputRef.current?.click()}
               aria-label="Send folder as zip"
               title="Bundle folder into .zip and send"
-              className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-45 dark:text-zinc-400 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100 transition-colors cursor-pointer"
+              className="m3-state grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] disabled:opacity-45 cursor-pointer"
             >
               <FolderArchive className="h-[19px] w-[19px]" strokeWidth={1.75} />
             </button>
@@ -1658,7 +1688,7 @@ export function ChatView({
               onClick={() => void startRecording()}
               aria-label="Record voice note"
               title="Record voice note"
-              className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100 transition-colors cursor-pointer"
+              className="m3-state grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
             >
               <Mic className="h-[19px] w-[19px]" strokeWidth={1.75} />
             </button>
@@ -1678,7 +1708,7 @@ export function ChatView({
                     ? `Message ${threadLabel}…`
                     : 'Message shared room…'
               }
-              className="h-10 flex-1 min-w-0 bg-transparent px-2 text-sm text-zinc-950 placeholder:text-zinc-500 outline-none dark:text-[#F4F5F7] dark:placeholder:text-zinc-400"
+              className="h-10 flex-1 min-w-0 bg-transparent px-2 text-sm text-[var(--m3-on-surface)] placeholder:text-[var(--m3-on-surface-variant)]/75 outline-none"
             />
 
             <button
@@ -1686,7 +1716,7 @@ export function ChatView({
               onClick={submitText}
               disabled={!draft.trim()}
               aria-label="Send message"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 disabled:bg-zinc-200 disabled:text-zinc-400 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 transition-colors cursor-pointer disabled:cursor-default"
+              className="m3-fab grid h-10 w-10 shrink-0 place-items-center rounded-2xl disabled:bg-[var(--m3-surface-container)] disabled:text-[var(--m3-on-surface-variant)]/45 disabled:shadow-none cursor-pointer disabled:cursor-default"
             >
               <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2.2} />
             </button>

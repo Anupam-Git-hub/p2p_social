@@ -257,10 +257,10 @@ function VideoTile({
             }
           : undefined
       }
-      className={`group relative overflow-hidden bg-[#14161A] transition-colors ${
+      className={`group relative overflow-hidden bg-[#121620] transition-colors ${
         edgeToEdge
           ? 'rounded-none border-0'
-          : `rounded-2xl border ${pinned ? 'border-white/30' : 'border-white/[0.08]'}`
+          : `rounded-2xl border ${pinned ? 'border-[var(--m3-primary)]' : 'border-white/[0.08]'}`
       } ${customStyle ? 'shrink-0' : 'h-full w-full min-h-0 min-w-0'}`}
     >
       <video
@@ -658,11 +658,11 @@ export function CallView({
   // IDLE / PRE-CALL STUDIO
   if (!callState) {
     return (
-      <div className="flex-1 min-h-0 overflow-y-auto thin-scroll bg-[#0B0C0E] text-zinc-100 flex items-center justify-center p-5 sm:p-10">
+      <div className="flex-1 min-h-0 overflow-y-auto thin-scroll bg-[#0B0E14] text-zinc-100 flex items-center justify-center p-5 sm:p-10">
         <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center animate-fade-in">
           {/* Local camera preview */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-[#14161A] border border-white/[0.08]">
+            <div className="relative aspect-video w-full overflow-hidden rounded-3xl bg-[#121620] border border-white/[0.1] shadow-2xl shadow-black/40">
               {previewStream ? (
                 <>
                   <video
@@ -677,7 +677,7 @@ export function CallView({
                     <button
                       type="button"
                       onClick={onStopPreview}
-                      className="h-8 px-3 rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs font-medium text-white transition-colors cursor-pointer"
+                      className="h-8 px-3 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs font-medium text-white transition-colors cursor-pointer"
                     >
                       Stop preview
                     </button>
@@ -685,7 +685,7 @@ export function CallView({
                 </>
               ) : (
                 <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-                  <div className="grid h-16 w-16 place-items-center rounded-full bg-zinc-800/90 border border-white/[0.08] font-display text-lg font-semibold text-zinc-100">
+                  <div className="grid h-16 w-16 place-items-center rounded-full bg-white/[0.08] border border-white/[0.1] font-display text-lg font-semibold text-zinc-100">
                     {getInitials(myName || 'You')}
                   </div>
                   <p className="mt-3 text-sm font-medium text-zinc-200">Camera preview is off</p>
@@ -695,7 +695,7 @@ export function CallView({
                   <button
                     type="button"
                     onClick={onStartPreview}
-                    className="mt-4 h-10 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/[0.1] text-xs font-medium text-white inline-flex items-center gap-2 transition-colors cursor-pointer"
+                    className="m3-tonal-fab mt-4 h-10 px-4 rounded-2xl text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
                   >
                     <Camera className="h-3.5 w-3.5" strokeWidth={1.85} />
                     <span>Test camera</span>
@@ -712,7 +712,7 @@ export function CallView({
                     {RES_MAP[settings.q].detail}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 min-[380px]:grid-cols-4 gap-1 rounded-xl bg-white/[0.06] p-1 border border-white/[0.06]">
+                <div className="grid grid-cols-2 min-[380px]:grid-cols-4 gap-1 rounded-2xl bg-white/[0.06] p-1 border border-white/[0.08]">
                   {VIDEO_QUALITIES.map((q) => {
                     const active = settings.q === q;
                     return (
@@ -720,9 +720,9 @@ export function CallView({
                         key={q}
                         type="button"
                         onClick={() => onSetVideoQuality(q)}
-                        className={`min-h-[40px] px-2 py-1 rounded-lg flex flex-col items-center justify-center leading-tight transition-colors cursor-pointer ${
+                        className={`min-h-[40px] px-2 py-1 rounded-xl flex flex-col items-center justify-center leading-tight transition-colors cursor-pointer ${
                           active
-                            ? 'bg-zinc-100 text-zinc-950'
+                            ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold'
                             : 'text-zinc-300 hover:text-white'
                         }`}
                       >
@@ -731,7 +731,7 @@ export function CallView({
                         </span>
                         <span
                           className={`mt-0.5 text-[10px] tabular-nums ${
-                            active ? 'text-zinc-700' : 'text-zinc-400'
+                            active ? 'opacity-80' : 'text-zinc-400'
                           }`}
                         >
                           {RES_MAP[q].bitrateLabel}
@@ -744,13 +744,13 @@ export function CallView({
 
               <div className="shrink-0">
                 <div className="text-xs text-zinc-400 mb-1.5">Layout</div>
-                <div className="grid grid-cols-2 sm:inline-grid rounded-xl bg-white/[0.06] p-1 border border-white/[0.06]">
+                <div className="grid grid-cols-2 sm:inline-grid rounded-2xl bg-white/[0.06] p-1 border border-white/[0.08]">
                   <button
                     type="button"
                     onClick={() => onUpdateSettings({ spot: false })}
-                    className={`min-h-[40px] px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                    className={`min-h-[40px] px-3 rounded-xl text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                       !settings.spot
-                        ? 'bg-zinc-100 text-zinc-950'
+                        ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold'
                         : 'text-zinc-300 hover:text-white'
                     }`}
                   >
@@ -760,9 +760,9 @@ export function CallView({
                   <button
                     type="button"
                     onClick={() => onUpdateSettings({ spot: true })}
-                    className={`min-h-[40px] px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                    className={`min-h-[40px] px-3 rounded-xl text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                       settings.spot
-                        ? 'bg-zinc-100 text-zinc-950'
+                        ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold'
                         : 'text-zinc-300 hover:text-white'
                     }`}
                   >
@@ -793,12 +793,12 @@ export function CallView({
                 <button
                   type="button"
                   onClick={onCopyInvite}
-                  className="mt-4 h-10 px-4 rounded-xl bg-zinc-100 text-zinc-950 hover:bg-white text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  className="m3-fab mt-4 h-10 px-4 rounded-2xl text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
                 >
                   {isManualMode ? (
                     <QrCode className="h-3.5 w-3.5" />
                   ) : copiedInvite ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    <Check className="h-3.5 w-3.5" />
                   ) : (
                     <Link2 className="h-3.5 w-3.5" />
                   )}
@@ -815,10 +815,10 @@ export function CallView({
               <div className="mt-5 border-y border-white/[0.08] divide-y divide-white/[0.08] max-h-72 overflow-y-auto thin-scroll">
                 {peers.map((peer) => (
                   <div key={peer.id} className="py-3 flex items-center gap-3">
-                    <div className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-zinc-800 text-xs font-display font-semibold text-zinc-100">
+                    <div className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/[0.09] text-xs font-display font-semibold text-zinc-100">
                       {getInitials(peer.name)}
                       <span
-                        className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#0B0C0E] ${
+                        className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#0B0E14] ${
                           peer.connected ? 'bg-emerald-500' : 'bg-zinc-500'
                         }`}
                       />
@@ -836,7 +836,7 @@ export function CallView({
                         onClick={() => onStartCall(peer.id, false)}
                         aria-label={`Voice call ${peer.name}`}
                         title="Voice call"
-                        className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.08] text-zinc-100 hover:bg-white/[0.16] disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
+                        className="grid h-10 w-10 place-items-center rounded-2xl bg-white/[0.08] text-zinc-100 hover:bg-white/[0.16] disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
                       >
                         <Phone className="h-4 w-4" strokeWidth={1.85} />
                       </button>
@@ -846,7 +846,7 @@ export function CallView({
                         onClick={() => onStartCall(peer.id, true)}
                         aria-label={`Video call ${peer.name}`}
                         title="Video call"
-                        className="grid h-10 w-10 place-items-center rounded-xl bg-zinc-100 text-zinc-950 hover:bg-white disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
+                        className="m3-fab grid h-10 w-10 place-items-center rounded-2xl disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
                       >
                         <Video className="h-4 w-4" strokeWidth={1.85} />
                       </button>
@@ -947,12 +947,12 @@ export function CallView({
   }
 
   return (
-    <div ref={stageRef} className="flex-1 min-h-0 flex relative overflow-hidden bg-[#0B0C0E]">
+    <div ref={stageRef} className="flex-1 min-h-0 flex relative overflow-hidden bg-[#0B0E14]">
       {/* Primary video viewport */}
       <div className="flex-1 min-w-0 min-h-0 flex flex-col relative">
         {callStats && (
           <div className="hidden sm:flex items-center px-4 pt-2.5 shrink-0">
-            <div className="inline-flex max-w-full items-center gap-2 rounded-xl border border-white/[0.1] bg-zinc-950/90 px-2.5 py-1 text-[11px] font-mono tabular-nums text-zinc-300 truncate">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-white/[0.12] bg-[#0F131C]/90 px-3 py-1 text-[11px] font-mono tabular-nums text-zinc-300 truncate">
               <Activity className="h-3 w-3 text-emerald-400 shrink-0" strokeWidth={2} />
               <span>↑{callStats.txKbps} ↓{callStats.rxKbps} kbps</span>
               {callStats.rttMs !== null && <span>· {callStats.rttMs}ms</span>}
@@ -1054,14 +1054,14 @@ export function CallView({
 
         {/* Floating call control dock */}
         <div className="pointer-events-none absolute inset-x-0 bottom-3 sm:bottom-4 z-20 flex justify-center px-2 sm:px-3">
-          <div className="pointer-events-auto relative flex items-center gap-0.5 sm:gap-1.5 rounded-2xl bg-zinc-950/90 backdrop-blur-xl border border-white/[0.12] p-1 sm:p-1.5 shadow-2xl shadow-black/60 max-w-full overflow-x-auto thin-scroll">
+          <div className="pointer-events-auto relative flex items-center gap-0.5 sm:gap-1.5 rounded-[24px] bg-[#0F131C]/92 backdrop-blur-xl border border-white/[0.12] p-1.5 shadow-2xl shadow-black/60 max-w-full overflow-x-auto thin-scroll">
             {/* Mic */}
             <button
               type="button"
               onClick={onToggleMic}
               aria-label={micEnabled ? 'Mute microphone' : 'Unmute microphone'}
               title={micEnabled ? 'Mute' : 'Unmute'}
-              className={`grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-xl transition-colors cursor-pointer ${
+              className={`grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-2xl transition-colors cursor-pointer ${
                 micEnabled
                   ? 'bg-white/[0.08] text-white hover:bg-white/[0.16]'
                   : 'bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30'
@@ -1076,7 +1076,7 @@ export function CallView({
               onClick={onToggleCam}
               aria-label={camEnabled ? 'Turn off camera' : 'Turn on camera'}
               title={camEnabled ? 'Camera off' : 'Camera on'}
-              className={`grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-xl transition-colors cursor-pointer ${
+              className={`grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-2xl transition-colors cursor-pointer ${
                 camEnabled
                   ? 'bg-white/[0.08] text-white hover:bg-white/[0.16]'
                   : 'bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30'
@@ -1092,7 +1092,7 @@ export function CallView({
                 onClick={onToggleScreenShare}
                 aria-label={isScreenSharing ? 'Stop sharing screen' : 'Share screen'}
                 title={isScreenSharing ? 'Stop presenting' : 'Share screen'}
-                className={`grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-xl transition-colors cursor-pointer ${
+                className={`grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-2xl transition-colors cursor-pointer ${
                   isScreenSharing
                     ? 'bg-emerald-600 text-white hover:bg-emerald-500'
                     : 'bg-white/[0.08] text-white hover:bg-white/[0.16]'
@@ -1116,9 +1116,9 @@ export function CallView({
                 aria-label="Add person to call"
                 aria-expanded={showInviteMenu}
                 title="Add person"
-                className={`grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-xl transition-colors cursor-pointer ${
+                className={`grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-2xl transition-colors cursor-pointer ${
                   showInviteMenu
-                    ? 'bg-zinc-100 text-zinc-950'
+                    ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)]'
                     : 'text-zinc-200 hover:bg-white/[0.1]'
                 }`}
               >
@@ -1137,9 +1137,9 @@ export function CallView({
               aria-label="Layout and video quality"
               aria-expanded={showLayoutMenu}
               title="Layout & quality"
-              className={`grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-xl transition-colors cursor-pointer ${
+              className={`grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-2xl transition-colors cursor-pointer ${
                 showLayoutMenu
-                  ? 'bg-zinc-100 text-zinc-950'
+                  ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)]'
                   : 'text-zinc-200 hover:bg-white/[0.1]'
               }`}
             >
@@ -1152,15 +1152,15 @@ export function CallView({
               onClick={() => onSetChatDrawerOpen(!chatDrawerOpen)}
               aria-label={chatDrawerOpen ? 'Close side chat' : 'Open side chat'}
               title="In-call chat"
-              className={`relative grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-xl transition-colors cursor-pointer ${
+              className={`relative grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-2xl transition-colors cursor-pointer ${
                 chatDrawerOpen
-                  ? 'bg-zinc-100 text-zinc-950'
+                  ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)]'
                   : 'text-zinc-200 hover:bg-white/[0.1]'
               }`}
             >
               <MessageSquare className="h-[18px] w-[18px]" strokeWidth={1.85} />
               {totalUnread > 0 && !chatDrawerOpen && (
-                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-blue-500 ring-2 ring-zinc-950" />
+                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--m3-primary)] ring-2 ring-[#0F131C]" />
               )}
             </button>
 
@@ -1175,7 +1175,7 @@ export function CallView({
               }}
               aria-label="Picture-in-Picture (remote view)"
               title="Picture-in-Picture"
-              className="grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-xl text-zinc-200 hover:bg-white/[0.1] transition-colors cursor-pointer"
+              className="grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-2xl text-zinc-200 hover:bg-white/[0.1] transition-colors cursor-pointer"
             >
               <PictureInPicture2 className="h-[18px] w-[18px]" strokeWidth={1.85} />
             </button>
@@ -1186,7 +1186,7 @@ export function CallView({
               onClick={toggleFullscreen}
               aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
               title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-              className="hidden sm:grid h-11 w-11 shrink-0 place-items-center rounded-xl text-zinc-200 hover:bg-white/[0.1] transition-colors cursor-pointer"
+              className="hidden sm:grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-zinc-200 hover:bg-white/[0.1] transition-colors cursor-pointer"
             >
               {isFullscreen ? <Minimize2 className="h-[18px] w-[18px]" strokeWidth={1.85} /> : <Maximize2 className="h-[18px] w-[18px]" strokeWidth={1.85} />}
             </button>
@@ -1198,7 +1198,7 @@ export function CallView({
               type="button"
               onClick={onEndCall}
               aria-label="End call"
-              className="h-10 px-3 sm:h-11 sm:px-4 shrink-0 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
+              className="h-10 px-3 sm:h-11 sm:px-4 shrink-0 rounded-2xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 shadow-md shadow-red-950/40 transition-colors cursor-pointer"
             >
               <PhoneOff className="h-[18px] w-[18px]" strokeWidth={2} />
               <span className="hidden sm:inline">End</span>
@@ -1225,7 +1225,7 @@ export function CallView({
               ref={invitePanelRef}
               role="dialog"
               aria-label="Invite to call"
-              className="pointer-events-auto w-full max-h-[75dvh] rounded-t-3xl border-t border-white/[0.12] bg-[#121418] text-zinc-100 text-left shadow-2xl shadow-black/85 flex flex-col pb-safe animate-rise-in sm:w-72 sm:max-h-[min(65dvh,360px)] sm:rounded-2xl sm:border sm:pb-0 sm:animate-pop-in"
+              className="pointer-events-auto w-full max-h-[75dvh] rounded-t-[28px] border-t border-white/[0.12] bg-[#141822] text-zinc-100 text-left shadow-2xl shadow-black/85 flex flex-col pb-safe animate-rise-in sm:w-72 sm:max-h-[min(65dvh,360px)] sm:rounded-3xl sm:border sm:pb-0 sm:animate-pop-in"
             >
               <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0" aria-hidden="true">
                 <span className="h-1 w-9 rounded-full bg-white/20" />
@@ -1245,7 +1245,7 @@ export function CallView({
                 {invitablePeers.map((p) => (
                   <div
                     key={p.id}
-                    className="flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 hover:bg-white/[0.06]"
+                    className="flex items-center justify-between gap-2.5 rounded-2xl px-2.5 py-2 hover:bg-white/[0.06]"
                   >
                     <span className="truncate text-sm sm:text-xs font-medium text-zinc-100">
                       {p.name}
@@ -1259,7 +1259,7 @@ export function CallView({
                         }}
                         aria-label={`Audio invite ${p.name}`}
                         title="Audio invite"
-                        className="grid h-9 w-9 sm:h-7 sm:w-7 place-items-center rounded-lg bg-white/[0.08] hover:bg-white/[0.16] cursor-pointer"
+                        className="grid h-9 w-9 sm:h-7 sm:w-7 place-items-center rounded-xl bg-white/[0.08] hover:bg-white/[0.16] cursor-pointer"
                       >
                         <Phone className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                       </button>
@@ -1271,7 +1271,7 @@ export function CallView({
                         }}
                         aria-label={`Video invite ${p.name}`}
                         title="Video invite"
-                        className="grid h-9 w-9 sm:h-7 sm:w-7 place-items-center rounded-lg bg-zinc-100 text-zinc-950 hover:bg-white cursor-pointer"
+                        className="m3-fab grid h-9 w-9 sm:h-7 sm:w-7 place-items-center rounded-xl cursor-pointer"
                       >
                         <Video className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                       </button>
@@ -1290,7 +1290,7 @@ export function CallView({
               ref={layoutPanelRef}
               role="dialog"
               aria-label="Call settings"
-              className="pointer-events-auto w-full max-h-[80dvh] rounded-t-3xl border-t border-white/[0.12] bg-[#121418] text-zinc-100 text-left shadow-2xl shadow-black/85 flex flex-col pb-safe animate-rise-in sm:w-80 sm:max-h-[min(72dvh,500px)] sm:rounded-2xl sm:border sm:pb-0 sm:animate-pop-in"
+              className="pointer-events-auto w-full max-h-[80dvh] rounded-t-[28px] border-t border-white/[0.12] bg-[#141822] text-zinc-100 text-left shadow-2xl shadow-black/85 flex flex-col pb-safe animate-rise-in sm:w-80 sm:max-h-[min(72dvh,500px)] sm:rounded-3xl sm:border sm:pb-0 sm:animate-pop-in"
             >
               <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0" aria-hidden="true">
                 <span className="h-1 w-9 rounded-full bg-white/20" />
@@ -1310,15 +1310,15 @@ export function CallView({
               <div className="flex-1 min-h-0 overflow-y-auto thin-scroll p-4 space-y-5 sm:space-y-4">
                 <div>
                   <div className="text-xs font-medium text-zinc-400 mb-2 text-left">Stage layout</div>
-                  <div className="grid grid-cols-2 gap-1 rounded-xl bg-white/[0.06] p-1">
+                  <div className="grid grid-cols-2 gap-1 rounded-2xl bg-white/[0.06] p-1">
                     <button
                       type="button"
                       onClick={() => {
                         setPinnedId(null);
                         onUpdateSettings({ spot: false });
                       }}
-                      className={`h-10 sm:h-8 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                        !useSpotlight ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-300 hover:text-white'
+                      className={`h-10 sm:h-8 rounded-xl text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                        !useSpotlight ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold' : 'text-zinc-300 hover:text-white'
                       }`}
                     >
                       <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
@@ -1327,8 +1327,8 @@ export function CallView({
                     <button
                       type="button"
                       onClick={() => onUpdateSettings({ spot: true })}
-                      className={`h-10 sm:h-8 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                        useSpotlight ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-300 hover:text-white'
+                      className={`h-10 sm:h-8 rounded-xl text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                        useSpotlight ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold' : 'text-zinc-300 hover:text-white'
                       }`}
                     >
                       <RectangleHorizontal className="h-3.5 w-3.5 shrink-0" />
@@ -1342,7 +1342,7 @@ export function CallView({
                     <span className="font-medium text-zinc-400">Video quality</span>
                     <span className="text-zinc-400 tabular-nums">{RES_MAP[settings.q].detail}</span>
                   </div>
-                  <div className="grid grid-cols-2 min-[340px]:grid-cols-4 gap-1 rounded-xl bg-white/[0.06] p-1">
+                  <div className="grid grid-cols-2 min-[340px]:grid-cols-4 gap-1 rounded-2xl bg-white/[0.06] p-1">
                     {VIDEO_QUALITIES.map((q) => {
                       const active = settings.q === q;
                       return (
@@ -1350,9 +1350,9 @@ export function CallView({
                           key={q}
                           type="button"
                           onClick={() => onSetVideoQuality(q)}
-                          className={`min-h-[44px] sm:min-h-[40px] px-1.5 py-1 rounded-lg flex flex-col items-center justify-center leading-tight cursor-pointer transition-colors ${
+                          className={`min-h-[44px] sm:min-h-[40px] px-1.5 py-1 rounded-xl flex flex-col items-center justify-center leading-tight cursor-pointer transition-colors ${
                             active
-                              ? 'bg-zinc-100 text-zinc-950'
+                              ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold'
                               : 'text-zinc-300 hover:text-white'
                           }`}
                         >
@@ -1361,7 +1361,7 @@ export function CallView({
                           </span>
                           <span
                             className={`mt-0.5 text-[10px] tabular-nums ${
-                              active ? 'text-zinc-700' : 'text-zinc-400'
+                              active ? 'opacity-80' : 'text-zinc-400'
                             }`}
                           >
                             {RES_MAP[q].bitrateLabel}
@@ -1382,9 +1382,9 @@ export function CallView({
                         key={preset}
                         type="button"
                         onClick={() => applyPreset(preset)}
-                        className={`h-10 sm:h-8 px-2 rounded-lg text-xs sm:text-[11px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                        className={`h-10 sm:h-8 px-2 rounded-xl text-xs sm:text-[11px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
                           activePreset === preset && !useSpotlight
-                            ? 'bg-zinc-100 text-zinc-950'
+                            ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold'
                             : 'bg-white/[0.06] text-zinc-300 hover:bg-white/[0.12]'
                         }`}
                       >
@@ -1422,14 +1422,14 @@ export function CallView({
                       onChange={(e) => onUpdateSettings({ audioSinkId: e.target.value })}
                       className="h-9 w-full rounded-xl border border-white/[0.1] bg-white/[0.06] px-2.5 text-xs text-zinc-100 outline-none cursor-pointer"
                     >
-                      <option value="" className="bg-[#121418] text-zinc-100">
+                      <option value="" className="bg-[#141822] text-zinc-100">
                         System default
                       </option>
                       {audioOutputs.map((dev, idx) => (
                         <option
                           key={dev.deviceId || `out-${idx}`}
                           value={dev.deviceId}
-                          className="bg-[#121418] text-zinc-100"
+                          className="bg-[#141822] text-zinc-100"
                         >
                           {dev.label || `Speaker ${idx + 1}`}
                         </option>
@@ -1462,7 +1462,7 @@ export function CallView({
                       onFlipCamera();
                       setShowLayoutMenu(false);
                     }}
-                    className="w-full h-11 sm:h-9 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-sm sm:text-xs font-medium text-zinc-100 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="w-full h-11 sm:h-9 rounded-2xl bg-white/[0.08] hover:bg-white/[0.14] text-sm sm:text-xs font-medium text-zinc-100 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     <span>Switch camera</span>
@@ -1476,22 +1476,22 @@ export function CallView({
 
       {/* Docked companion chat drawer */}
       {chatDrawerOpen && (
-        <aside className="fixed inset-x-0 bottom-0 top-[calc(52px+env(safe-area-inset-top))] z-[510] pb-safe lg:static lg:inset-auto lg:z-auto lg:pb-0 lg:w-[350px] shrink-0 flex flex-col border-t lg:border-t-0 lg:border-l border-zinc-200 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#090A0C] text-zinc-950 dark:text-[#F4F5F7] min-h-0 animate-fade-in">
-          <div className="h-12 px-3.5 border-b border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111216] flex items-center justify-between gap-2 shrink-0">
+        <aside className="fixed inset-x-0 bottom-0 top-[calc(52px+env(safe-area-inset-top))] z-[510] pb-safe lg:static lg:inset-auto lg:z-auto lg:pb-0 lg:w-[350px] shrink-0 flex flex-col border-t lg:border-t-0 lg:border-l border-[var(--m3-outline-variant)] bg-[var(--m3-surface)] text-[var(--m3-on-surface)] min-h-0 animate-fade-in">
+          <div className="h-12 px-3.5 border-b border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] flex items-center justify-between gap-2 shrink-0">
             <select
               aria-label="Select chat thread"
               value={activeDrawerThread}
               onChange={(e) => onSetChatDrawerThread(e.target.value)}
-              className="min-w-0 flex-1 bg-transparent text-sm font-display font-semibold text-zinc-950 dark:text-zinc-100 outline-none cursor-pointer truncate"
+              className="min-w-0 flex-1 bg-transparent text-sm font-display font-semibold text-[var(--m3-on-surface)] outline-none cursor-pointer truncate"
             >
-              <option value="room" className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100">
+              <option value="room" className="bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)]">
                 Shared Room
               </option>
               {dmIds.map((id) => (
                 <option
                   key={id}
                   value={id}
-                  className="bg-white text-zinc-950 dark:bg-[#111216] dark:text-zinc-100"
+                  className="bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)]"
                 >
                   {getPeerName(id)} (DM)
                 </option>
@@ -1501,7 +1501,7 @@ export function CallView({
               type="button"
               onClick={() => onSetChatDrawerOpen(false)}
               aria-label="Close side chat"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 cursor-pointer"
+              className="m3-state grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
             >
               <X className="h-4 w-4" strokeWidth={1.85} />
             </button>

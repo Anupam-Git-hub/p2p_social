@@ -66,9 +66,9 @@ function QrCanvas({ value, label }: { value: string; label: string }) {
 
   if (tooLong || renderFailed) {
     return (
-      <div className="w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#181A20] px-4 py-5 text-center">
-        <QrCode className="h-6 w-6 mx-auto text-zinc-400 dark:text-zinc-500" strokeWidth={1.6} />
-        <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+      <div className="w-full rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] px-4 py-5 text-center">
+        <QrCode className="h-6 w-6 mx-auto text-[var(--m3-on-surface-variant)]" strokeWidth={1.6} />
+        <p className="mt-2 text-xs text-[var(--m3-on-surface-variant)] leading-relaxed">
           {tooLong
             ? 'This payload is too long for a single QR code. Switch to Code mode or copy and send it directly.'
             : 'Could not render QR code. Use Copy code or Copy link below.'}
@@ -79,7 +79,7 @@ function QrCanvas({ value, label }: { value: string; label: string }) {
 
   return (
     <div className="flex justify-center">
-      <div className="inline-flex rounded-2xl bg-white p-2.5 border border-zinc-200 dark:border-zinc-700 shadow-xs">
+      <div className="inline-flex rounded-2xl bg-white p-2.5 border border-[var(--m3-outline-variant)] shadow-xs">
         <canvas ref={canvasRef} aria-label={label} className="block rounded-lg" />
       </div>
     </div>
@@ -223,7 +223,7 @@ function QrScanner({
   }, []);
 
   return (
-    <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-950 text-white overflow-hidden">
+    <div className="rounded-2xl border border-[var(--m3-outline-variant)] bg-[#0B0E14] text-white overflow-hidden">
       <div className="relative aspect-[4/3] w-full bg-black flex items-center justify-center">
         <video
           ref={videoRef}
@@ -234,7 +234,7 @@ function QrScanner({
         />
         {status === 'scanning' && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div className="h-44 w-44 rounded-2xl border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.42)]" />
+            <div className="h-44 w-44 rounded-2xl border-2 border-[var(--m3-primary)]/90 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]" />
           </div>
         )}
         {status === 'starting' && (
@@ -249,8 +249,8 @@ function QrScanner({
           </div>
         )}
       </div>
-      <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 bg-[#111216] border-t border-white/[0.08]">
-        <span className="text-xs text-zinc-400">
+      <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 bg-[#121620] border-t border-white/[0.08]">
+        <span className="text-xs text-zinc-300">
           {status === 'scanning' ? 'Point camera at the QR code' : 'QR scanner'}
         </span>
         <button
@@ -455,7 +455,7 @@ export function ManualConnectModal({
       <div
         role="tablist"
         aria-label="Manual pairing role"
-        className="grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-[#181A20]"
+        className="grid grid-cols-2 gap-1 rounded-2xl bg-[var(--m3-surface-low)] border border-[var(--m3-outline-variant)]/60 p-1"
       >
         <button
           type="button"
@@ -465,10 +465,10 @@ export function ManualConnectModal({
             setTab('create');
             setScannerTarget(null);
           }}
-          className={`h-9 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+          className={`h-9 rounded-xl text-xs transition-colors cursor-pointer ${
             tab === 'create'
-              ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-100 dark:text-zinc-950'
-              : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+              ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold shadow-xs'
+              : 'font-medium text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state'
           }`}
         >
           Create invite
@@ -481,10 +481,10 @@ export function ManualConnectModal({
             setTab('join');
             setScannerTarget(null);
           }}
-          className={`h-9 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+          className={`h-9 rounded-xl text-xs transition-colors cursor-pointer ${
             tab === 'join'
-              ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-100 dark:text-zinc-950'
-              : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+              ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold shadow-xs'
+              : 'font-medium text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state'
           }`}
         >
           Join invite
@@ -495,18 +495,18 @@ export function ManualConnectModal({
       {tab === 'create' && (
         <div className="mt-4 space-y-4">
           {initialAnswer && !offerCode && !createPeer && (
-            <div className="rounded-2xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 p-3.5 space-y-2.5">
-              <p className="text-xs leading-relaxed text-blue-950 dark:text-blue-200">
+            <div className="rounded-2xl border border-[var(--m3-primary)]/35 bg-[var(--m3-primary-container)]/40 p-3.5 space-y-2.5">
+              <p className="text-xs leading-relaxed text-[var(--m3-on-primary-container)]">
                 A reply link was opened in this tab. Copy it and paste it back into the original
                 tab where you generated the invite.
               </p>
               <button
                 type="button"
                 onClick={() => void copyText('init-answer', initialAnswer, 'Reply code copied')}
-                className="h-9 px-3 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="h-9 px-3.5 rounded-xl m3-fab text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
               >
                 {copiedKey === 'init-answer' ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-400 dark:text-emerald-600" />
+                  <Check className="h-3.5 w-3.5" />
                 ) : (
                   <Copy className="h-3.5 w-3.5" />
                 )}
@@ -520,7 +520,7 @@ export function ManualConnectModal({
               className={`rounded-2xl border p-4 space-y-3 ${
                 createPeerConnected
                   ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30'
-                  : 'border-zinc-200 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#181A20]'
+                  : 'border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)]'
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -529,15 +529,15 @@ export function ManualConnectModal({
                     <Check className="h-4 w-4" strokeWidth={2.2} />
                   </span>
                 ) : (
-                  <Loader2 className="h-5 w-5 shrink-0 animate-spin text-zinc-500 dark:text-zinc-400" />
+                  <Loader2 className="h-5 w-5 shrink-0 animate-spin text-[var(--m3-primary)]" />
                 )}
                 <div className="min-w-0">
-                  <div className="text-sm font-medium text-zinc-950 dark:text-zinc-100 truncate">
+                  <div className="text-sm font-medium text-[var(--m3-on-surface)] truncate">
                     {createPeerConnected
                       ? `Connected to ${createPeer.name}`
                       : `Connecting to ${createPeer.name}…`}
                   </div>
-                  <div className="text-xs text-zinc-600 dark:text-zinc-400">
+                  <div className="text-xs text-[var(--m3-on-surface-variant)]">
                     {createPeerConnected
                       ? 'Direct peer channel is open for chat, calls, files, and map.'
                       : 'Completing direct WebRTC handshake. Keep both devices open.'}
@@ -548,22 +548,22 @@ export function ManualConnectModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="h-10 px-4 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium transition-colors cursor-pointer"
+                  className="h-10 px-4 rounded-xl m3-fab text-xs font-medium cursor-pointer"
                 >
                   Done
                 </button>
                 <button
                   type="button"
                   onClick={handleResetCreate}
-                  className="h-10 px-3.5 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-white dark:hover:bg-[#111216] text-xs font-medium text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
+                  className="h-10 px-3.5 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-xs font-medium text-[var(--m3-on-surface)] m3-state cursor-pointer"
                 >
                   Pair another peer
                 </button>
               </div>
             </div>
           ) : !offerCode ? (
-            <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#181A20] p-5 text-center space-y-3">
-              <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <div className="rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] p-5 text-center space-y-3">
+              <p className="text-xs leading-relaxed text-[var(--m3-on-surface-variant)]">
                 Create a one-time invite, send or show it to your peer, then paste or scan their
                 reply back here.
               </p>
@@ -571,7 +571,7 @@ export function ManualConnectModal({
                 type="button"
                 disabled={creatingOffer}
                 onClick={() => void handleGenerateOffer()}
-                className="h-10 px-4 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
+                className="h-10 px-4 rounded-xl m3-fab disabled:opacity-60 text-xs font-medium inline-flex items-center gap-2 cursor-pointer"
               >
                 {creatingOffer ? (
                   <>
@@ -591,17 +591,17 @@ export function ManualConnectModal({
               {/* Step 1: Share invite */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                  <span className="text-xs font-medium text-[var(--m3-on-surface)]">
                     1. Send invite to peer
                   </span>
-                  <div className="inline-flex rounded-lg bg-zinc-100 dark:bg-[#181A20] p-0.5">
+                  <div className="inline-flex rounded-xl bg-[var(--m3-surface-low)] border border-[var(--m3-outline-variant)]/60 p-0.5">
                     <button
                       type="button"
                       onClick={() => setOfferQrMode('code')}
-                      className={`h-7 px-2.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                      className={`h-7 px-2.5 rounded-lg text-[11px] transition-colors cursor-pointer ${
                         offerQrMode === 'code'
-                          ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-100 dark:text-zinc-950'
-                          : 'text-zinc-600 dark:text-zinc-400'
+                          ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold shadow-xs'
+                          : 'font-medium text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                       }`}
                     >
                       Code
@@ -611,10 +611,10 @@ export function ManualConnectModal({
                       disabled={!offerShareUrl}
                       title={offerShareUrl ? 'Encode shareable link' : 'Requires HTTPS or HTTP hosting'}
                       onClick={() => setOfferQrMode('link')}
-                      className={`h-7 px-2.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
+                      className={`h-7 px-2.5 rounded-lg text-[11px] transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
                         offerQrMode === 'link'
-                          ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-100 dark:text-zinc-950'
-                          : 'text-zinc-600 dark:text-zinc-400'
+                          ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold shadow-xs'
+                          : 'font-medium text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                       }`}
                     >
                       Link
@@ -628,10 +628,10 @@ export function ManualConnectModal({
                   <button
                     type="button"
                     onClick={() => void copyText('offer-code', offerCode, 'Invite code copied')}
-                    className="h-10 px-3.5 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-10 px-3.5 rounded-xl m3-fab text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     {copiedKey === 'offer-code' ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-400 dark:text-emerald-600" />
+                      <Check className="h-3.5 w-3.5" />
                     ) : (
                       <Copy className="h-3.5 w-3.5" />
                     )}
@@ -644,7 +644,7 @@ export function ManualConnectModal({
                     onClick={() =>
                       offerShareUrl && void copyText('offer-link', offerShareUrl, 'Invite link copied')
                     }
-                    className="h-10 px-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-[#1A1C22] disabled:opacity-40 disabled:pointer-events-none text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-10 px-3.5 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)] m3-state disabled:opacity-40 disabled:pointer-events-none text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     {copiedKey === 'offer-link' ? (
                       <Check className="h-3.5 w-3.5 text-emerald-500" />
@@ -656,7 +656,7 @@ export function ManualConnectModal({
                   <button
                     type="button"
                     onClick={handleResetCreate}
-                    className="h-10 px-3 rounded-xl text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-[#1A1C22] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-10 px-3 rounded-xl text-xs font-medium text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     <span>Start over</span>
@@ -667,7 +667,7 @@ export function ManualConnectModal({
                   <button
                     type="button"
                     onClick={() => setShowOfferRaw((v) => !v)}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--m3-primary)] hover:underline underline-offset-4 cursor-pointer"
                   >
                     <span>{showOfferRaw ? 'Hide code' : 'Show code'}</span>
                     {showOfferRaw ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
@@ -680,17 +680,17 @@ export function ManualConnectModal({
                     value={activeOfferQr}
                     onFocus={(e) => e.currentTarget.select()}
                     rows={3}
-                    className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#181A20] px-3 py-2 text-xs font-mono text-zinc-800 dark:text-zinc-200 outline-none resize-none break-all"
+                    className="w-full rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] px-3 py-2 text-xs font-mono text-[var(--m3-on-surface)] outline-none resize-none break-all"
                   />
                 )}
               </div>
 
               {/* Step 2: Receive reply */}
-              <div className="pt-4 border-t border-zinc-200/80 dark:border-zinc-800/80 space-y-2.5">
+              <div className="pt-4 border-t border-[var(--m3-outline-variant)]/70 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor="manual-answer-input"
-                    className="text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                    className="text-xs font-medium text-[var(--m3-on-surface)]"
                   >
                     2. Paste or scan their reply
                   </label>
@@ -699,7 +699,7 @@ export function ManualConnectModal({
                     onClick={() =>
                       setScannerTarget((cur) => (cur === 'answer' ? null : 'answer'))
                     }
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--m3-primary)] hover:underline underline-offset-4 cursor-pointer"
                   >
                     <Camera className="h-3.5 w-3.5" />
                     <span>{scannerTarget === 'answer' ? 'Hide scanner' : 'Scan QR'}</span>
@@ -726,14 +726,14 @@ export function ManualConnectModal({
                     setCreateError(null);
                   }}
                   placeholder="Paste reply code or #answer= link…"
-                  className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#181A20] px-3 py-2.5 text-sm sm:text-xs font-mono text-zinc-950 dark:text-zinc-100 placeholder:font-sans placeholder:text-zinc-500 outline-none focus:border-zinc-400 dark:focus:border-zinc-600 resize-none"
+                  className="w-full rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] px-3 py-2.5 text-sm sm:text-xs font-mono text-[var(--m3-on-surface)] placeholder:font-sans placeholder:text-[var(--m3-on-surface-variant)] outline-none focus:border-[var(--m3-primary)] resize-none"
                 />
 
                 <button
                   type="button"
                   disabled={completing || !answerInput.trim()}
                   onClick={() => void handleCompleteOffer()}
-                  className="h-10 w-full rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-45 disabled:pointer-events-none dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="h-10 w-full rounded-xl m3-fab disabled:opacity-45 disabled:pointer-events-none text-xs font-medium inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {completing ? (
                     <>
@@ -766,10 +766,10 @@ export function ManualConnectModal({
                   <Check className="h-4 w-4" strokeWidth={2.2} />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-sm font-medium text-zinc-950 dark:text-zinc-100 truncate">
+                  <div className="text-sm font-medium text-[var(--m3-on-surface)] truncate">
                     Connected to {joinPeer.name}
                   </div>
-                  <div className="text-xs text-zinc-600 dark:text-zinc-400">
+                  <div className="text-xs text-[var(--m3-on-surface-variant)]">
                     Direct peer channel is open for chat, calls, files, and map.
                   </div>
                 </div>
@@ -778,14 +778,14 @@ export function ManualConnectModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="h-10 px-4 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium transition-colors cursor-pointer"
+                  className="h-10 px-4 rounded-xl m3-fab text-xs font-medium cursor-pointer"
                 >
                   Done
                 </button>
                 <button
                   type="button"
                   onClick={handleResetJoin}
-                  className="h-10 px-3.5 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-white dark:hover:bg-[#111216] text-xs font-medium text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
+                  className="h-10 px-3.5 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-xs font-medium text-[var(--m3-on-surface)] m3-state cursor-pointer"
                 >
                   Pair another peer
                 </button>
@@ -796,14 +796,14 @@ export function ManualConnectModal({
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="manual-offer-input"
-                  className="text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                  className="text-xs font-medium text-[var(--m3-on-surface)]"
                 >
                   1. Paste or scan peer's invite
                 </label>
                 <button
                   type="button"
                   onClick={() => setScannerTarget((cur) => (cur === 'offer' ? null : 'offer'))}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--m3-primary)] hover:underline underline-offset-4 cursor-pointer"
                 >
                   <Camera className="h-3.5 w-3.5" />
                   <span>{scannerTarget === 'offer' ? 'Hide scanner' : 'Scan QR'}</span>
@@ -830,14 +830,14 @@ export function ManualConnectModal({
                   setJoinError(null);
                 }}
                 placeholder="Paste invite code or #offer= link…"
-                className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#181A20] px-3 py-2.5 text-sm sm:text-xs font-mono text-zinc-950 dark:text-zinc-100 placeholder:font-sans placeholder:text-zinc-500 outline-none focus:border-zinc-400 dark:focus:border-zinc-600 resize-none"
+                className="w-full rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] px-3 py-2.5 text-sm sm:text-xs font-mono text-[var(--m3-on-surface)] placeholder:font-sans placeholder:text-[var(--m3-on-surface-variant)] outline-none focus:border-[var(--m3-primary)] resize-none"
               />
 
               <button
                 type="button"
                 disabled={accepting || !offerInput.trim()}
                 onClick={() => void handleAcceptOffer()}
-                className="h-10 w-full rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-45 disabled:pointer-events-none dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="h-10 w-full rounded-xl m3-fab disabled:opacity-45 disabled:pointer-events-none text-xs font-medium inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 {accepting ? (
                   <>
@@ -852,17 +852,17 @@ export function ManualConnectModal({
           ) : (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                <span className="text-xs font-medium text-[var(--m3-on-surface)]">
                   2. Send reply back to {joinPeer?.name || 'peer'}
                 </span>
-                <div className="inline-flex rounded-lg bg-zinc-100 dark:bg-[#181A20] p-0.5">
+                <div className="inline-flex rounded-xl bg-[var(--m3-surface-low)] border border-[var(--m3-outline-variant)]/60 p-0.5">
                   <button
                     type="button"
                     onClick={() => setReplyQrMode('code')}
-                    className={`h-7 px-2.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                    className={`h-7 px-2.5 rounded-lg text-[11px] transition-colors cursor-pointer ${
                       replyQrMode === 'code'
-                        ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-100 dark:text-zinc-950'
-                        : 'text-zinc-600 dark:text-zinc-400'
+                        ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold shadow-xs'
+                        : 'font-medium text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                     }`}
                   >
                     Code
@@ -872,10 +872,10 @@ export function ManualConnectModal({
                     disabled={!replyShareUrl}
                     title={replyShareUrl ? 'Encode shareable link' : 'Requires HTTPS or HTTP hosting'}
                     onClick={() => setReplyQrMode('link')}
-                    className={`h-7 px-2.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
+                    className={`h-7 px-2.5 rounded-lg text-[11px] transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
                       replyQrMode === 'link'
-                        ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-100 dark:text-zinc-950'
-                        : 'text-zinc-600 dark:text-zinc-400'
+                        ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold shadow-xs'
+                        : 'font-medium text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                     }`}
                   >
                     Link
@@ -889,10 +889,10 @@ export function ManualConnectModal({
                 <button
                   type="button"
                   onClick={() => void copyText('reply-code', replyCode, 'Reply code copied')}
-                  className="h-10 px-3.5 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-10 px-3.5 rounded-xl m3-fab text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   {copiedKey === 'reply-code' ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-400 dark:text-emerald-600" />
+                    <Check className="h-3.5 w-3.5" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
                   )}
@@ -905,7 +905,7 @@ export function ManualConnectModal({
                   onClick={() =>
                     replyShareUrl && void copyText('reply-link', replyShareUrl, 'Reply link copied')
                   }
-                  className="h-10 px-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-[#1A1C22] disabled:opacity-40 disabled:pointer-events-none text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-10 px-3.5 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)] m3-state disabled:opacity-40 disabled:pointer-events-none text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   {copiedKey === 'reply-link' ? (
                     <Check className="h-3.5 w-3.5 text-emerald-500" />
@@ -917,7 +917,7 @@ export function ManualConnectModal({
                 <button
                   type="button"
                   onClick={handleResetJoin}
-                  className="h-10 px-3 rounded-xl text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-[#1A1C22] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-10 px-3 rounded-xl text-xs font-medium text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   <span>Start over</span>
@@ -928,7 +928,7 @@ export function ManualConnectModal({
                 <button
                   type="button"
                   onClick={() => setShowReplyRaw((v) => !v)}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--m3-primary)] hover:underline underline-offset-4 cursor-pointer"
                 >
                   <span>{showReplyRaw ? 'Hide code' : 'Show code'}</span>
                   {showReplyRaw ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
@@ -941,12 +941,12 @@ export function ManualConnectModal({
                   value={activeReplyQr}
                   onFocus={(e) => e.currentTarget.select()}
                   rows={3}
-                  className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#181A20] px-3 py-2 text-xs font-mono text-zinc-800 dark:text-zinc-200 outline-none resize-none break-all"
+                  className="w-full rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] px-3 py-2 text-xs font-mono text-[var(--m3-on-surface)] outline-none resize-none break-all"
                 />
               )}
 
-              <div className="rounded-xl bg-[#F6F7F8] dark:bg-[#181A20] border border-zinc-200/80 dark:border-zinc-800 px-3.5 py-2.5 flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
-                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
+              <div className="rounded-xl bg-[var(--m3-surface-low)] border border-[var(--m3-outline-variant)] px-3.5 py-2.5 flex items-center gap-2 text-xs text-[var(--m3-on-surface-variant)]">
+                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--m3-primary)]" />
                 <span>
                   Waiting for {joinPeer?.name || 'your peer'} to scan or paste your reply…
                 </span>

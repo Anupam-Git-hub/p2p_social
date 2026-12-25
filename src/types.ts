@@ -6,9 +6,11 @@ export type MapLayerKey = 'sat' | 'hybrid' | 'street' | 'osm' | 'topo';
 export type ActiveView = 'room' | 'map' | 'call' | 'game' | (string & {});
 
 export type ChatWallpaper = 'none' | 'grid' | 'dots' | 'waves' | 'geo' | 'topo';
+export type MaterialPalette = 'indigo' | 'teal' | 'sage' | 'coral' | 'plum';
 
 export interface Settings {
   dark: boolean;
+  palette?: MaterialPalette;
   name: string;
   pv: boolean; // preview voice note before sending
   pa: boolean; // preview attachments before sending
@@ -336,6 +338,19 @@ export const CHAT_WALLPAPERS: ReadonlyArray<{ id: ChatWallpaper; label: string }
   { id: 'topo', label: 'Contours' },
 ];
 
+export const MATERIAL_PALETTES: ReadonlyArray<{
+  id: MaterialPalette;
+  label: string;
+  swatch: string;
+  tonal: string;
+}> = [
+  { id: 'indigo', label: 'Cobalt Indigo', swatch: '#3949AB', tonal: '#DCE1FF' },
+  { id: 'teal', label: 'Ocean Teal', swatch: '#006A71', tonal: '#B9F0F4' },
+  { id: 'sage', label: 'Forest Sage', swatch: '#2D6A4F', tonal: '#C6F1D8' },
+  { id: 'coral', label: 'Terracotta Coral', swatch: '#C2412D', tonal: '#FFDAD2' },
+  { id: 'plum', label: 'Royal Plum', swatch: '#6E3CBC', tonal: '#ECDCFF' },
+];
+
 export const ROOM_CATEGORIES: ReadonlyArray<{ id: RoomCategory; label: string }> = [
   { id: 'chat', label: 'Chat' },
   { id: 'study', label: 'Study' },
@@ -538,6 +553,7 @@ export function getDefaultSettings(): Settings {
     window.matchMedia?.('(prefers-color-scheme: dark)').matches;
   return {
     dark: Boolean(prefersDark),
+    palette: 'indigo',
     name: '',
     pv: true,
     pa: true,

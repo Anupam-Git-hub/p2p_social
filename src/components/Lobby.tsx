@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   Globe,
+  Info,
   Loader2,
   Lock,
   Moon,
@@ -20,11 +21,13 @@ import { isWebCryptoAvailable } from '../crypto';
 import { useLobbyDirectory } from '../hooks/useLobbyDirectory';
 import {
   getSignalingOption,
+  MATERIAL_PALETTES,
   PLACEHOLDER_NAMES,
   RES_MAP,
   ROOM_CATEGORIES,
   SIGNALING_OPTIONS,
   VIDEO_QUALITIES,
+  type MaterialPalette,
   type PublicRoomConfig,
   type PublicRoomListing,
   type RoomActivityTag,
@@ -43,13 +46,16 @@ import {
   sanitizeRoomTitle,
 } from '../utils';
 import { BrandMark } from './BrandMark';
+import { LobbyGuideModal } from './LobbyGuideModal';
 
 interface LobbyProps {
   savedName: string;
   initialQuality: VideoQuality;
   initialMode: SignalingMode;
   dark: boolean;
+  palette: MaterialPalette;
   onToggleTheme: () => void;
+  onChangePalette: (palette: MaterialPalette) => void;
   onJoin: (
     name: string,
     room: string,
@@ -66,9 +72,9 @@ function ratingToneClass(tone: SignalingOptionDef['ratingTone']): string {
     case 'best':
       return 'text-emerald-700 dark:text-emerald-400';
     case 'good':
-      return 'text-blue-700 dark:text-blue-400';
+      return 'text-[var(--m3-primary)]';
     case 'fair':
-      return 'text-zinc-600 dark:text-zinc-400';
+      return 'text-[var(--m3-on-surface-variant)]';
     case 'low':
       return 'text-amber-700 dark:text-amber-400';
   }
@@ -92,7 +98,9 @@ export function Lobby({
   initialQuality,
   initialMode,
   dark,
+  palette,
   onToggleTheme,
+  onChangePalette,
   onJoin,
 }: LobbyProps) {
   const [invite] = useState(() => getInitialInviteFromUrl());
@@ -124,6 +132,7 @@ export function Lobby({
   const [pendingJoinRoom, setPendingJoinRoom] = useState<PublicRoomListing | null>(null);
   const [modalName, setModalName] = useState('');
   const [modalNameError, setModalNameError] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
@@ -361,60 +370,108 @@ export function Lobby({
   };
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#F6F7F8] text-zinc-950 dark:bg-[#090A0C] dark:text-[#F4F5F7] transition-colors duration-200 pt-safe pb-safe">
-      <header className="w-full max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8 shrink-0">
-        <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-          <BrandMark size={28} />
+    <div className="min-h-dvh flex flex-col bg-[var(--m3-surface)] text-[var(--m3-on-surface)] transition-colors duration-200 pt-safe pb-safe">
+      <header className="w-full max-w-6xl mx-auto px-3.5 sm:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0">
+          <BrandMark size={30} />
           <span className="font-display text-[15px] font-semibold tracking-tight whitespace-nowrap shrink-0">
             P2P Room
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-zinc-200 bg-white text-zinc-700 hover:text-zinc-950 hover:border-zinc-300 dark:border-zinc-800 dark:bg-[#111216] dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:border-zinc-700 transition-colors cursor-pointer"
-        >
-          {dark ? (
-            <Sun className="h-[18px] w-[18px]" strokeWidth={1.75} />
-          ) : (
-            <Moon className="h-[18px] w-[18px]" strokeWidth={1.75} />
-          )}
-        </button>
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div
+            role="radiogroup"
+            aria-label="Color palette"
+            className="flex items-center gap-0.5 sm:gap-1 rounded-2xl bg-[var(--m3-surface-container)] border border-[var(--m3-outline-variant)] p-1"
+          >
+            {MATERIAL_PALETTES.map((p) => {
+              const active = palette === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  aria-label={`${p.label} palette`}
+                  title={p.label}
+                  onClick={() => onChangePalette(p.id)}
+                  className={`grid h-5 w-5 sm:h-7 sm:w-7 place-items-center rounded-full transition-transform cursor-pointer ${
+                    active ? 'scale-105 bg-[var(--m3-surface-card)] shadow-xs' : 'hover:scale-105'
+                  }`}
+                >
+                  <span
+                    style={{ backgroundColor: p.swatch }}
+                    className={`h-3.5 w-3.5 sm:h-4.5 sm:w-4.5 rounded-full grid place-items-center transition-all ${
+                      active
+                        ? 'ring-2 ring-[var(--m3-on-surface)] ring-offset-1 ring-offset-[var(--m3-surface-card)]'
+                        : ''
+                    }`}
+                  >
+                    {active && <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowGuide(true)}
+            aria-label="App guide, how it works, and privacy policy"
+            title="Guide & privacy policy"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state cursor-pointer"
+          >
+            <Info className="h-[18px] w-[18px]" strokeWidth={1.85} />
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={dark ? 'Light mode' : 'Dark mode'}
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state cursor-pointer"
+          >
+            {dark ? (
+              <Sun className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            ) : (
+              <Moon className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            )}
+          </button>
+        </div>
       </header>
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8 py-4 sm:py-6 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-start">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-8 py-4 sm:py-6 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-start">
         {/* Left column: Hero + Live Cloudflare Rooms Directory */}
         <section className="lg:col-span-6 flex flex-col space-y-5">
           <div>
-            <h1 className="font-display text-[clamp(1.85rem,3.4vw,2.75rem)] leading-[1.08] font-semibold tracking-[-0.035em] text-balance text-zinc-950 dark:text-[#F4F5F7]">
+            <h1 className="font-display text-[clamp(1.85rem,3.4vw,2.75rem)] leading-[1.08] font-semibold tracking-[-0.035em] text-balance text-[var(--m3-on-surface)]">
               Direct rooms for video, chat, and live maps.
             </h1>
-            <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[var(--m3-on-surface-variant)]">
               Join a live public room or start an unlisted private room. Media, messages, and files
               stay peer-to-peer with no central chat storage.
             </p>
           </div>
 
           {/* Live Rooms Directory */}
-          <div className="rounded-3xl bg-white dark:bg-[#111216] border border-zinc-200 dark:border-zinc-800/90 p-5 sm:p-6 flex flex-col">
+          <div className="rounded-3xl bg-[var(--m3-surface-card)] border border-[var(--m3-outline-variant)] m3-elevated p-5 sm:p-6 flex flex-col">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-base font-semibold tracking-tight text-zinc-950 dark:text-[#F4F5F7]">
+                <h2 className="font-display text-base font-semibold tracking-tight text-[var(--m3-on-surface)]">
                   Live rooms
                 </h2>
-                <div className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+                <div className="mt-0.5 text-xs text-[var(--m3-on-surface-variant)] tabular-nums">
                   {directory.status === 'live' ? (
                     <>
-                      <span className="font-mono font-medium text-emerald-700 dark:text-emerald-400">
+                      <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                         {directory.totalRooms}
                       </span>{' '}
                       {directory.totalRooms === 1 ? 'room' : 'rooms'}
-                      <span aria-hidden="true" className="mx-1.5 text-zinc-300 dark:text-zinc-700">
+                      <span aria-hidden="true" className="mx-1.5 opacity-45">
                         ·
                       </span>
-                      <span className="font-mono font-medium text-zinc-900 dark:text-zinc-100">
+                      <span className="font-mono font-semibold text-[var(--m3-on-surface)]">
                         {directory.totalUsers}
                       </span>{' '}
                       {directory.totalUsers === 1 ? 'person online' : 'people online'}
@@ -431,7 +488,7 @@ export function Lobby({
                 <button
                   type="button"
                   onClick={handleStartPublicCreate}
-                  className="h-9 px-3 rounded-xl border border-zinc-200 bg-[#F6F7F8] text-zinc-800 hover:bg-zinc-200/70 dark:border-zinc-800 dark:bg-[#181A20] dark:text-zinc-200 dark:hover:bg-zinc-800 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                  className="h-9 px-3.5 rounded-xl bg-[var(--m3-secondary-container)] text-[var(--m3-on-secondary-container)] m3-state text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Create public
                 </button>
@@ -440,7 +497,7 @@ export function Lobby({
                   onClick={() => void directory.refresh()}
                   aria-label="Refresh live rooms"
                   title="Refresh live rooms"
-                  className="grid h-9 w-9 place-items-center rounded-xl border border-zinc-200 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer transition-colors"
+                  className="grid h-9 w-9 place-items-center rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state cursor-pointer"
                 >
                   <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.9} />
                 </button>
@@ -451,7 +508,7 @@ export function Lobby({
             <div className="mt-4 flex flex-col sm:flex-row gap-2">
               <div className="relative flex-1 min-w-0">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--m3-on-surface-variant)]"
                   strokeWidth={1.9}
                 />
                 <input
@@ -460,28 +517,28 @@ export function Lobby({
                   onChange={(e) => setDirSearch(e.target.value)}
                   placeholder="Search rooms or hosts…"
                   aria-label="Search live rooms"
-                  className="h-9 w-full rounded-xl border border-zinc-200 bg-[#F6F7F8] pl-8 pr-8 text-xs text-zinc-950 placeholder:text-zinc-500 outline-none focus:border-zinc-400 focus:bg-white dark:border-zinc-800 dark:bg-[#181A20] dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-zinc-600"
+                  className="h-9 w-full rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] pl-8 pr-8 text-xs text-[var(--m3-on-surface)] placeholder:text-[var(--m3-on-surface-variant)]/75 outline-none focus:border-[var(--m3-primary)] focus:bg-[var(--m3-surface-card)] transition-colors"
                 />
                 {dirSearch && (
                   <button
                     type="button"
                     onClick={() => setDirSearch('')}
                     aria-label="Clear room search"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
 
-              <div className="flex items-center gap-1 rounded-xl bg-zinc-100 p-0.5 dark:bg-[#181A20] shrink-0">
+              <div className="flex items-center gap-1 rounded-xl bg-[var(--m3-surface-container)] p-0.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setDirSort('active')}
                   className={`h-8 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                     dirSort === 'active'
-                      ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-100 dark:text-zinc-950'
-                      : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                      ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] shadow-xs'
+                      : 'text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                   }`}
                 >
                   Most active
@@ -491,8 +548,8 @@ export function Lobby({
                   onClick={() => setDirSort('newest')}
                   className={`h-8 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                     dirSort === 'newest'
-                      ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-100 dark:text-zinc-950'
-                      : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                      ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] shadow-xs'
+                      : 'text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                   }`}
                 >
                   Newest
@@ -505,10 +562,10 @@ export function Lobby({
               <button
                 type="button"
                 onClick={() => setDirCategory('all')}
-                className={`h-8 px-3 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                className={`h-8 px-3 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer m3-state ${
                   dirCategory === 'all'
-                    ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                    : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-[#181A20]'
+                    ? 'bg-[var(--m3-secondary-container)] text-[var(--m3-on-secondary-container)]'
+                    : 'text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                 }`}
               >
                 All
@@ -518,10 +575,10 @@ export function Lobby({
                   key={c.id}
                   type="button"
                   onClick={() => setDirCategory(c.id)}
-                  className={`h-8 px-3 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  className={`h-8 px-3 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer m3-state ${
                     dirCategory === c.id
-                      ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                      : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-[#181A20]'
+                      ? 'bg-[var(--m3-secondary-container)] text-[var(--m3-on-secondary-container)]'
+                      : 'text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                   }`}
                 >
                   {c.label}
@@ -536,16 +593,16 @@ export function Lobby({
                   {[0, 1, 2].map((i) => (
                     <div
                       key={i}
-                      className="h-[68px] rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-[#F6F7F8]/70 dark:bg-[#16181E] animate-pulse"
+                      className="h-[68px] rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] animate-pulse"
                     />
                   ))}
                 </div>
               ) : directory.status === 'unavailable' ? (
-                <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#16181E] p-4 space-y-2">
-                  <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                <div className="rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] p-4 space-y-2">
+                  <div className="text-xs font-semibold text-[var(--m3-on-surface)]">
                     Live directory is waiting on the Cloudflare Worker update
                   </div>
-                  <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  <p className="text-xs leading-relaxed text-[var(--m3-on-surface-variant)]">
                     Deploy the updated Worker in <span className="font-mono">worker/</span> using{' '}
                     <span className="font-mono">npx wrangler deploy</span> to enable real-time room
                     discovery. Direct room joins still work immediately on the right.
@@ -553,30 +610,30 @@ export function Lobby({
                   <button
                     type="button"
                     onClick={() => void directory.refresh()}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-4 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--m3-primary)] underline underline-offset-4 cursor-pointer"
                   >
                     <RefreshCw className="h-3 w-3" />
                     <span>Check again</span>
                   </button>
                 </div>
               ) : directory.rooms.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-800 px-4 py-8 text-center">
-                  <div className="font-display text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                <div className="rounded-2xl border border-dashed border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)]/60 px-4 py-8 text-center">
+                  <div className="font-display text-sm font-semibold text-[var(--m3-on-surface)]">
                     No public rooms live right now
                   </div>
-                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="mt-1 text-xs text-[var(--m3-on-surface-variant)]">
                     Start an Open or Knock room on Cloudflare to appear here in real time.
                   </p>
                   <button
                     type="button"
                     onClick={handleStartPublicCreate}
-                    className="mt-3 h-9 px-4 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium cursor-pointer transition-colors"
+                    className="mt-3.5 h-10 px-4 rounded-2xl m3-tonal-fab text-xs font-medium cursor-pointer"
                   >
                     Create first public room
                   </button>
                 </div>
               ) : filteredRooms.length === 0 ? (
-                <div className="py-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                <div className="py-8 text-center text-xs text-[var(--m3-on-surface-variant)]">
                   No rooms match your filter.
                 </div>
               ) : (
@@ -586,17 +643,17 @@ export function Lobby({
                   return (
                     <div
                       key={item.lobbyId}
-                      className="rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 bg-[#F6F7F8]/60 dark:bg-[#16181E] px-4 py-3 flex flex-wrap min-[380px]:flex-nowrap items-center justify-between gap-3 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors"
+                      className="rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] px-4 py-3 flex flex-wrap min-[380px]:flex-nowrap items-center justify-between gap-3 hover:border-[var(--m3-primary)]/45 transition-colors"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-display text-sm font-semibold text-zinc-950 dark:text-zinc-100 truncate">
+                          <span className="font-display text-sm font-semibold text-[var(--m3-on-surface)] truncate">
                             {item.title}
                           </span>
                         </div>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-zinc-600 dark:text-zinc-400 tabular-nums">
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[var(--m3-on-surface-variant)] tabular-nums">
                           <span>{categoryLabel(item.category)}</span>
-                          <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
+                          <span aria-hidden="true" className="opacity-45">
                             ·
                           </span>
                           <span>
@@ -605,7 +662,7 @@ export function Lobby({
                             </span>{' '}
                             peers
                           </span>
-                          <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
+                          <span aria-hidden="true" className="opacity-45">
                             ·
                           </span>
                           <span
@@ -617,16 +674,13 @@ export function Lobby({
                           >
                             {item.access === 'knock' ? 'Knock' : 'Open'}
                           </span>
-                          <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
+                          <span aria-hidden="true" className="opacity-45">
                             ·
                           </span>
                           <span className="truncate max-w-[160px]">Host: {item.hostName}</span>
                           {actLabel && (
                             <>
-                              <span
-                                aria-hidden="true"
-                                className="text-zinc-300 dark:text-zinc-700"
-                              >
+                              <span aria-hidden="true" className="opacity-45">
                                 ·
                               </span>
                               <span>{actLabel}</span>
@@ -639,10 +693,10 @@ export function Lobby({
                         type="button"
                         disabled={isFull || joining}
                         onClick={() => handleDirectoryRoomClick(item)}
-                        className={`h-9 px-3.5 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 ml-auto cursor-pointer transition-colors inline-flex items-center gap-1.5 disabled:opacity-45 disabled:pointer-events-none ${
+                        className={`h-9 px-3.5 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 ml-auto cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-45 disabled:pointer-events-none ${
                           item.access === 'knock'
-                            ? 'border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-[#111216] dark:text-zinc-100 dark:hover:bg-zinc-800'
-                            : 'bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white'
+                            ? 'border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] m3-state'
+                            : 'm3-tonal-fab'
                         }`}
                       >
                         {item.access === 'knock' && <Lock className="h-3 w-3" />}
@@ -657,7 +711,7 @@ export function Lobby({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400 px-1">
+          <div className="flex items-center gap-2.5 text-xs text-[var(--m3-on-surface-variant)] px-1">
             <span
               className={`h-2 w-2 rounded-full shrink-0 ${
                 mediaReady && cryptoReady ? 'bg-emerald-500' : 'bg-amber-500'
@@ -674,11 +728,11 @@ export function Lobby({
 
         {/* Right column: Create / Enter room form */}
         <section className="lg:col-span-6 animate-pop-in">
-          <div className="rounded-3xl bg-white dark:bg-[#111216] border border-zinc-200 dark:border-zinc-800/90 p-5 sm:p-7">
-            <h2 className="font-display text-xl font-semibold tracking-tight text-zinc-950 dark:text-[#F4F5F7]">
+          <div className="rounded-3xl bg-[var(--m3-surface-card)] border border-[var(--m3-outline-variant)] m3-elevated p-5 sm:p-7">
+            <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--m3-on-surface)]">
               Create or join a room
             </h2>
-            <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="mt-0.5 text-sm text-[var(--m3-on-surface-variant)]">
               Choose a display name, room privacy, connection method, and video quality.
             </p>
 
@@ -687,7 +741,7 @@ export function Lobby({
               <div>
                 <label
                   htmlFor="lobby-name"
-                  className="block text-[13px] font-medium text-zinc-700 dark:text-zinc-300 mb-1.5"
+                  className="block text-[13px] font-medium text-[var(--m3-on-surface)] mb-1.5"
                 >
                   Display name{' '}
                   <span className="text-red-600 dark:text-red-400" aria-hidden="true">
@@ -713,16 +767,16 @@ export function Lobby({
                         setNameError(false);
                       }
                     }}
-                    className={`h-11 w-full rounded-xl border bg-[#F6F7F8] px-3.5 text-sm text-zinc-950 outline-none transition-colors focus:bg-white dark:bg-[#181A20] dark:text-[#F4F5F7] dark:focus:bg-[#14161B] ${
+                    className={`h-11 w-full rounded-xl border bg-[var(--m3-surface-low)] px-3.5 text-sm text-[var(--m3-on-surface)] outline-none transition-colors focus:bg-[var(--m3-surface-card)] ${
                       nameError
-                        ? 'border-red-500 focus:border-red-500 dark:border-red-500/80 dark:focus:border-red-400'
-                        : 'border-zinc-200 focus:border-zinc-400 dark:border-zinc-800 dark:focus:border-zinc-600'
+                        ? 'border-red-500 focus:border-red-500'
+                        : 'border-[var(--m3-outline-variant)] focus:border-[var(--m3-primary)]'
                     }`}
                   />
                   {!name && (
                     <span
                       key={phIndex}
-                      className="pointer-events-none absolute inset-y-0 left-3.5 right-3.5 flex items-center truncate text-sm text-zinc-500 dark:text-zinc-400 animate-placeholder"
+                      className="pointer-events-none absolute inset-y-0 left-3.5 right-3.5 flex items-center truncate text-sm text-[var(--m3-on-surface-variant)]/75 animate-placeholder"
                     >
                       {PLACEHOLDER_NAMES[phIndex]}
                     </span>
@@ -744,11 +798,11 @@ export function Lobby({
                 <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 mb-1.5">
                   <label
                     htmlFor="lobby-mode"
-                    className="text-[13px] font-medium text-zinc-700 dark:text-zinc-300"
+                    className="text-[13px] font-medium text-[var(--m3-on-surface)]"
                   >
                     Connection method
                   </label>
-                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <span className="text-[11px] text-[var(--m3-on-surface-variant)]">
                     Ranked best to least preferred
                   </span>
                 </div>
@@ -763,25 +817,22 @@ export function Lobby({
                     aria-controls="lobby-mode-listbox"
                     onClick={() => setModeOpen((v) => !v)}
                     onKeyDown={handleModeKeyDown}
-                    className={`min-h-[48px] w-full rounded-xl border bg-[#F6F7F8] px-3.5 py-2 text-left flex items-center justify-between gap-3 outline-none transition-colors cursor-pointer dark:bg-[#181A20] ${
+                    className={`min-h-[48px] w-full rounded-xl border bg-[var(--m3-surface-low)] px-3.5 py-2 text-left flex items-center justify-between gap-3 outline-none transition-colors cursor-pointer ${
                       modeOpen
-                        ? 'border-zinc-900 bg-white dark:border-zinc-400 dark:bg-[#14161B]'
-                        : 'border-zinc-200 hover:border-zinc-300 focus:border-zinc-400 focus:bg-white dark:border-zinc-800 dark:hover:border-zinc-700 dark:focus:border-zinc-600 dark:focus:bg-[#14161B]'
+                        ? 'border-[var(--m3-primary)] bg-[var(--m3-surface-card)]'
+                        : 'border-[var(--m3-outline-variant)] hover:border-[var(--m3-outline)] focus:border-[var(--m3-primary)] focus:bg-[var(--m3-surface-card)]'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                        <span className="text-[13px] font-semibold text-zinc-950 dark:text-zinc-100 leading-snug">
+                        <span className="text-[13px] font-semibold text-[var(--m3-on-surface)] leading-snug">
                           {selectedOption.title}
                         </span>
                         <span className="text-[11px] font-medium tabular-nums whitespace-nowrap">
-                          <span className="font-mono text-zinc-500 dark:text-zinc-400">
+                          <span className="font-mono text-[var(--m3-on-surface-variant)]">
                             #{selectedOption.rank}
                           </span>
-                          <span
-                            className="mx-1 text-zinc-300 dark:text-zinc-600"
-                            aria-hidden="true"
-                          >
+                          <span className="mx-1 opacity-40" aria-hidden="true">
                             ·
                           </span>
                           <span className={ratingToneClass(selectedOption.ratingTone)}>
@@ -789,13 +840,13 @@ export function Lobby({
                           </span>
                         </span>
                       </div>
-                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">
+                      <div className="text-[11px] text-[var(--m3-on-surface-variant)] leading-snug">
                         {selectedOption.subtitle}
                         {cryptoBlocked ? ' · Requires HTTPS' : ''}
                       </div>
                     </div>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400 transition-transform duration-150 ${
+                      className={`h-4 w-4 shrink-0 text-[var(--m3-on-surface-variant)] transition-transform duration-150 ${
                         modeOpen ? 'rotate-180' : ''
                       }`}
                       strokeWidth={2}
@@ -809,7 +860,7 @@ export function Lobby({
                       role="listbox"
                       aria-label="Connection method"
                       onKeyDown={handleModeKeyDown}
-                      className="absolute z-30 left-0 right-0 mt-1.5 rounded-2xl border border-zinc-200 bg-white p-1.5 space-y-0.5 shadow-lg shadow-zinc-950/10 max-h-72 overflow-y-auto dark:border-zinc-700/80 dark:bg-[#14161B] dark:shadow-black/45"
+                      className="absolute z-30 left-0 right-0 mt-1.5 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] p-1.5 space-y-0.5 m3-elevated max-h-72 overflow-y-auto"
                     >
                       {SIGNALING_OPTIONS.map((opt) => {
                         const selected = mode === opt.id;
@@ -821,30 +872,27 @@ export function Lobby({
                             role="option"
                             aria-selected={selected}
                             onClick={() => handleSelectMode(opt.id)}
-                            className={`w-full text-left rounded-xl px-3 py-2 flex items-start justify-between gap-2.5 transition-colors cursor-pointer ${
+                            className={`w-full text-left rounded-xl px-3 py-2 flex items-start justify-between gap-2.5 m3-state cursor-pointer ${
                               selected
-                                ? 'bg-zinc-100 dark:bg-[#1E2129]'
-                                : 'hover:bg-zinc-50 dark:hover:bg-[#191B22]'
+                                ? 'bg-[var(--m3-secondary-container)] text-[var(--m3-on-secondary-container)]'
+                                : 'text-[var(--m3-on-surface)]'
                             } ${unavailable ? 'opacity-75' : ''}`}
                           >
                             <div className="min-w-0 flex-1">
-                              <div className="text-[13px] font-semibold text-zinc-950 dark:text-zinc-100 leading-snug">
+                              <div className="text-[13px] font-semibold leading-snug">
                                 {opt.title}
                               </div>
-                              <div className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">
+                              <div className="text-[11px] text-[var(--m3-on-surface-variant)] leading-snug">
                                 {opt.subtitle}
                                 {unavailable ? ' · Requires HTTPS' : ''}
                               </div>
                             </div>
                             <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
                               <span className="text-[11px] font-medium tabular-nums whitespace-nowrap">
-                                <span className="font-mono text-zinc-500 dark:text-zinc-400">
+                                <span className="font-mono text-[var(--m3-on-surface-variant)]">
                                   #{opt.rank}
                                 </span>
-                                <span
-                                  className="mx-1 text-zinc-300 dark:text-zinc-600"
-                                  aria-hidden="true"
-                                >
+                                <span className="mx-1 opacity-40" aria-hidden="true">
                                   ·
                                 </span>
                                 <span className={ratingToneClass(opt.ratingTone)}>
@@ -854,7 +902,7 @@ export function Lobby({
                               <span className="w-3.5 flex justify-center" aria-hidden="true">
                                 {selected && (
                                   <Check
-                                    className="h-3.5 w-3.5 text-zinc-950 dark:text-zinc-100"
+                                    className="h-3.5 w-3.5 text-[var(--m3-primary)]"
                                     strokeWidth={2.25}
                                   />
                                 )}
@@ -868,7 +916,7 @@ export function Lobby({
                 </div>
 
                 {cryptoBlocked && (
-                  <p className="mt-2 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
+                  <p className="mt-2 rounded-xl border border-amber-300/70 dark:border-amber-800/60 bg-amber-50/80 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
                     Browser encryption requires HTTPS or localhost. Open this page over HTTPS, or
                     select <span className="font-medium">Manual Copy-Paste / QR</span> or{' '}
                     <span className="font-medium">Default Public Brokers</span>.
@@ -880,10 +928,10 @@ export function Lobby({
               {isCf && !isPrefilledInvite && (
                 <div>
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 mb-1.5">
-                    <span className="text-[13px] font-medium text-zinc-700 dark:text-zinc-300">
+                    <span className="text-[13px] font-medium text-[var(--m3-on-surface)]">
                       Room visibility
                     </span>
-                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <span className="text-[11px] text-[var(--m3-on-surface-variant)]">
                       {visibility === 'private'
                         ? 'Hidden from live directory'
                         : visibility === 'public-open'
@@ -894,7 +942,7 @@ export function Lobby({
                   <div
                     role="radiogroup"
                     aria-label="Room visibility"
-                    className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-[#181A20]"
+                    className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-1 rounded-xl bg-[var(--m3-surface-container)] p-1"
                   >
                     {(
                       [
@@ -912,10 +960,10 @@ export function Lobby({
                           role="radio"
                           aria-checked={active}
                           onClick={() => setVisibility(opt.id)}
-                          className={`min-h-[40px] px-2 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                          className={`min-h-[40px] px-2 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer m3-state ${
                             active
-                              ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-100 dark:text-zinc-950'
-                              : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                              ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] shadow-xs'
+                              : 'text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                           }`}
                         >
                           <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -929,11 +977,11 @@ export function Lobby({
 
               {/* Public room metadata inputs */}
               {isPublicCreation && (
-                <div className="rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-[#F6F7F8]/70 dark:bg-[#16181E] p-3.5 space-y-3">
+                <div className="rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] p-3.5 space-y-3">
                   <div>
                     <label
                       htmlFor="lobby-public-title"
-                      className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+                      className="block text-xs font-medium text-[var(--m3-on-surface)] mb-1"
                     >
                       Public room title
                     </label>
@@ -945,14 +993,14 @@ export function Lobby({
                       value={roomTitle}
                       onChange={(e) => setRoomTitle(e.target.value)}
                       placeholder="e.g. Late Night Study Lounge"
-                      className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-500 outline-none focus:border-zinc-400 dark:border-zinc-800 dark:bg-[#111216] dark:text-zinc-100 dark:placeholder:text-zinc-400"
+                      className="h-10 w-full rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] px-3 text-sm text-[var(--m3-on-surface)] placeholder:text-[var(--m3-on-surface-variant)]/75 outline-none focus:border-[var(--m3-primary)]"
                     />
                   </div>
                   <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5">
                     <div>
                       <label
                         htmlFor="lobby-public-category"
-                        className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+                        className="block text-xs font-medium text-[var(--m3-on-surface)] mb-1"
                       >
                         Topic
                       </label>
@@ -960,7 +1008,7 @@ export function Lobby({
                         id="lobby-public-category"
                         value={category}
                         onChange={(e) => setCategory(e.target.value as RoomCategory)}
-                        className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-900 outline-none focus:border-zinc-400 dark:border-zinc-800 dark:bg-[#111216] dark:text-zinc-100"
+                        className="h-10 w-full rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] px-2.5 text-xs font-medium text-[var(--m3-on-surface)] outline-none focus:border-[var(--m3-primary)]"
                       >
                         {ROOM_CATEGORIES.map((c) => (
                           <option key={c.id} value={c.id}>
@@ -972,7 +1020,7 @@ export function Lobby({
                     <div>
                       <label
                         htmlFor="lobby-public-cap"
-                        className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+                        className="block text-xs font-medium text-[var(--m3-on-surface)] mb-1"
                       >
                         Max peers (P2P mesh)
                       </label>
@@ -980,7 +1028,7 @@ export function Lobby({
                         id="lobby-public-cap"
                         value={maxPeers}
                         onChange={(e) => setMaxPeers(Number(e.target.value))}
-                        className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-900 outline-none focus:border-zinc-400 dark:border-zinc-800 dark:bg-[#111216] dark:text-zinc-100 tabular-nums"
+                        className="h-10 w-full rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] px-2.5 text-xs font-medium text-[var(--m3-on-surface)] outline-none focus:border-[var(--m3-primary)] tabular-nums"
                       >
                         {[2, 4, 6, 8, 12].map((cap) => (
                           <option key={cap} value={cap}>
@@ -990,7 +1038,7 @@ export function Lobby({
                       </select>
                     </div>
                   </div>
-                  <p className="text-[11px] leading-snug text-zinc-600 dark:text-zinc-400">
+                  <p className="text-[11px] leading-snug text-[var(--m3-on-surface-variant)]">
                     {visibility === 'public-knock'
                       ? 'Listed in the live directory. An encrypted room key is generated locally and sent only after you approve someone.'
                       : 'Listed in the live directory. Anyone can enter directly—remember direct P2P exposes IP addresses to room members.'}
@@ -1004,15 +1052,15 @@ export function Lobby({
                   <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1.5">
                     <label
                       htmlFor="lobby-room"
-                      className="text-[13px] font-medium text-zinc-700 dark:text-zinc-300"
+                      className="text-[13px] font-medium text-[var(--m3-on-surface)]"
                     >
                       Room code{' '}
-                      <span className="font-normal text-zinc-500 dark:text-zinc-400">(optional)</span>
+                      <span className="font-normal text-[var(--m3-on-surface-variant)]">(optional)</span>
                     </label>
                     <button
                       type="button"
                       onClick={handleGenerateRoom}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--m3-primary)] hover:underline underline-offset-4 cursor-pointer transition-colors"
                     >
                       <RefreshCw className="h-3 w-3" strokeWidth={2} />
                       <span>
@@ -1044,7 +1092,7 @@ export function Lobby({
                             ? 'Leave blank for default'
                             : 'Leave blank for shared room'
                       }
-                      className="h-11 w-full rounded-xl border border-zinc-200 bg-[#F6F7F8] px-3.5 text-sm font-mono text-zinc-950 placeholder:font-sans placeholder:text-zinc-500 outline-none transition-colors focus:border-zinc-400 focus:bg-white dark:border-zinc-800 dark:bg-[#181A20] dark:text-[#F4F5F7] dark:placeholder:text-zinc-400 dark:focus:border-zinc-600 dark:focus:bg-[#14161B]"
+                      className="h-11 w-full rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] px-3.5 text-sm font-mono text-[var(--m3-on-surface)] placeholder:font-sans placeholder:text-[var(--m3-on-surface-variant)]/75 outline-none transition-colors focus:border-[var(--m3-primary)] focus:bg-[var(--m3-surface-card)]"
                     />
 
                     {isEncryptedMode && visibility === 'private' && (() => {
@@ -1061,13 +1109,13 @@ export function Lobby({
                               value={passphrase}
                               onChange={(e) => setPassphrase(e.target.value)}
                               placeholder="Passphrase (optional)"
-                              className="h-11 w-full rounded-xl border border-zinc-200 bg-[#F6F7F8] pl-3.5 pr-10 text-sm font-mono text-zinc-950 placeholder:font-sans placeholder:text-zinc-500 outline-none transition-colors focus:border-zinc-400 focus:bg-white dark:border-zinc-800 dark:bg-[#181A20] dark:text-[#F4F5F7] dark:placeholder:text-zinc-400 dark:focus:border-zinc-600 dark:focus:bg-[#14161B]"
+                              className="h-11 w-full rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] pl-3.5 pr-10 text-sm font-mono text-[var(--m3-on-surface)] placeholder:font-sans placeholder:text-[var(--m3-on-surface-variant)]/75 outline-none transition-colors focus:border-[var(--m3-primary)] focus:bg-[var(--m3-surface-card)]"
                             />
                             <button
                               type="button"
                               onClick={() => setShowPass((v) => !v)}
                               aria-label={showPass ? 'Hide passphrase' : 'Show passphrase'}
-                              className="absolute right-1.5 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
+                              className="absolute right-1.5 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-lg text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] cursor-pointer"
                             >
                               {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                             </button>
@@ -1080,7 +1128,7 @@ export function Lobby({
                                     ? 'text-amber-700 dark:text-amber-400'
                                     : strength.level === 'strong'
                                       ? 'text-emerald-700 dark:text-emerald-400'
-                                      : 'text-zinc-500 dark:text-zinc-400'
+                                      : 'text-[var(--m3-on-surface-variant)]'
                                 }
                               >
                                 {strength.message}
@@ -1091,7 +1139,7 @@ export function Lobby({
                                   setPassphrase(generatePassphrase());
                                   setShowPass(true);
                                 }}
-                                className="shrink-0 font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white underline underline-offset-2 cursor-pointer"
+                                className="shrink-0 font-medium text-[var(--m3-primary)] hover:underline underline-offset-2 cursor-pointer"
                               >
                                 Generate
                               </button>
@@ -1102,7 +1150,7 @@ export function Lobby({
                     })()}
                   </div>
 
-                  <p className="mt-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <p className="mt-1.5 text-[11px] text-[var(--m3-on-surface-variant)]">
                     {isPrefilledInvite
                       ? 'Prefilled from invite link.'
                       : visibility === 'public-knock'
@@ -1115,7 +1163,7 @@ export function Lobby({
                   </p>
                 </div>
               ) : (
-                <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#181A20] px-3.5 py-2.5 text-xs text-zinc-600 dark:text-zinc-400">
+                <div className="rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] px-3.5 py-2.5 text-xs text-[var(--m3-on-surface-variant)]">
                   {invite.manualOffer
                     ? 'Invite link detected — enter your name and continue to generate your reply.'
                     : invite.manualAnswer
@@ -1127,17 +1175,17 @@ export function Lobby({
               {/* Video quality & bitrate */}
               <div>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 mb-1.5">
-                  <span className="text-[13px] font-medium text-zinc-700 dark:text-zinc-300">
+                  <span className="text-[13px] font-medium text-[var(--m3-on-surface)]">
                     Video quality &amp; bitrate
                   </span>
-                  <span className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+                  <span className="text-xs text-[var(--m3-on-surface-variant)] tabular-nums">
                     {RES_MAP[quality].detail}
                   </span>
                 </div>
                 <div
                   role="radiogroup"
                   aria-label="Default video quality and bitrate"
-                  className="grid grid-cols-2 min-[380px]:grid-cols-4 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-[#181A20]"
+                  className="grid grid-cols-2 min-[380px]:grid-cols-4 gap-1 rounded-xl bg-[var(--m3-surface-container)] p-1"
                 >
                   {VIDEO_QUALITIES.map((q) => {
                     const active = quality === q;
@@ -1148,10 +1196,10 @@ export function Lobby({
                         role="radio"
                         aria-checked={active}
                         onClick={() => setQuality(q)}
-                        className={`min-h-[44px] py-1.5 px-2 rounded-lg flex flex-col items-center justify-center leading-tight transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`min-h-[44px] py-1.5 px-2 rounded-lg flex flex-col items-center justify-center leading-tight m3-state cursor-pointer whitespace-nowrap ${
                           active
-                            ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-100 dark:text-zinc-950'
-                            : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                            ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] shadow-xs'
+                            : 'text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]'
                         }`}
                       >
                         <span className="text-xs font-semibold tabular-nums">
@@ -1159,9 +1207,7 @@ export function Lobby({
                         </span>
                         <span
                           className={`mt-0.5 text-[10px] tabular-nums ${
-                            active
-                              ? 'text-zinc-600 dark:text-zinc-700'
-                              : 'text-zinc-500 dark:text-zinc-400'
+                            active ? 'opacity-85' : 'text-[var(--m3-on-surface-variant)]'
                           }`}
                         >
                           {RES_MAP[q].bitrateLabel}
@@ -1175,7 +1221,7 @@ export function Lobby({
               <button
                 type="submit"
                 disabled={joining || cryptoBlocked}
-                className="mt-1 h-12 w-full rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-50 disabled:pointer-events-none dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.99] cursor-pointer"
+                className="mt-1 h-12 w-full rounded-2xl m3-fab disabled:opacity-50 disabled:pointer-events-none text-sm font-medium inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 {joining ? (
                   <>
@@ -1203,13 +1249,13 @@ export function Lobby({
       {/* Public Join IP Privacy Notice Modal */}
       {pendingJoinRoom && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto thin-scroll rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111216] p-6 space-y-4 animate-pop-in">
+          <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto thin-scroll rounded-[28px] border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] p-6 space-y-4 m3-elevated animate-pop-in">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="font-display text-base font-semibold text-zinc-950 dark:text-zinc-100">
+                <h3 className="font-display text-base font-semibold">
                   {pendingJoinRoom.access === 'knock' ? 'Knock to join room' : 'Join public room'}
                 </h3>
-                <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
+                <p className="mt-0.5 text-xs text-[var(--m3-on-surface-variant)]">
                   {pendingJoinRoom.title} · Host: {pendingJoinRoom.hostName}
                 </p>
               </div>
@@ -1217,13 +1263,13 @@ export function Lobby({
                 type="button"
                 onClick={() => setPendingJoinRoom(null)}
                 aria-label="Close"
-                className="grid h-8 w-8 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                className="grid h-8 w-8 place-items-center rounded-xl text-[var(--m3-on-surface-variant)] m3-state cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="rounded-2xl border border-amber-200/80 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-3 flex items-start gap-2.5 text-xs text-amber-950 dark:text-amber-200">
+            <div className="rounded-2xl border border-amber-300/70 dark:border-amber-800/60 bg-amber-50/75 dark:bg-amber-950/30 p-3 flex items-start gap-2.5 text-xs text-amber-950 dark:text-amber-200">
               <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <p>
@@ -1239,7 +1285,7 @@ export function Lobby({
             <div>
               <label
                 htmlFor="modal-join-name"
-                className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+                className="block text-xs font-medium text-[var(--m3-on-surface)] mb-1"
               >
                 Your display name
               </label>
@@ -1255,10 +1301,10 @@ export function Lobby({
                   }
                 }}
                 placeholder="Enter a nickname for this room"
-                className={`h-10 w-full rounded-xl border bg-[#F6F7F8] px-3 text-sm text-zinc-950 outline-none dark:bg-[#181A20] dark:text-zinc-100 ${
+                className={`h-10 w-full rounded-xl border bg-[var(--m3-surface-low)] px-3 text-sm text-[var(--m3-on-surface)] outline-none ${
                   modalNameError
                     ? 'border-red-500'
-                    : 'border-zinc-200 focus:border-zinc-400 dark:border-zinc-800 dark:focus:border-zinc-600'
+                    : 'border-[var(--m3-outline-variant)] focus:border-[var(--m3-primary)]'
                 }`}
               />
               {modalNameError && (
@@ -1272,14 +1318,14 @@ export function Lobby({
               <button
                 type="button"
                 onClick={() => setPendingJoinRoom(null)}
-                className="h-10 px-4 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                className="h-10 px-4 rounded-xl border border-[var(--m3-outline-variant)] text-xs font-medium text-[var(--m3-on-surface-variant)] m3-state cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => void handleConfirmDirectoryJoin()}
-                className="h-10 px-4 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-xs font-medium cursor-pointer"
+                className="h-10 px-4 rounded-xl m3-fab text-xs font-medium cursor-pointer"
               >
                 {pendingJoinRoom.access === 'knock' ? 'Send knock request' : 'Continue to room'}
               </button>
@@ -1291,24 +1337,24 @@ export function Lobby({
       {/* Knock Waiting Modal */}
       {directory.knockWaiting && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-sm max-h-[88dvh] overflow-y-auto thin-scroll rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111216] p-6 space-y-4 animate-pop-in">
+          <div className="w-full max-w-sm max-h-[88dvh] overflow-y-auto thin-scroll rounded-[28px] border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface)] p-6 space-y-4 m3-elevated animate-pop-in">
             <div className="flex items-center gap-3">
               {directory.knockWaiting.status === 'waiting' ? (
-                <Loader2 className="h-5 w-5 animate-spin text-zinc-700 dark:text-zinc-300 shrink-0" />
+                <Loader2 className="h-5 w-5 animate-spin text-[var(--m3-primary)] shrink-0" />
               ) : (
                 <ShieldAlert className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0" />
               )}
               <div className="min-w-0">
-                <h3 className="font-display text-sm font-semibold text-zinc-950 dark:text-zinc-100 truncate">
+                <h3 className="font-display text-sm font-semibold truncate">
                   {directory.knockWaiting.roomTitle}
                 </h3>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="text-xs text-[var(--m3-on-surface-variant)]">
                   Host: {directory.knockWaiting.hostName}
                 </p>
               </div>
             </div>
 
-            <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+            <p className="text-xs leading-relaxed text-[var(--m3-on-surface-variant)]">
               {directory.knockWaiting.status === 'waiting'
                 ? 'Waiting for the host to approve your knock. Once approved, your room key is delivered directly and encrypted.'
                 : directory.knockWaiting.message}
@@ -1318,7 +1364,7 @@ export function Lobby({
               <button
                 type="button"
                 onClick={() => directory.cancelKnock()}
-                className="h-9 px-4 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                className="h-9 px-4 rounded-xl border border-[var(--m3-outline-variant)] text-xs font-medium text-[var(--m3-on-surface)] m3-state cursor-pointer"
               >
                 {directory.knockWaiting.status === 'waiting' ? 'Cancel request' : 'Dismiss'}
               </button>
@@ -1326,6 +1372,8 @@ export function Lobby({
           </div>
         </div>
       )}
+
+      {showGuide && <LobbyGuideModal onClose={() => setShowGuide(false)} />}
     </div>
   );
 }
