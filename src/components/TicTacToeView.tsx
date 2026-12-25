@@ -614,7 +614,7 @@ export function TicTacToeView({
             {/* Compact 3-column scoreboard */}
             <div className="rounded-2xl bg-white dark:bg-[#111216] border border-zinc-200 dark:border-zinc-800/90 p-1.5 grid grid-cols-3 gap-1">
               <div
-                className={`rounded-xl px-3 py-2 text-center transition-colors ${
+                className={`min-w-0 rounded-xl px-2.5 sm:px-3 py-2 text-center transition-colors ${
                   winner === 'X'
                     ? 'bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/35'
                     : !isP2PIdle && !winner && turn === 'X'
@@ -622,7 +622,7 @@ export function TicTacToeView({
                       : ''
                 }`}
               >
-                <div className="flex items-center justify-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+                <div className="min-w-0 flex items-center justify-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
                   <MarkGlyph mark="X" className="h-3 w-3 shrink-0" />
                   <span className="truncate font-medium">{labelX}</span>
                 </div>
@@ -631,8 +631,8 @@ export function TicTacToeView({
                 </div>
               </div>
 
-              <div className="rounded-xl px-3 py-2 text-center">
-                <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+              <div className="min-w-0 rounded-xl px-2.5 sm:px-3 py-2 text-center">
+                <div className="truncate text-xs font-medium text-zinc-500 dark:text-zinc-400">
                   {boardVariant === 'infinity' ? 'Round' : 'Draws'}
                 </div>
                 <div className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-zinc-950 dark:text-zinc-100 leading-tight">
@@ -641,7 +641,7 @@ export function TicTacToeView({
               </div>
 
               <div
-                className={`rounded-xl px-3 py-2 text-center transition-colors ${
+                className={`min-w-0 rounded-xl px-2.5 sm:px-3 py-2 text-center transition-colors ${
                   winner === 'O'
                     ? 'bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/35'
                     : !isP2PIdle && !winner && turn === 'O'
@@ -649,7 +649,7 @@ export function TicTacToeView({
                       : ''
                 }`}
               >
-                <div className="flex items-center justify-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+                <div className="min-w-0 flex items-center justify-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
                   <MarkGlyph mark="O" className="h-3 w-3 shrink-0" />
                   <span className="truncate font-medium">{labelO}</span>
                 </div>
@@ -759,8 +759,8 @@ export function TicTacToeView({
             </div>
 
             {/* Action row */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
                 {mode === 'p2p' ? (
                   tttGame ? (
                     <>
@@ -968,7 +968,7 @@ export function TicTacToeView({
               {mode === 'p2p' && (
                 <>
                   {tttIncoming && (
-                    <div className="rounded-xl border border-blue-500/35 bg-blue-600/[0.05] dark:bg-blue-500/[0.08] p-3 flex items-center gap-3">
+                    <div className="rounded-xl border border-blue-500/35 bg-blue-600/[0.05] dark:bg-blue-500/[0.08] p-3 flex flex-wrap min-[380px]:flex-nowrap items-center gap-3">
                       <div
                         className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-[11px] font-semibold ${getAvatarTone(tttIncoming.peerId)}`}
                       >
@@ -982,7 +982,7 @@ export function TicTacToeView({
                           Invited you · {tttIncoming.variant === 'infinity' ? 'Infinity' : 'Classic'}
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center gap-1.5 ml-auto shrink-0">
                         <button
                           type="button"
                           onClick={onDeclineInvite}
@@ -1040,7 +1040,7 @@ export function TicTacToeView({
                   ) : (
                     <>
                       {tttOutgoing && (
-                        <div className="rounded-xl bg-[#F6F7F8] dark:bg-[#181A20] border border-zinc-200/70 dark:border-zinc-800 p-3 flex items-center gap-3">
+                        <div className="rounded-xl bg-[#F6F7F8] dark:bg-[#181A20] border border-zinc-200/70 dark:border-zinc-800 p-3 flex flex-wrap min-[380px]:flex-nowrap items-center gap-3">
                           <div
                             className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-[11px] font-semibold ${getAvatarTone(tttOutgoing.peerId)}`}
                           >
@@ -1057,7 +1057,7 @@ export function TicTacToeView({
                           <button
                             type="button"
                             onClick={onCancelInvite}
-                            className="h-8 px-2.5 rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111216] dark:text-zinc-300 dark:hover:bg-zinc-800 text-xs font-medium transition-colors cursor-pointer"
+                            className="h-8 px-2.5 ml-auto rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111216] dark:text-zinc-300 dark:hover:bg-zinc-800 text-xs font-medium transition-colors cursor-pointer shrink-0"
                           >
                             Cancel
                           </button>

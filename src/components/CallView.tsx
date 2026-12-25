@@ -316,7 +316,7 @@ function VideoTile({
           }}
           title={pinned ? 'Unpin' : 'Pin to stage'}
           aria-label={pinned ? `Unpin ${tile.name}` : `Pin ${tile.name}`}
-          className={`absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-lg bg-black/55 backdrop-blur-md text-white hover:bg-black/80 transition-opacity cursor-pointer ${
+          className={`absolute ${compact ? 'right-1.5 top-1.5 h-7 w-7' : 'right-2.5 top-2.5 h-8 w-8'} grid place-items-center rounded-lg bg-black/55 backdrop-blur-md text-white hover:bg-black/80 transition-opacity cursor-pointer ${
             pinned
               ? 'opacity-100'
               : 'opacity-75 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100'
@@ -327,8 +327,12 @@ function VideoTile({
       )}
 
       {/* Measured contrast scrim + name label */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-3 pb-2.5 pt-8 flex items-center gap-2">
-        <span className={`truncate font-medium text-white ${compact ? 'text-[11px]' : 'text-xs sm:text-[13px]'}`}>
+      <div
+        className={`pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex items-center gap-1.5 ${
+          compact ? 'px-2 pb-1.5 pt-5' : 'px-3 pb-2.5 pt-8 gap-2'
+        }`}
+      >
+        <span className={`min-w-0 truncate font-medium text-white ${compact ? 'text-[11px]' : 'text-xs sm:text-[13px]'}`}>
           {tile.isMe ? (isScreenSharing ? 'You · Presenting' : 'You') : tile.name}
         </span>
         {mutedMic && (
@@ -702,7 +706,7 @@ export function CallView({
 
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-2 mb-1.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 mb-1.5">
                   <span className="text-xs text-zinc-400">Quality &amp; bitrate</span>
                   <span className="text-[11px] text-zinc-400 tabular-nums">
                     {RES_MAP[settings.q].detail}
@@ -947,17 +951,19 @@ export function CallView({
       {/* Primary video viewport */}
       <div className="flex-1 min-w-0 min-h-0 flex flex-col relative">
         {callStats && (
-          <div className="pointer-events-none absolute top-3 left-3 z-10 hidden sm:flex items-center gap-2 rounded-xl border border-white/[0.1] bg-zinc-950/80 px-2.5 py-1 text-[11px] font-mono tabular-nums text-zinc-300 backdrop-blur-md">
-            <Activity className="h-3 w-3 text-emerald-400 shrink-0" strokeWidth={2} />
-            <span>↑{callStats.txKbps} ↓{callStats.rxKbps} kbps</span>
-            {callStats.rttMs !== null && <span>· {callStats.rttMs}ms</span>}
-            {callStats.lossPct !== null && <span>· {callStats.lossPct.toFixed(1)}% loss</span>}
-            {callStats.resolution && <span>· {callStats.resolution}</span>}
-            {callStats.route && <span className="text-zinc-400">· {callStats.route}</span>}
+          <div className="hidden sm:flex items-center px-4 pt-2.5 shrink-0">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-xl border border-white/[0.1] bg-zinc-950/90 px-2.5 py-1 text-[11px] font-mono tabular-nums text-zinc-300 truncate">
+              <Activity className="h-3 w-3 text-emerald-400 shrink-0" strokeWidth={2} />
+              <span>↑{callStats.txKbps} ↓{callStats.rxKbps} kbps</span>
+              {callStats.rttMs !== null && <span>· {callStats.rttMs}ms</span>}
+              {callStats.lossPct !== null && <span>· {callStats.lossPct.toFixed(1)}% loss</span>}
+              {callStats.resolution && <span>· {callStats.resolution}</span>}
+              {callStats.route && <span className="text-zinc-400 truncate">· {callStats.route}</span>}
+            </div>
           </div>
         )}
 
-        <div className="flex-1 min-h-0 p-3 sm:p-4 pb-[88px] flex flex-col">
+        <div className={`flex-1 min-h-0 p-3 sm:p-4 pb-[88px] flex flex-col ${callStats ? 'sm:pt-2.5' : ''}`}>
           {useSpotlight && primaryTile ? (
             <>
               <div className="flex-1 min-h-0 w-full">
@@ -1048,7 +1054,7 @@ export function CallView({
 
         {/* Floating call control dock */}
         <div className="pointer-events-none absolute inset-x-0 bottom-3 sm:bottom-4 z-20 flex justify-center px-2 sm:px-3">
-          <div className="pointer-events-auto relative flex items-center gap-1 sm:gap-1.5 rounded-2xl bg-zinc-950/90 backdrop-blur-xl border border-white/[0.12] p-1.5 shadow-2xl shadow-black/60 max-w-full">
+          <div className="pointer-events-auto relative flex items-center gap-0.5 sm:gap-1.5 rounded-2xl bg-zinc-950/90 backdrop-blur-xl border border-white/[0.12] p-1 sm:p-1.5 shadow-2xl shadow-black/60 max-w-full overflow-x-auto thin-scroll">
             {/* Mic */}
             <button
               type="button"
@@ -1470,7 +1476,7 @@ export function CallView({
 
       {/* Docked companion chat drawer */}
       {chatDrawerOpen && (
-        <aside className="fixed inset-x-0 bottom-0 top-[52px] z-30 lg:static lg:inset-auto lg:w-[350px] shrink-0 flex flex-col border-t lg:border-t-0 lg:border-l border-zinc-200 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#090A0C] text-zinc-950 dark:text-[#F4F5F7] min-h-0 animate-fade-in">
+        <aside className="fixed inset-x-0 bottom-0 top-[calc(52px+env(safe-area-inset-top))] z-[510] pb-safe lg:static lg:inset-auto lg:z-auto lg:pb-0 lg:w-[350px] shrink-0 flex flex-col border-t lg:border-t-0 lg:border-l border-zinc-200 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#090A0C] text-zinc-950 dark:text-[#F4F5F7] min-h-0 animate-fade-in">
           <div className="h-12 px-3.5 border-b border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111216] flex items-center justify-between gap-2 shrink-0">
             <select
               aria-label="Select chat thread"

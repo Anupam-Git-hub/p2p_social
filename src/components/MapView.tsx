@@ -451,8 +451,8 @@ export function MapView({
         </div>
 
         {/* Floating quiet status readout */}
-        <div className="pointer-events-none absolute bottom-3 left-3 z-[400] max-w-[calc(100%-12rem)]">
-          <div className="inline-flex items-center gap-2 rounded-xl bg-white/92 dark:bg-[#111216]/92 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 px-3 py-1.5 text-xs text-zinc-700 dark:text-zinc-300 shadow-sm">
+        <div className="pointer-events-none absolute bottom-3 left-3 z-[400] max-w-[calc(100%-9.5rem)] sm:max-w-[calc(100%-12rem)]">
+          <div className="inline-flex max-w-full items-center gap-2 rounded-xl bg-white/92 dark:bg-[#111216]/92 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 px-3 py-1.5 text-xs text-zinc-700 dark:text-zinc-300 shadow-sm">
             <span
               className={`h-2 w-2 rounded-full shrink-0 ${
                 locError

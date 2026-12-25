@@ -195,9 +195,9 @@ export function Sidebar({
     <>
       {/* Room header */}
       <div className="h-14 px-4 flex items-center justify-between gap-2 border-b border-zinc-200/80 dark:border-zinc-800/80 shrink-0">
-        <div className="min-w-0 flex items-center gap-2.5">
+        <div className="min-w-0 flex-1 flex items-center gap-2.5">
           {isMobile && <BrandMark size={24} />}
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="font-display text-sm font-semibold tracking-tight text-zinc-950 dark:text-[#F4F5F7] truncate">
               {isManual
                 ? 'Direct Pairing'
@@ -322,13 +322,13 @@ export function Sidebar({
               {offersByThread.room ? (
                 <span
                   title={`${offersByThread.room} incoming file offer(s)`}
-                  className="text-xs font-semibold tabular-nums text-amber-600 dark:text-amber-400"
+                  className="shrink-0 text-xs font-semibold tabular-nums text-amber-600 dark:text-amber-400"
                 >
                   {offersByThread.room} file{offersByThread.room > 1 ? 's' : ''}
                 </span>
               ) : null}
               {unread.room ? (
-                <span className="text-xs font-semibold tabular-nums text-blue-600 dark:text-blue-400">
+                <span className="shrink-0 text-xs font-semibold tabular-nums text-blue-600 dark:text-blue-400">
                   {unread.room}
                 </span>
               ) : null}
@@ -364,13 +364,13 @@ export function Sidebar({
                   {offerCount > 0 && (
                     <span
                       title={`${offerCount} incoming file offer(s)`}
-                      className="text-xs font-semibold tabular-nums text-amber-600 dark:text-amber-400"
+                      className="shrink-0 text-xs font-semibold tabular-nums text-amber-600 dark:text-amber-400"
                     >
                       {offerCount}F
                     </span>
                   )}
                   {count > 0 && (
-                    <span className="text-xs font-semibold tabular-nums text-blue-600 dark:text-blue-400">
+                    <span className="shrink-0 text-xs font-semibold tabular-nums text-blue-600 dark:text-blue-400">
                       {count}
                     </span>
                   )}
@@ -464,15 +464,19 @@ export function Sidebar({
                   .filter(Boolean)
                   .join(' · ');
 
+                const hasModerationActions = Boolean(
+                  onToggleBlockPeer || (isHost && (onTransferHost || onKickPeer)) || (!peer.connected && onRemovePeer),
+                );
+
                 return (
                   <div
                     key={peer.id}
-                    className="group flex items-center gap-2 rounded-xl px-2 py-2 hover:bg-zinc-100/75 dark:hover:bg-[#16181D] transition-colors"
+                    className="group rounded-xl px-2 py-2 hover:bg-zinc-100/75 dark:hover:bg-[#16181D] transition-colors"
                   >
                     <button
                       type="button"
                       onClick={() => handleNav(peer.id)}
-                      className="flex flex-1 min-w-0 items-center gap-2.5 text-left cursor-pointer"
+                      className="flex w-full min-w-0 items-center gap-2.5 text-left cursor-pointer"
                     >
                       <div
                         className={`relative grid h-8 w-8 shrink-0 place-items-center rounded-full font-display text-[11px] font-semibold ${getAvatarTone(peer.id)}`}
@@ -499,13 +503,13 @@ export function Sidebar({
                       </div>
                     </button>
 
-                    <div className="flex items-center gap-0.5 shrink-0 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity">
+                    <div className="mt-1.5 pl-[42px] flex flex-wrap items-center gap-0.5 opacity-95 lg:opacity-75 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity">
                       <button
                         type="button"
                         onClick={() => handleNav(peer.id)}
                         title={`Message ${peer.name}`}
                         aria-label={`Message ${peer.name}`}
-                        className="grid h-7 w-7 place-items-center rounded-lg text-zinc-600 hover:bg-zinc-200/80 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+                        className="grid h-8 w-8 lg:h-7 lg:w-7 place-items-center rounded-lg text-zinc-600 hover:bg-zinc-200/80 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
                       >
                         <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.85} />
                       </button>
@@ -518,7 +522,7 @@ export function Sidebar({
                         title={`Voice call ${peer.name}`}
                         aria-label={`Voice call ${peer.name}`}
                         disabled={!peer.connected || isBlocked}
-                        className="grid h-7 w-7 place-items-center rounded-lg text-zinc-600 hover:bg-zinc-200/80 hover:text-zinc-950 disabled:opacity-40 disabled:pointer-events-none dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+                        className="grid h-8 w-8 lg:h-7 lg:w-7 place-items-center rounded-lg text-zinc-600 hover:bg-zinc-200/80 hover:text-zinc-950 disabled:opacity-40 disabled:pointer-events-none dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
                       >
                         <Phone className="h-3.5 w-3.5" strokeWidth={1.85} />
                       </button>
@@ -531,17 +535,23 @@ export function Sidebar({
                         title={`Video call ${peer.name}`}
                         aria-label={`Video call ${peer.name}`}
                         disabled={!peer.connected || isBlocked}
-                        className="grid h-7 w-7 place-items-center rounded-lg text-zinc-600 hover:bg-zinc-200/80 hover:text-zinc-950 disabled:opacity-40 disabled:pointer-events-none dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+                        className="grid h-8 w-8 lg:h-7 lg:w-7 place-items-center rounded-lg text-zinc-600 hover:bg-zinc-200/80 hover:text-zinc-950 disabled:opacity-40 disabled:pointer-events-none dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
                       >
                         <Video className="h-3.5 w-3.5" strokeWidth={1.85} />
                       </button>
+                      {hasModerationActions && (
+                        <span
+                          className="mx-0.5 h-3.5 w-px bg-zinc-200 dark:bg-zinc-800 shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
                       {onToggleBlockPeer && (
                         <button
                           type="button"
                           onClick={() => onToggleBlockPeer(peer.id)}
                           title={isBlocked ? `Unblock ${peer.name}` : `Block ${peer.name}`}
                           aria-label={isBlocked ? `Unblock ${peer.name}` : `Block ${peer.name}`}
-                          className={`grid h-7 w-7 place-items-center rounded-lg transition-colors cursor-pointer ${
+                          className={`grid h-8 w-8 lg:h-7 lg:w-7 place-items-center rounded-lg transition-colors cursor-pointer ${
                             isBlocked
                               ? 'text-red-600 bg-red-50 hover:bg-red-100 dark:text-red-400 dark:bg-red-950/40 dark:hover:bg-red-950/60'
                               : 'text-zinc-500 hover:bg-zinc-200/80 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
@@ -556,7 +566,7 @@ export function Sidebar({
                           onClick={() => onTransferHost(peer.id)}
                           title={`Make ${peer.name} host`}
                           aria-label={`Make ${peer.name} host`}
-                          className="grid h-7 w-7 place-items-center rounded-lg text-zinc-500 hover:bg-amber-50 hover:text-amber-700 dark:text-zinc-400 dark:hover:bg-amber-950/40 dark:hover:text-amber-400 transition-colors cursor-pointer"
+                          className="grid h-8 w-8 lg:h-7 lg:w-7 place-items-center rounded-lg text-zinc-500 hover:bg-amber-50 hover:text-amber-700 dark:text-zinc-400 dark:hover:bg-amber-950/40 dark:hover:text-amber-400 transition-colors cursor-pointer"
                         >
                           <Crown className="h-3.5 w-3.5" strokeWidth={1.85} />
                         </button>
@@ -567,23 +577,23 @@ export function Sidebar({
                           onClick={() => onKickPeer(peer.id)}
                           title={`Kick ${peer.name}`}
                           aria-label={`Kick ${peer.name}`}
-                          className="grid h-7 w-7 place-items-center rounded-lg text-zinc-500 hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-red-950/40 dark:hover:text-red-400 transition-colors cursor-pointer"
+                          className="grid h-8 w-8 lg:h-7 lg:w-7 place-items-center rounded-lg text-zinc-500 hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-red-950/40 dark:hover:text-red-400 transition-colors cursor-pointer"
                         >
                           <UserX className="h-3.5 w-3.5" strokeWidth={1.85} />
                         </button>
                       )}
+                      {!peer.connected && onRemovePeer && (
+                        <button
+                          type="button"
+                          onClick={() => onRemovePeer(peer.id)}
+                          title={`Dismiss ${peer.name}`}
+                          aria-label={`Dismiss ${peer.name}`}
+                          className="grid h-8 w-8 lg:h-7 lg:w-7 place-items-center rounded-lg text-zinc-400 hover:bg-red-50 hover:text-red-600 dark:text-zinc-500 dark:hover:bg-red-950/40 dark:hover:text-red-400 transition-colors cursor-pointer"
+                        >
+                          <X className="h-3.5 w-3.5" strokeWidth={1.9} />
+                        </button>
+                      )}
                     </div>
-                    {!peer.connected && onRemovePeer && (
-                      <button
-                        type="button"
-                        onClick={() => onRemovePeer(peer.id)}
-                        title={`Dismiss ${peer.name}`}
-                        aria-label={`Dismiss ${peer.name}`}
-                        className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-zinc-400 hover:bg-red-50 hover:text-red-600 dark:text-zinc-500 dark:hover:bg-red-950/40 dark:hover:text-red-400 transition-colors cursor-pointer"
-                      >
-                        <X className="h-3.5 w-3.5" strokeWidth={1.9} />
-                      </button>
-                    )}
                   </div>
                 );
               })}

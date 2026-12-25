@@ -411,7 +411,7 @@ export default function App() {
         <div className="relative flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
           {/* Clean single-row contextual header */}
           <header
-            className={`h-[52px] lg:h-14 px-3 sm:px-5 border-b flex items-center justify-between gap-4 shrink-0 transition-colors ${
+            className={`h-[52px] lg:h-14 px-3 sm:px-5 border-b flex items-center justify-between gap-2 sm:gap-4 shrink-0 transition-colors ${
               callHeaderDark
                 ? 'bg-[#0B0C0E] border-white/[0.08] text-zinc-100'
                 : 'bg-white border-zinc-200 dark:bg-[#111216] dark:border-zinc-800/90 text-zinc-950 dark:text-[#F4F5F7]'
@@ -594,13 +594,13 @@ export default function App() {
             (room.isHost && room.incomingKnocks.length > 0 && !desktopSidebarOpen) ||
             (room.tttIncoming && !isGameView) ||
             hiddenFileOffers.length > 0) && (
-            <div className="pointer-events-none absolute top-[62px] inset-x-0 z-[500] flex flex-col items-center gap-2 px-3">
+            <div className="pointer-events-none absolute top-[calc(62px+env(safe-area-inset-top))] inset-x-0 z-[500] flex flex-col items-center gap-2 px-3">
               {room.isHost &&
                 !desktopSidebarOpen &&
                 room.incomingKnocks.slice(0, 2).map((k) => (
                   <div
                     key={k.knockId}
-                    className="pointer-events-auto w-full max-w-md flex items-center gap-3 rounded-2xl bg-zinc-950 text-white border border-amber-500/40 px-4 py-3 shadow-2xl shadow-black/45 animate-pop-in"
+                    className="pointer-events-auto w-full max-w-md flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl bg-zinc-950 text-white border border-amber-500/40 px-4 py-3 shadow-2xl shadow-black/45 animate-pop-in"
                   >
                     <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-400">
                       <UserCheck className="h-5 w-5" strokeWidth={1.85} />
@@ -611,7 +611,7 @@ export default function App() {
                       </div>
                       <div className="text-xs text-zinc-400">Knocking to join room</div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-1.5 ml-auto shrink-0">
                       <button
                         type="button"
                         onClick={() => room.declineKnock(k.knockId)}
@@ -630,7 +630,7 @@ export default function App() {
                   </div>
                 ))}
               {room.incomingCall && (
-                <div className="pointer-events-auto w-full max-w-md flex items-center gap-3 rounded-2xl bg-zinc-950 text-white border border-emerald-500/40 px-4 py-3 shadow-2xl shadow-black/45 animate-pop-in">
+                <div className="pointer-events-auto w-full max-w-md flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl bg-zinc-950 text-white border border-emerald-500/40 px-4 py-3 shadow-2xl shadow-black/45 animate-pop-in">
                   <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-500/15 text-emerald-400">
                     <PhoneIncoming className="h-5 w-5" strokeWidth={1.85} />
                   </div>
@@ -642,7 +642,7 @@ export default function App() {
                       Incoming {room.incomingCall.video ? 'video' : 'audio'} call
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-1.5 ml-auto shrink-0">
                     <button
                       type="button"
                       onClick={room.declineIncomingCall}
@@ -669,7 +669,7 @@ export default function App() {
               )}
 
               {room.tttIncoming && !isGameView && (
-                <div className="pointer-events-auto w-full max-w-md flex items-center gap-3 rounded-2xl bg-zinc-950 text-white border border-blue-500/40 px-4 py-3 shadow-2xl shadow-black/45 animate-pop-in">
+                <div className="pointer-events-auto w-full max-w-md flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl bg-zinc-950 text-white border border-blue-500/40 px-4 py-3 shadow-2xl shadow-black/45 animate-pop-in">
                   <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-500/15 text-blue-400">
                     <Gamepad2 className="h-5 w-5" strokeWidth={1.85} />
                   </div>
@@ -682,7 +682,7 @@ export default function App() {
                       {room.tttIncoming.variant === 'infinity' ? 'Infinity' : 'Classic'}
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-1.5 ml-auto shrink-0">
                     <button
                       type="button"
                       onClick={room.declineTttInvite}
@@ -706,7 +706,7 @@ export default function App() {
               {hiddenFileOffers.slice(0, 2).map((offer) => (
                 <div
                   key={offer.key}
-                  className="pointer-events-auto w-full max-w-md flex items-center gap-3 rounded-2xl bg-zinc-950 text-white border border-white/[0.16] px-4 py-3 shadow-2xl shadow-black/45 animate-pop-in"
+                  className="pointer-events-auto w-full max-w-md flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl bg-zinc-950 text-white border border-white/[0.16] px-4 py-3 shadow-2xl shadow-black/45 animate-pop-in"
                 >
                   <button
                     type="button"
@@ -733,7 +733,7 @@ export default function App() {
                       </div>
                     </div>
                   </button>
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-1.5 ml-auto shrink-0">
                     <button
                       type="button"
                       onClick={() => room.declineFileOffer(offer.key)}

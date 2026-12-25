@@ -616,10 +616,15 @@ export function ChatView({
                     ? 'Waiting for a room member to share recent chat'
                     : 'Request recent room chat history from connected members'
                 }
-                className="h-8 px-2.5 rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 disabled:opacity-55 disabled:cursor-default dark:border-zinc-800 dark:bg-[#14161B] dark:text-zinc-300 dark:hover:bg-[#1A1C22] text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                aria-label={historyRequested ? 'History requested' : 'Request room history'}
+                className="h-8 px-2 sm:px-2.5 rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 disabled:opacity-55 disabled:cursor-default dark:border-zinc-800 dark:bg-[#14161B] dark:text-zinc-300 dark:hover:bg-[#1A1C22] text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <History className="h-3.5 w-3.5" strokeWidth={1.85} />
-                {!compact && <span>{historyRequested ? 'Requested…' : 'History'}</span>}
+                <History className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
+                {!compact && (
+                  <span className="hidden sm:inline">
+                    {historyRequested ? 'Requested…' : 'History'}
+                  </span>
+                )}
               </button>
             )}
             <button
@@ -634,28 +639,28 @@ export function ChatView({
               }}
               aria-label="Search messages"
               title="Search messages"
-              className={`h-8 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+              className={`h-8 px-2 sm:px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                 showSearch
                   ? 'border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
                   : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-[#14161B] dark:text-zinc-300 dark:hover:bg-[#1A1C22]'
               }`}
             >
-              <Search className="h-3.5 w-3.5" strokeWidth={1.85} />
-              {!compact && <span>Search</span>}
+              <Search className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
+              {!compact && <span className="hidden sm:inline">Search</span>}
             </button>
             <button
               type="button"
               onClick={() => setShowClipboard((v) => !v)}
               aria-label="Shared quick clipboard"
               title="Shared quick clipboard"
-              className={`h-8 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums ${
+              className={`h-8 px-2 sm:px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
                 showClipboard
                   ? 'border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
                   : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-[#14161B] dark:text-zinc-300 dark:hover:bg-[#1A1C22]'
               }`}
             >
-              <Clipboard className="h-3.5 w-3.5" strokeWidth={1.85} />
-              {!compact && <span>Clipboard</span>}
+              <Clipboard className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
+              {!compact && <span className="hidden sm:inline">Clipboard</span>}
               {clipboardSnippets.length > 0 && (
                 <span className="font-mono text-[10px] opacity-80">{clipboardSnippets.length}</span>
               )}
@@ -968,9 +973,9 @@ export function ChatView({
                     </div>
                   )}
 
-                  <div className={`relative flex items-end gap-1.5 max-w-full ${isMe ? 'flex-row-reverse' : 'flex-row'}`}>
+                  <div className={`relative flex items-end gap-1.5 w-full max-w-full ${isMe ? 'flex-row-reverse' : 'flex-row'}`}>
                     <div
-                      className={`${compact ? 'max-w-[92%]' : 'max-w-[min(560px,85%)]'} break-words text-[14.5px] leading-relaxed ${
+                      className={`min-w-0 ${compact ? 'max-w-[calc(100%-4.25rem)]' : 'max-w-[calc(100%-4.25rem)] sm:max-w-[min(560px,85%)]'} break-words text-[14.5px] leading-relaxed ${
                         isMe
                           ? 'rounded-2xl rounded-br-md bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950 px-3.5 py-2.5'
                           : 'rounded-2xl rounded-bl-md bg-white text-zinc-950 border border-zinc-200/90 dark:bg-[#14161B] dark:text-[#F4F5F7] dark:border-zinc-800/90 px-3.5 py-2.5'
@@ -1029,7 +1034,7 @@ export function ChatView({
                               <audio
                                 controls
                                 src={f.url}
-                                className="h-9 max-w-full min-w-[210px] block"
+                                className="h-9 w-full max-w-[260px] block"
                               />
                             )}
 
@@ -1111,7 +1116,7 @@ export function ChatView({
                     </div>
 
                     {/* Hover / tap actions: Reply & React */}
-                    <div className="relative flex items-center gap-0.5 shrink-0 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                    <div className="flex items-center gap-0.5 shrink-0 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                       <button
                         type="button"
                         onClick={() => {
@@ -1142,30 +1147,30 @@ export function ChatView({
                           <Smile className="h-3.5 w-3.5" strokeWidth={1.85} />
                         </button>
                       )}
-
-                      {reactPickerMsgId === msg.id && onReactMessage && (
-                        <div
-                          data-react-popover="true"
-                          className={`absolute bottom-8 z-30 flex items-center gap-0.5 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg dark:border-zinc-700 dark:bg-[#14161B] animate-pop-in ${
-                            isMe ? 'right-0' : 'left-0'
-                          }`}
-                        >
-                          {QUICK_REACTIONS.map((emo) => (
-                            <button
-                              key={emo}
-                              type="button"
-                              onClick={() => {
-                                onReactMessage(threadId, msg.id, emo);
-                                setReactPickerMsgId(null);
-                              }}
-                              className="grid h-7 w-7 place-items-center rounded-lg text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
-                            >
-                              {emo}
-                            </button>
-                          ))}
-                        </div>
-                      )}
                     </div>
+
+                    {reactPickerMsgId === msg.id && onReactMessage && (
+                      <div
+                        data-react-popover="true"
+                        className={`absolute bottom-full mb-1.5 z-30 flex items-center gap-0.5 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg dark:border-zinc-700 dark:bg-[#14161B] animate-pop-in ${
+                          isMe ? 'right-0' : 'left-0'
+                        }`}
+                      >
+                        {QUICK_REACTIONS.map((emo) => (
+                          <button
+                            key={emo}
+                            type="button"
+                            onClick={() => {
+                              onReactMessage(threadId, msg.id, emo);
+                              setReactPickerMsgId(null);
+                            }}
+                            className="grid h-7 w-7 place-items-center rounded-lg text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                          >
+                            {emo}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   {/* Emoji reaction chips */}
@@ -1594,14 +1599,14 @@ export function ChatView({
             </button>
           </div>
         ) : (
-          <div className="relative flex items-center gap-1 rounded-2xl border border-zinc-200 bg-white p-1.5 focus-within:border-zinc-400 dark:border-zinc-800 dark:bg-[#111216] dark:focus-within:border-zinc-600 transition-colors">
-            <div ref={emojiWrapRef} className="relative">
+          <div className="relative min-w-0 flex items-center gap-0.5 sm:gap-1 rounded-2xl border border-zinc-200 bg-white p-1.5 focus-within:border-zinc-400 dark:border-zinc-800 dark:bg-[#111216] dark:focus-within:border-zinc-600 transition-colors">
+            <div ref={emojiWrapRef} className="relative shrink-0">
               <button
                 type="button"
                 onClick={() => setShowEmoji((v) => !v)}
                 aria-label="Insert emoji"
                 title="Emoji"
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100 transition-colors cursor-pointer"
+                className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100 transition-colors cursor-pointer"
               >
                 <Smile className="h-[19px] w-[19px]" strokeWidth={1.75} />
               </button>
@@ -1632,7 +1637,7 @@ export function ChatView({
               onClick={() => fileInputRef.current?.click()}
               aria-label="Attach files"
               title="Attach file(s) — multi-select zips automatically"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-45 dark:text-zinc-400 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100 transition-colors cursor-pointer"
+              className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-45 dark:text-zinc-400 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100 transition-colors cursor-pointer"
             >
               <Paperclip className="h-[19px] w-[19px]" strokeWidth={1.75} />
             </button>
@@ -1643,7 +1648,7 @@ export function ChatView({
               onClick={() => folderInputRef.current?.click()}
               aria-label="Send folder as zip"
               title="Bundle folder into .zip and send"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-45 dark:text-zinc-400 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100 transition-colors cursor-pointer"
+              className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-45 dark:text-zinc-400 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100 transition-colors cursor-pointer"
             >
               <FolderArchive className="h-[19px] w-[19px]" strokeWidth={1.75} />
             </button>
@@ -1653,7 +1658,7 @@ export function ChatView({
               onClick={() => void startRecording()}
               aria-label="Record voice note"
               title="Record voice note"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100 transition-colors cursor-pointer"
+              className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#1A1C22] dark:hover:text-zinc-100 transition-colors cursor-pointer"
             >
               <Mic className="h-[19px] w-[19px]" strokeWidth={1.75} />
             </button>

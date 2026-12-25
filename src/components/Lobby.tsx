@@ -586,7 +586,7 @@ export function Lobby({
                   return (
                     <div
                       key={item.lobbyId}
-                      className="rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 bg-[#F6F7F8]/60 dark:bg-[#16181E] px-4 py-3 flex items-center justify-between gap-3 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors"
+                      className="rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 bg-[#F6F7F8]/60 dark:bg-[#16181E] px-4 py-3 flex flex-wrap min-[380px]:flex-nowrap items-center justify-between gap-3 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 min-w-0">
@@ -594,16 +594,18 @@ export function Lobby({
                             {item.title}
                           </span>
                         </div>
-                        <div className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400 truncate tabular-nums">
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-zinc-600 dark:text-zinc-400 tabular-nums">
                           <span>{categoryLabel(item.category)}</span>
-                          <span aria-hidden="true" className="mx-1.5 text-zinc-300 dark:text-zinc-700">
+                          <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
                             ·
                           </span>
-                          <span className="font-mono">
-                            {item.memberCount} / {item.maxPeers}
-                          </span>{' '}
-                          peers
-                          <span aria-hidden="true" className="mx-1.5 text-zinc-300 dark:text-zinc-700">
+                          <span>
+                            <span className="font-mono">
+                              {item.memberCount} / {item.maxPeers}
+                            </span>{' '}
+                            peers
+                          </span>
+                          <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
                             ·
                           </span>
                           <span
@@ -615,15 +617,15 @@ export function Lobby({
                           >
                             {item.access === 'knock' ? 'Knock' : 'Open'}
                           </span>
-                          <span aria-hidden="true" className="mx-1.5 text-zinc-300 dark:text-zinc-700">
+                          <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
                             ·
                           </span>
-                          <span>Host: {item.hostName}</span>
+                          <span className="truncate max-w-[160px]">Host: {item.hostName}</span>
                           {actLabel && (
                             <>
                               <span
                                 aria-hidden="true"
-                                className="mx-1.5 text-zinc-300 dark:text-zinc-700"
+                                className="text-zinc-300 dark:text-zinc-700"
                               >
                                 ·
                               </span>
@@ -637,7 +639,7 @@ export function Lobby({
                         type="button"
                         disabled={isFull || joining}
                         onClick={() => handleDirectoryRoomClick(item)}
-                        className={`h-9 px-3.5 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors inline-flex items-center gap-1.5 disabled:opacity-45 disabled:pointer-events-none ${
+                        className={`h-9 px-3.5 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 ml-auto cursor-pointer transition-colors inline-flex items-center gap-1.5 disabled:opacity-45 disabled:pointer-events-none ${
                           item.access === 'knock'
                             ? 'border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-[#111216] dark:text-zinc-100 dark:hover:bg-zinc-800'
                             : 'bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white'
@@ -877,7 +879,7 @@ export function Lobby({
               {/* Room Visibility (Cloudflare only) */}
               {isCf && !isPrefilledInvite && (
                 <div>
-                  <div className="flex items-baseline justify-between mb-1.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 mb-1.5">
                     <span className="text-[13px] font-medium text-zinc-700 dark:text-zinc-300">
                       Room visibility
                     </span>
@@ -892,7 +894,7 @@ export function Lobby({
                   <div
                     role="radiogroup"
                     aria-label="Room visibility"
-                    className="grid grid-cols-3 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-[#181A20]"
+                    className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-[#181A20]"
                   >
                     {(
                       [
@@ -946,7 +948,7 @@ export function Lobby({
                       className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-500 outline-none focus:border-zinc-400 dark:border-zinc-800 dark:bg-[#111216] dark:text-zinc-100 dark:placeholder:text-zinc-400"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5">
                     <div>
                       <label
                         htmlFor="lobby-public-category"
@@ -999,7 +1001,7 @@ export function Lobby({
               {/* Room code & passphrase (or manual pairing hint) */}
               {selectedOption.usesRoom ? (
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1.5">
                     <label
                       htmlFor="lobby-room"
                       className="text-[13px] font-medium text-zinc-700 dark:text-zinc-300"
@@ -1201,7 +1203,7 @@ export function Lobby({
       {/* Public Join IP Privacy Notice Modal */}
       {pendingJoinRoom && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111216] p-6 space-y-4 animate-pop-in">
+          <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto thin-scroll rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111216] p-6 space-y-4 animate-pop-in">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="font-display text-base font-semibold text-zinc-950 dark:text-zinc-100">
@@ -1289,7 +1291,7 @@ export function Lobby({
       {/* Knock Waiting Modal */}
       {directory.knockWaiting && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111216] p-6 space-y-4 animate-pop-in">
+          <div className="w-full max-w-sm max-h-[88dvh] overflow-y-auto thin-scroll rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111216] p-6 space-y-4 animate-pop-in">
             <div className="flex items-center gap-3">
               {directory.knockWaiting.status === 'waiting' ? (
                 <Loader2 className="h-5 w-5 animate-spin text-zinc-700 dark:text-zinc-300 shrink-0" />

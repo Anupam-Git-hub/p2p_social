@@ -109,8 +109,8 @@ export function SettingsModal({
             </label>
             <Switch id="set-pa" checked={settings.pa} onChange={(pa) => onUpdate({ pa })} />
           </div>
-          <div className="flex items-center justify-between gap-4">
-            <label htmlFor="set-history-share" className="text-sm text-zinc-800 dark:text-zinc-200">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <label htmlFor="set-history-share" className="min-w-0 text-sm text-zinc-800 dark:text-zinc-200">
               Room history requests
             </label>
             <select
@@ -523,7 +523,7 @@ export function BrokersModal({
 
       {/* Active room / manual pair row */}
       <div className="flex items-center justify-between gap-3 pb-4 border-b border-zinc-200/80 dark:border-zinc-800/80">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="text-xs text-zinc-500 dark:text-zinc-400">
             {isManual ? 'Pairing mode' : 'Active room'}
           </div>
@@ -708,20 +708,20 @@ export function BrokersModal({
         {/* Deterministic SAS Verification Fingerprint */}
         {roomSas && (
           <div className="py-3 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" strokeWidth={2} />
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-500" strokeWidth={2} />
                 <span>Safety fingerprint (SAS)</span>
               </div>
               <span className="font-mono text-xs font-semibold tabular-nums text-zinc-950 dark:text-zinc-100">
                 {roomSas.code}
               </span>
             </div>
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#181A20] px-3 py-2 text-xs font-mono text-zinc-800 dark:text-zinc-200">
+            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-[#F6F7F8] dark:bg-[#181A20] px-3 py-2 text-xs font-mono text-zinc-800 dark:text-zinc-200 break-words">
               {roomSas.words}
             </div>
             {peers.filter((p) => p.connected && peerSasMap[p.id]).length > 0 && (
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   Pairwise safety number — compare out-of-band to verify no interception:
                 </div>
@@ -732,18 +732,18 @@ export function BrokersModal({
                     return (
                       <div
                         key={p.id}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-zinc-200/70 dark:border-zinc-800 px-2.5 py-1.5 text-[11px]"
+                        className="flex items-start justify-between gap-2.5 rounded-lg border border-zinc-200/70 dark:border-zinc-800 px-2.5 py-2 text-[11px]"
                       >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                            <span className="font-medium text-zinc-900 dark:text-zinc-100 truncate max-w-full">
                               {p.name}
                             </span>
                             <span className="text-[10px] text-emerald-700 dark:text-emerald-400 shrink-0">
                               {sas.dtlsBound ? 'DTLS key verified' : 'Session ID'}
                             </span>
                           </div>
-                          <div className="font-mono text-zinc-500 dark:text-zinc-400 truncate">
+                          <div className="mt-0.5 font-mono text-zinc-500 dark:text-zinc-400 break-words">
                             {sas.words}
                           </div>
                         </div>
@@ -934,7 +934,7 @@ export function ToastStack({
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-[1000] flex flex-col items-center gap-2 px-4 w-full max-w-sm"
+      className="pointer-events-none fixed top-[calc(1rem+env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[1000] flex flex-col items-center gap-2 px-4 w-full max-w-sm"
     >
       {toasts.map((t) => (
         <button
