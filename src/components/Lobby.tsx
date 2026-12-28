@@ -10,6 +10,7 @@ import {
   Loader2,
   Lock,
   Moon,
+  Palette,
   RefreshCw,
   Search,
   ShieldAlert,
@@ -47,6 +48,7 @@ import {
 } from '../utils';
 import { BrandMark } from './BrandMark';
 import { LobbyGuideModal } from './LobbyGuideModal';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface LobbyProps {
   savedName: string;
@@ -133,10 +135,12 @@ export function Lobby({
   const [modalName, setModalName] = useState('');
   const [modalNameError, setModalNameError] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const paletteRef = useRef<HTMLDivElement | null>(null);
   const modeTriggerRef = useRef<HTMLButtonElement | null>(null);
   const knockMetaRef = useRef<{ room: PublicRoomListing; displayName: string } | null>(null);
 
@@ -213,6 +217,24 @@ export function Lobby({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [modeOpen]);
+
+  useEffect(() => {
+    if (!paletteOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (paletteRef.current && !paletteRef.current.contains(e.target as Node)) {
+        setPaletteOpen(false);
+      }
+    };
+    const handleKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setPaletteOpen(false);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [paletteOpen]);
 
   const selectedOption = getSignalingOption(mode);
   const isCf = mode === 'cf';
@@ -380,10 +402,18 @@ export function Lobby({
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="hidden sm:block">
+            <PWAInstallButton />
+          </div>
+          <div className="sm:hidden">
+            <PWAInstallButton compact />
+          </div>
+
+          {/* Desktop / tablet inline palette swatches */}
           <div
             role="radiogroup"
             aria-label="Color palette"
-            className="flex items-center gap-0.5 sm:gap-1 rounded-2xl bg-[var(--m3-surface-container)] border border-[var(--m3-outline-variant)] p-1"
+            className="hidden sm:flex items-center gap-1 rounded-2xl bg-[var(--m3-surface-container)] border border-[var(--m3-outline-variant)] p-1"
           >
             {MATERIAL_PALETTES.map((p) => {
               const active = palette === p.id;
@@ -396,13 +426,13 @@ export function Lobby({
                   aria-label={`${p.label} palette`}
                   title={p.label}
                   onClick={() => onChangePalette(p.id)}
-                  className={`grid h-5 w-5 sm:h-7 sm:w-7 place-items-center rounded-full transition-transform cursor-pointer ${
+                  className={`grid h-7 w-7 place-items-center rounded-full transition-transform cursor-pointer ${
                     active ? 'scale-105 bg-[var(--m3-surface-card)] shadow-xs' : 'hover:scale-105'
                   }`}
                 >
                   <span
                     style={{ backgroundColor: p.swatch }}
-                    className={`h-3.5 w-3.5 sm:h-4.5 sm:w-4.5 rounded-full grid place-items-center transition-all ${
+                    className={`h-4.5 w-4.5 rounded-full grid place-items-center transition-all ${
                       active
                         ? 'ring-2 ring-[var(--m3-on-surface)] ring-offset-1 ring-offset-[var(--m3-surface-card)]'
                         : ''
@@ -413,6 +443,56 @@ export function Lobby({
                 </button>
               );
             })}
+          </div>
+
+          {/* Mobile compact palette dropdown (>=40px touch target) */}
+          <div ref={paletteRef} className="relative sm:hidden">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen((v) => !v)}
+              aria-haspopup="menu"
+              aria-expanded={paletteOpen}
+              aria-label="Choose color palette"
+              title="Color palette"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state cursor-pointer"
+            >
+              <Palette className="h-[18px] w-[18px] text-[var(--m3-primary)]" strokeWidth={1.85} />
+            </button>
+            {paletteOpen && (
+              <div
+                role="menu"
+                aria-label="Color palette options"
+                className="absolute right-0 top-12 z-40 w-48 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] p-1.5 m3-elevated animate-pop-in"
+              >
+                {MATERIAL_PALETTES.map((p) => {
+                  const active = palette === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={active}
+                      onClick={() => {
+                        onChangePalette(p.id);
+                        setPaletteOpen(false);
+                      }}
+                      className={`w-full h-10 px-3 rounded-xl flex items-center gap-2.5 text-xs transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold'
+                          : 'text-[var(--m3-on-surface)] m3-state'
+                      }`}
+                    >
+                      <span
+                        style={{ backgroundColor: p.swatch }}
+                        className="h-4 w-4 rounded-full shrink-0 ring-1 ring-black/10"
+                      />
+                      <span className="truncate flex-1 text-left">{p.label}</span>
+                      {active && <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <button

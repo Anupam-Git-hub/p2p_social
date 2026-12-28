@@ -63,6 +63,16 @@ export interface BrokerStatus {
   peerCount: number;
 }
 
+export interface PeerIceDiagnostic {
+  localHost: number;
+  localSrflx: number;
+  localRelay: number;
+  remoteHost: number;
+  remoteSrflx: number;
+  remoteRelay: number;
+  gatheringState: RTCIceGatheringState;
+}
+
 export interface PeerInfo {
   id: string;
   name: string;
@@ -75,6 +85,7 @@ export interface PeerInfo {
   camOff?: boolean;
   localFingerprint?: string;
   remoteFingerprint?: string;
+  iceDiag?: PeerIceDiagnostic;
 }
 
 export type ReceiveStorageMode = 'direct' | 'opfs' | 'memory';

@@ -19,7 +19,9 @@ import {
 import { CallPip } from './components/CallPip';
 import { CallView } from './components/CallView';
 import { ChatView } from './components/ChatView';
+import { InviteQrModal } from './components/InviteQrModal';
 import { Lobby } from './components/Lobby';
+import { LobbyGuideModal } from './components/LobbyGuideModal';
 import { ManualConnectModal } from './components/ManualConnectModal';
 import { MapView } from './components/MapView';
 import {
@@ -30,6 +32,7 @@ import {
   SettingsModal,
   ToastStack,
 } from './components/Modals';
+import { OfflineIndicator } from './components/PWAInstallButton';
 import { MobileBottomNav, Sidebar } from './components/Sidebar';
 import { TicTacToeView } from './components/TicTacToeView';
 import { useMeshRoom } from './hooks/useMeshRoom';
@@ -46,6 +49,8 @@ export default function App() {
   const [showLocConsent, setShowLocConsent] = useState(false);
   const [showLeave, setShowLeave] = useState(false);
   const [showManualConnect, setShowManualConnect] = useState(false);
+  const [showInviteQr, setShowInviteQr] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
   const [manualInitOffer, setManualInitOffer] = useState('');
   const [manualInitAnswer, setManualInitAnswer] = useState('');
   const [lightbox, setLightbox] = useState<{ url: string; name: string } | null>(null);
@@ -101,6 +106,8 @@ export default function App() {
       if (e.key !== 'Escape') return;
       if (lightbox) setLightbox(null);
       else if (showLeave) setShowLeave(false);
+      else if (showGuide) setShowGuide(false);
+      else if (showInviteQr) setShowInviteQr(false);
       else if (showManualConnect) setShowManualConnect(false);
       else if (showLocConsent) setShowLocConsent(false);
       else if (showBrokers) setShowBrokers(false);
@@ -112,6 +119,8 @@ export default function App() {
   }, [
     lightbox,
     showLeave,
+    showGuide,
+    showInviteQr,
     showManualConnect,
     showLocConsent,
     showBrokers,
@@ -124,6 +133,8 @@ export default function App() {
   popHandlerRef.current = () => {
     if (lightbox) return setLightbox(null);
     if (showLeave) return setShowLeave(false);
+    if (showGuide) return setShowGuide(false);
+    if (showInviteQr) return setShowInviteQr(false);
     if (showManualConnect) return setShowManualConnect(false);
     if (showLocConsent) return setShowLocConsent(false);
     if (showBrokers) return setShowBrokers(false);
@@ -222,8 +233,28 @@ export default function App() {
     }
   }, [room]);
 
+  const handleCopyRoomCode = useCallback(async () => {
+    if (!room.customRoom) return;
+    try {
+      await navigator.clipboard.writeText(room.customRoom);
+      room.addToast(`Room code copied: ${room.customRoom}`, 'success');
+    } catch {
+      room.addToast(`Room code: ${room.customRoom}`, 'info');
+    }
+  }, [room]);
+
+  const handleOpenInvite = useCallback(() => {
+    if (room.signalingMode === 'manual') {
+      openManualPair();
+      return;
+    }
+    setShowInviteQr(true);
+  }, [openManualPair, room.signalingMode]);
+
   const handleConfirmLeave = useCallback(async () => {
     setShowLeave(false);
+    setShowGuide(false);
+    setShowInviteQr(false);
     setShowManualConnect(false);
     setManualInitOffer('');
     setManualInitAnswer('');
@@ -280,6 +311,7 @@ export default function App() {
             return ok;
           }}
         />
+        <OfflineIndicator />
         <ToastStack toasts={room.toasts} onDismiss={room.dismissToast} />
       </>
     );
@@ -524,8 +556,8 @@ export default function App() {
                 <>
                   <button
                     type="button"
-                    onClick={() => void handleCopyInvite()}
-                    aria-label={isManualMode ? 'Pair peer (QR / code)' : 'Copy invite link'}
+                    onClick={handleOpenInvite}
+                    aria-label={isManualMode ? 'Pair peer (QR / code)' : 'Invite via QR code or link'}
                     className="h-9 px-3 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)] m3-state text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     {isManualMode ? (
@@ -573,8 +605,8 @@ export default function App() {
               {isCallView && !room.callState && (
                 <button
                   type="button"
-                  onClick={() => void handleCopyInvite()}
-                  aria-label={isManualMode ? 'Pair peer (QR / code)' : 'Copy invite link'}
+                  onClick={handleOpenInvite}
+                  aria-label={isManualMode ? 'Pair peer (QR / code)' : 'Invite via QR code or link'}
                   className="h-9 px-3 rounded-xl border border-white/[0.12] text-zinc-200 hover:bg-white/[0.08] text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {isManualMode ? (
@@ -972,6 +1004,7 @@ export default function App() {
           }}
           onResetLocConsent={room.resetLocationConsent}
           onWipeLocalSession={() => void room.wipeLocalSession()}
+          onOpenGuide={() => setShowGuide(true)}
           onClose={() => setShowSettings(false)}
         />
       )}
@@ -990,10 +1023,36 @@ export default function App() {
           customRoom={room.customRoom}
           copiedInvite={copiedInvite}
           onCopyInvite={() => void handleCopyInvite()}
+          onOpenInviteQr={!isManualMode ? () => setShowInviteQr(true) : undefined}
           onOpenManualPair={openManualPair}
+          onOpenGuide={() => setShowGuide(true)}
           onClose={() => setShowBrokers(false)}
         />
       )}
+
+      {showInviteQr && !isManualMode && (
+        <InviteQrModal
+          roomLabel={
+            room.publicRoomMeta?.title
+              ? room.publicRoomMeta.title
+              : room.customRoom
+                ? room.customRoom
+                : 'Shared default room'
+          }
+          roomCode={room.customRoom}
+          inviteUrl={
+            isHttpOrigin()
+              ? buildInviteUrl(room.customRoom, room.signalingMode, room.roomPassphrase)
+              : null
+          }
+          hasPassphrase={Boolean(room.roomPassphrase)}
+          onCopyUrl={() => void handleCopyInvite()}
+          onCopyCode={() => void handleCopyRoomCode()}
+          onClose={() => setShowInviteQr(false)}
+        />
+      )}
+
+      {showGuide && <LobbyGuideModal onClose={() => setShowGuide(false)} />}
 
       {showManualConnect && (
         <ManualConnectModal
@@ -1037,6 +1096,7 @@ export default function App() {
         />
       )}
 
+      <OfflineIndicator />
       <ToastStack toasts={room.toasts} onDismiss={room.dismissToast} />
     </div>
   );

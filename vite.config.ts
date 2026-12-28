@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(({command}) => {
   const isBuild = command === 'build';
@@ -20,7 +21,7 @@ export default defineConfig(({command}) => {
     build: {
       assetsInlineLimit: 100_000_000,
       cssCodeSplit: false,
-      copyPublicDir: false,
+      copyPublicDir: true,
       sourcemap: false,
       chunkSizeWarningLimit: 2000,
       rolldownOptions: {
@@ -34,6 +35,79 @@ export default defineConfig(({command}) => {
     plugins: [
       react(),
       tailwindcss(),
+      VitePWA({
+        registerType: 'autoUpdate',
+        injectRegister: false,
+        manifest: {
+          id: './',
+          name: 'P2P Room',
+          short_name: 'P2P Room',
+          description:
+            'Direct peer-to-peer rooms for video calls, voice notes, file sharing, messaging, and live location maps.',
+          theme_color: '#3949AB',
+          background_color: '#F4F5FB',
+          display: 'standalone',
+          start_url: './',
+          scope: './',
+          icons: [
+            {
+              src: './pwa-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: './pwa-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: './pwa-maskable-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+          ],
+        },
+        workbox: {
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          runtimeCaching: [
+            {
+              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-cache',
+                expiration: {
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'gstatic-fonts-cache',
+                expiration: {
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+          ],
+        },
+        devOptions: {
+          enabled: true,
+          type: 'module',
+        },
+      }),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
@@ -78,6 +152,7 @@ export default defineConfig(({command}) => {
             "worker-src 'self' blob:",
             "child-src 'self' blob:",
             "connect-src 'self' wss://p2p-signal.anupampanigrahisupernova.workers.dev https://p2p-signal.anupampanigrahisupernova.workers.dev wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081",
+            "manifest-src 'self'",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
@@ -99,7 +174,9 @@ export default defineConfig(({command}) => {
           };
 
           // 1. Build standalone single-file HTML (for offline file:// and Android WebView)
-          let standaloneHtml = rawHtml;
+          let standaloneHtml = rawHtml
+            .replace(/<link\b[^>]*rel=["']manifest["'][^>]*>\s*/gi, '')
+            .replace(/<link\b[^>]*rel=["'](?:icon|apple-touch-icon)["'][^>]*>\s*/gi, '');
           standaloneHtml = standaloneHtml.replace(
             /<link\b[^>]*rel=["']stylesheet["'][^>]*href=["'](\.?\/[^"']+\.css)["'][^>]*>/gi,
             (match, href: string) => {

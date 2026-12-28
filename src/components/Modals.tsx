@@ -1,11 +1,22 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Check, Download, Link2, QrCode, ShieldCheck, X } from 'lucide-react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import {
+  Activity,
+  Check,
+  Download,
+  Info,
+  Link2,
+  Loader2,
+  QrCode,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
 import {
   CF_LIMITS,
   CF_SIGNAL_HOST,
   CF_TURN_ENABLED,
   CHAT_WALLPAPERS,
   getSignalingOption,
+  ICE_CONFIG,
   LOCATION_INTERVALS,
   MATERIAL_PALETTES,
   RES_MAP,
@@ -84,6 +95,7 @@ export function SettingsModal({
   onUpdate,
   onResetLocConsent,
   onWipeLocalSession,
+  onOpenGuide,
   onClose,
 }: {
   settings: Settings;
@@ -91,6 +103,7 @@ export function SettingsModal({
   onUpdate: (patch: Partial<Settings>) => void;
   onResetLocConsent: () => void;
   onWipeLocalSession?: () => void;
+  onOpenGuide?: () => void;
   onClose: () => void;
 }) {
   const [confirmWipe, setConfirmWipe] = useState(false);
@@ -405,7 +418,22 @@ export function SettingsModal({
           </section>
         )}
 
-        <div className="pt-2 flex justify-end">
+        <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
+          {onOpenGuide ? (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenGuide();
+              }}
+              className="h-10 px-3.5 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)] m3-state text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Info className="h-3.5 w-3.5" strokeWidth={1.9} />
+              <span>Guide &amp; privacy</span>
+            </button>
+          ) : (
+            <span />
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -417,6 +445,14 @@ export function SettingsModal({
       </div>
     </ModalShell>
   );
+}
+
+interface IceSelfCheckResult {
+  host: number;
+  srflx: number;
+  relay: number;
+  durationMs: number;
+  error?: string;
 }
 
 export function BrokersModal({
@@ -432,7 +468,9 @@ export function BrokersModal({
   customRoom,
   copiedInvite,
   onCopyInvite,
+  onOpenInviteQr,
   onOpenManualPair,
+  onOpenGuide,
   onClose,
 }: {
   signalingMode: SignalingMode;
@@ -447,7 +485,9 @@ export function BrokersModal({
   customRoom: string | null;
   copiedInvite: boolean;
   onCopyInvite: () => void;
+  onOpenInviteQr?: () => void;
   onOpenManualPair?: () => void;
+  onOpenGuide?: () => void;
   onClose: () => void;
 }) {
   const option = getSignalingOption(signalingMode);
@@ -455,6 +495,77 @@ export function BrokersModal({
   const isEncrypted = signalingMode === 'cf' || signalingMode === 'mqtt-enc';
   const [roomSas, setRoomSas] = useState<SasFingerprint | null>(null);
   const [peerSasMap, setPeerSasMap] = useState<Record<string, SasFingerprint>>({});
+  const [diagRunning, setDiagRunning] = useState(false);
+  const [diagResult, setDiagResult] = useState<IceSelfCheckResult | null>(null);
+
+  const runIceSelfCheck = useCallback(() => {
+    if (diagRunning) return;
+    if (typeof RTCPeerConnection === 'undefined') {
+      setDiagResult({
+        host: 0,
+        srflx: 0,
+        relay: 0,
+        durationMs: 0,
+        error: 'WebRTC is unavailable in this browser.',
+      });
+      return;
+    }
+
+    setDiagRunning(true);
+    setDiagResult(null);
+    const started = performance.now();
+    let host = 0;
+    let srflx = 0;
+    let relay = 0;
+    let finished = false;
+    let pc: RTCPeerConnection | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const finalize = (error?: string) => {
+      if (finished) return;
+      finished = true;
+      if (timer) clearTimeout(timer);
+      try {
+        pc?.close();
+      } catch {
+        // Ignore close errors
+      }
+      setDiagResult({
+        host,
+        srflx,
+        relay,
+        durationMs: Math.round(performance.now() - started),
+        error,
+      });
+      setDiagRunning(false);
+    };
+
+    try {
+      pc = new RTCPeerConnection({
+        iceServers: ICE_CONFIG.iceServers,
+        iceCandidatePoolSize: 0,
+      });
+      pc.createDataChannel('diag');
+      pc.onicecandidate = (e) => {
+        if (!e.candidate) {
+          finalize();
+          return;
+        }
+        const match = /\btyp\s+(host|srflx|relay)\b/i.exec(e.candidate.candidate || '');
+        if (!match) return;
+        const typ = match[1].toLowerCase();
+        if (typ === 'host') host += 1;
+        else if (typ === 'srflx') srflx += 1;
+        else if (typ === 'relay') relay += 1;
+      };
+      pc.createOffer()
+        .then((offer) => pc?.setLocalDescription(offer))
+        .catch(() => finalize('Could not start local ICE gathering.'));
+      timer = setTimeout(() => finalize(), 3200);
+    } catch {
+      finalize('Could not initialize WebRTC diagnostic.');
+    }
+  }, [diagRunning]);
 
   const connectedPeerKey = peers
     .filter((p) => p.connected)
@@ -582,14 +693,30 @@ export function BrokersModal({
             <span>Pair peer</span>
           </button>
         ) : (
-          <button
-            type="button"
-            onClick={onCopyInvite}
-            className="h-9 px-3 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)] m3-state text-xs font-medium inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-          >
-            {copiedInvite ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Link2 className="h-3.5 w-3.5" />}
-            <span>{copiedInvite ? 'Copied' : 'Copy link'}</span>
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {onOpenInviteQr && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenInviteQr();
+                }}
+                aria-label="Show invite QR code"
+                title="Show QR code"
+                className="grid h-9 w-9 place-items-center rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)] m3-state cursor-pointer"
+              >
+                <QrCode className="h-4 w-4" strokeWidth={1.9} />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onCopyInvite}
+              className="h-9 px-3 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)] m3-state text-xs font-medium inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+            >
+              {copiedInvite ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Link2 className="h-3.5 w-3.5" />}
+              <span>{copiedInvite ? 'Copied' : 'Copy link'}</span>
+            </button>
+          </div>
         )}
       </div>
 
@@ -795,9 +922,126 @@ export function BrokersModal({
             )}
           </div>
         )}
+        {/* ICE / NAT Network Diagnostic */}
+        <div className="py-3 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--m3-on-surface)]">
+              <Activity className="h-3.5 w-3.5 shrink-0 text-[var(--m3-primary)]" strokeWidth={2} />
+              <span>ICE / NAT diagnostic</span>
+            </div>
+            <button
+              type="button"
+              disabled={diagRunning}
+              onClick={runIceSelfCheck}
+              className="h-8 px-3 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)] m3-state disabled:opacity-55 text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              {diagRunning && <Loader2 className="h-3 w-3 animate-spin" />}
+              <span>{diagRunning ? 'Checking…' : diagResult ? 'Run again' : 'Run network check'}</span>
+            </button>
+          </div>
+
+          {diagResult && (
+            <div className="rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] px-3 py-2.5 space-y-1.5 text-[11px]">
+              {diagResult.error ? (
+                <p className="text-red-600 dark:text-red-400">{diagResult.error}</p>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[var(--m3-on-surface)] tabular-nums">
+                    <span>
+                      Host (LAN): <strong className="font-semibold">{diagResult.host}</strong>
+                    </span>
+                    <span aria-hidden="true" className="opacity-40">·</span>
+                    <span>
+                      STUN (srflx): <strong className="font-semibold">{diagResult.srflx}</strong>
+                    </span>
+                    {diagResult.relay > 0 && (
+                      <>
+                        <span aria-hidden="true" className="opacity-40">·</span>
+                        <span>
+                          Relay: <strong className="font-semibold">{diagResult.relay}</strong>
+                        </span>
+                      </>
+                    )}
+                    <span aria-hidden="true" className="opacity-40">·</span>
+                    <span className="text-[var(--m3-on-surface-variant)]">
+                      {diagResult.durationMs} ms
+                    </span>
+                  </div>
+                  <p className="text-[var(--m3-on-surface-variant)] leading-relaxed">
+                    {diagResult.srflx > 0
+                      ? 'STUN is reachable. Direct P2P works on most networks; if a peer still fails, one side may be on a strict NAT or VPN.'
+                      : diagResult.host > 0
+                        ? 'Local LAN candidates only (STUN returned nothing). Same Wi-Fi peers can connect, while remote peers may be blocked by a VPN, firewall, or UDP restriction.'
+                        : 'No ICE candidates gathered. Check if a browser privacy flag, extension, or VPN is blocking WebRTC.'}
+                  </p>
+                </>
+              )}
+            </div>
+          )}
+
+          {peers.length > 0 && (
+            <div className="space-y-1.5">
+              {peers.map((p) => {
+                const d = p.iceDiag;
+                const stuck = !p.connected && (p.connectionState === 'failed' || p.connectionState === 'checking' || p.connectionState === 'disconnected');
+                return (
+                  <div
+                    key={p.id}
+                    className="rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)]/60 px-2.5 py-2 text-[11px] space-y-0.5"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="font-medium text-[var(--m3-on-surface)] truncate max-w-[65%]">
+                        {p.name}
+                      </span>
+                      <span
+                        className={`font-mono text-[10px] ${
+                          p.connected
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : p.connectionState === 'failed'
+                              ? 'text-red-600 dark:text-red-400'
+                              : 'text-[var(--m3-on-surface-variant)]'
+                        }`}
+                      >
+                        {p.connected ? 'connected' : p.connectionState}
+                      </span>
+                    </div>
+                    {d && (
+                      <div className="text-[10px] font-mono tabular-nums text-[var(--m3-on-surface-variant)]">
+                        You: {d.localHost} host / {d.localSrflx} srflx
+                        {d.localRelay > 0 ? ` / ${d.localRelay} relay` : ''} · Peer: {d.remoteHost}{' '}
+                        host / {d.remoteSrflx} srflx
+                        {d.remoteRelay > 0 ? ` / ${d.remoteRelay} relay` : ''}
+                      </div>
+                    )}
+                    {stuck && d && (d.localSrflx === 0 || d.remoteSrflx === 0) && (
+                      <div className="text-[10px] text-amber-700 dark:text-amber-400">
+                        Missing STUN candidate on one side — try turning off a strict VPN/WARP or switching Wi-Fi/mobile data.
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="mt-4 flex justify-end">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        {onOpenGuide ? (
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenGuide();
+            }}
+            className="h-10 px-3.5 rounded-xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)] m3-state text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Info className="h-3.5 w-3.5" strokeWidth={1.9} />
+            <span>Guide &amp; privacy</span>
+          </button>
+        ) : (
+          <span />
+        )}
         <button
           type="button"
           onClick={onClose}

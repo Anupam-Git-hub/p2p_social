@@ -402,6 +402,45 @@ interface InternalPeer {
   micMuted: boolean;
   camOff: boolean;
   pendingCandidates: RTCIceCandidateInit[];
+  iceDiag: {
+    localHost: number;
+    localSrflx: number;
+    localRelay: number;
+    remoteHost: number;
+    remoteSrflx: number;
+    remoteRelay: number;
+  };
+}
+
+function createEmptyIceDiag(): InternalPeer['iceDiag'] {
+  return {
+    localHost: 0,
+    localSrflx: 0,
+    localRelay: 0,
+    remoteHost: 0,
+    remoteSrflx: 0,
+    remoteRelay: 0,
+  };
+}
+
+function recordIceCandidateType(
+  peer: InternalPeer,
+  side: 'local' | 'remote',
+  candStr: string | undefined,
+): void {
+  if (!candStr) return;
+  const match = /\btyp\s+(host|srflx|relay)\b/i.exec(candStr);
+  if (!match) return;
+  const typ = match[1].toLowerCase();
+  if (side === 'local') {
+    if (typ === 'host') peer.iceDiag.localHost += 1;
+    else if (typ === 'srflx') peer.iceDiag.localSrflx += 1;
+    else if (typ === 'relay') peer.iceDiag.localRelay += 1;
+  } else {
+    if (typ === 'host') peer.iceDiag.remoteHost += 1;
+    else if (typ === 'srflx') peer.iceDiag.remoteSrflx += 1;
+    else if (typ === 'relay') peer.iceDiag.remoteRelay += 1;
+  }
 }
 
 function clearPendingAttachTimer(peer: InternalPeer): void {
@@ -1040,6 +1079,10 @@ export function useMeshRoom() {
         camOff: p.camOff,
         localFingerprint: extractDtlsFingerprint(p.pc.localDescription?.sdp),
         remoteFingerprint: extractDtlsFingerprint(p.pc.remoteDescription?.sdp),
+        iceDiag: {
+          ...p.iceDiag,
+          gatheringState: p.pc.iceGatheringState,
+        },
       }))
       .sort((a, b) => {
         if (a.connected !== b.connected) return a.connected ? -1 : 1;
@@ -4488,11 +4531,21 @@ export function useMeshRoom() {
       const { id, pc } = peer;
 
       pc.onicecandidate = (e) => {
+        if (e.candidate) {
+          recordIceCandidateType(peer, 'local', e.candidate.candidate);
+        }
         if (e.candidate && signalingModeRef.current !== 'manual') {
           sendSignal(id, { type: 'candidate', candidate: e.candidate });
         } else if (e.candidate && signalingModeRef.current === 'manual' && isDcOpen(peer)) {
           sendSignal(id, { type: 'candidate', candidate: e.candidate });
         }
+        if (!e.candidate) {
+          syncPeers();
+        }
+      };
+
+      pc.onicegatheringstatechange = () => {
+        syncPeers();
       };
 
       pc.onnegotiationneeded = () => {
@@ -4633,6 +4686,7 @@ export function useMeshRoom() {
         micMuted: false,
         camOff: false,
         pendingCandidates: [],
+        iceDiag: createEmptyIceDiag(),
       };
       peersRef.current.set(id, peer);
       attachPeerHandlers(peer);
@@ -4705,6 +4759,7 @@ export function useMeshRoom() {
             const candidate = msg.candidate as RTCIceCandidateInit | null | undefined;
             if (!candidate || typeof candidate !== 'object') return;
             if (peer.ignore) return;
+            recordIceCandidateType(peer, 'remote', candidate.candidate);
             if (!pc.remoteDescription?.type) {
               if (peer.pendingCandidates.length < MAX_PENDING_CANDIDATES) {
                 peer.pendingCandidates.push(candidate);
@@ -4947,6 +5002,7 @@ export function useMeshRoom() {
         micMuted: false,
         camOff: false,
         pendingCandidates: [],
+        iceDiag: createEmptyIceDiag(),
       };
       peersRef.current.set(peerId, peer);
       pendingManualOfferRef.current = null;
@@ -5023,6 +5079,7 @@ export function useMeshRoom() {
         micMuted: false,
         camOff: false,
         pendingCandidates: [],
+        iceDiag: createEmptyIceDiag(),
       };
       peersRef.current.set(peerId, peer);
       attachPeerHandlers(peer);
