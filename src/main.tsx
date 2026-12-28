@@ -2,6 +2,8 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App.tsx';
+import { applyPaletteToDocument, DEFAULT_CUSTOM_COLOR, normalizeHexColor } from './theme';
+import type { MaterialPalette } from './types';
 import './index.css';
 
 if (
@@ -19,17 +21,19 @@ function applyInitialTheme(): void {
     const saved = JSON.parse(localStorage.getItem('p2pmesh2') || '{}') as {
       dark?: unknown;
       palette?: unknown;
+      customColor?: unknown;
     };
     const dark =
       typeof saved.dark === 'boolean'
         ? saved.dark
         : window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.classList.toggle('dark', dark);
-    const validPalettes = ['indigo', 'teal', 'sage', 'coral', 'plum'];
-    document.documentElement.dataset.palette =
-      typeof saved.palette === 'string' && validPalettes.includes(saved.palette)
-        ? saved.palette
+    const validPalettes: MaterialPalette[] = ['indigo', 'teal', 'sage', 'coral', 'plum', 'custom'];
+    const palette: MaterialPalette =
+      typeof saved.palette === 'string' && validPalettes.includes(saved.palette as MaterialPalette)
+        ? (saved.palette as MaterialPalette)
         : 'indigo';
+    const customColor = normalizeHexColor(saved.customColor) || DEFAULT_CUSTOM_COLOR;
+    applyPaletteToDocument(palette, dark, customColor);
   } catch {
     // Ignore storage or matchMedia errors
   }

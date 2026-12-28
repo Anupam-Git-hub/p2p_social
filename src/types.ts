@@ -6,11 +6,12 @@ export type MapLayerKey = 'sat' | 'hybrid' | 'street' | 'osm' | 'topo';
 export type ActiveView = 'room' | 'map' | 'call' | 'game' | (string & {});
 
 export type ChatWallpaper = 'none' | 'grid' | 'dots' | 'waves' | 'geo' | 'topo';
-export type MaterialPalette = 'indigo' | 'teal' | 'sage' | 'coral' | 'plum';
+export type MaterialPalette = 'indigo' | 'teal' | 'sage' | 'coral' | 'plum' | 'custom';
 
 export interface Settings {
   dark: boolean;
   palette?: MaterialPalette;
+  customColor?: string;
   name: string;
   pv: boolean; // preview voice note before sending
   pa: boolean; // preview attachments before sending
@@ -350,7 +351,7 @@ export const CHAT_WALLPAPERS: ReadonlyArray<{ id: ChatWallpaper; label: string }
 ];
 
 export const MATERIAL_PALETTES: ReadonlyArray<{
-  id: MaterialPalette;
+  id: Exclude<MaterialPalette, 'custom'>;
   label: string;
   swatch: string;
   tonal: string;
@@ -565,6 +566,7 @@ export function getDefaultSettings(): Settings {
   return {
     dark: Boolean(prefersDark),
     palette: 'indigo',
+    customColor: '#B45309',
     name: '',
     pv: true,
     pa: true,

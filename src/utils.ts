@@ -14,13 +14,17 @@ import {
   type SignalingMode,
   type VideoQuality,
 } from './types';
+import { DEFAULT_CUSTOM_COLOR, normalizeHexColor } from './theme';
 
 export function isValidChatWallpaper(value: unknown): value is ChatWallpaper {
   return typeof value === 'string' && CHAT_WALLPAPERS.some((w) => w.id === value);
 }
 
 export function isValidMaterialPalette(value: unknown): value is MaterialPalette {
-  return typeof value === 'string' && MATERIAL_PALETTES.some((p) => p.id === value);
+  return (
+    value === 'custom' ||
+    (typeof value === 'string' && MATERIAL_PALETTES.some((p) => p.id === value))
+  );
 }
 
 export function isValidQuality(value: unknown): value is VideoQuality {
@@ -56,6 +60,7 @@ export function loadSettings(): Settings {
     if (!isValidMaterialPalette(merged.palette)) {
       merged.palette = defaults.palette;
     }
+    merged.customColor = normalizeHexColor(merged.customColor) || DEFAULT_CUSTOM_COLOR;
     return merged;
   } catch {
     return defaults;

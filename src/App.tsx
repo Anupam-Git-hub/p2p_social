@@ -36,6 +36,7 @@ import { OfflineIndicator } from './components/PWAInstallButton';
 import { MobileBottomNav, Sidebar } from './components/Sidebar';
 import { TicTacToeView } from './components/TicTacToeView';
 import { useMeshRoom } from './hooks/useMeshRoom';
+import { applyPaletteToDocument, DEFAULT_CUSTOM_COLOR } from './theme';
 import type { MapLayerKey } from './types';
 import { buildInviteUrl, formatBytes, formatDuration, isHttpOrigin } from './utils';
 
@@ -64,11 +65,14 @@ export default function App() {
   // Call elapsed timer
   const [callElapsed, setCallElapsed] = useState(0);
 
-  // Sync Tailwind v4 `.dark` class and Material palette attribute on <html>
+  // Sync Tailwind v4 `.dark` class, Material palette tokens, and theme-color meta
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', room.settings.dark);
-    document.documentElement.dataset.palette = room.settings.palette || 'indigo';
-  }, [room.settings.dark, room.settings.palette]);
+    applyPaletteToDocument(
+      room.settings.palette || 'indigo',
+      room.settings.dark,
+      room.settings.customColor || DEFAULT_CUSTOM_COLOR,
+    );
+  }, [room.settings.dark, room.settings.palette, room.settings.customColor]);
 
   // Keep call elapsed timer ticking only while a call is active
   useEffect(() => {
@@ -275,8 +279,10 @@ export default function App() {
           initialMode={room.settings.signalingMode || 'cf'}
           dark={room.settings.dark}
           palette={room.settings.palette || 'indigo'}
+          customColor={room.settings.customColor || DEFAULT_CUSTOM_COLOR}
           onToggleTheme={() => room.updateSettings({ dark: !room.settings.dark })}
           onChangePalette={(palette) => room.updateSettings({ palette })}
+          onChangeCustomColor={(customColor) => room.updateSettings({ palette: 'custom', customColor })}
           onJoin={async (name, roomCode, quality, mode, passphrase, manualInit, publicConfig) => {
             const ok = await room.joinRoom(
               name,

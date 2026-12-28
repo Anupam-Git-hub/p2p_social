@@ -33,7 +33,9 @@ import {
   type TurnStatus,
 } from '../types';
 import { computePeerSas, computeRoomSas, type SasFingerprint } from '../crypto';
+import { DEFAULT_CUSTOM_COLOR } from '../theme';
 import { formatIntervalLabel } from '../utils';
+import { CUSTOM_RING_GRADIENT, CustomColorControl } from './CustomColorControl';
 import { Switch } from './Switch';
 
 export function ModalShell({
@@ -109,6 +111,7 @@ export function SettingsModal({
   const [confirmWipe, setConfirmWipe] = useState(false);
   const currentWallpaper: ChatWallpaper = settings.chatWallpaper || 'none';
   const currentPalette: MaterialPalette = settings.palette || 'indigo';
+  const currentCustomColor = settings.customColor || DEFAULT_CUSTOM_COLOR;
   return (
     <ModalShell title="Settings" subtitle="Preferences are saved locally in this browser." onClose={onClose}>
       <div className="space-y-6">
@@ -311,9 +314,9 @@ export function SettingsModal({
             <Switch id="set-dark" checked={settings.dark} onChange={(dark) => onUpdate({ dark })} />
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <span className="text-sm text-[var(--m3-on-surface)] block">Color palette</span>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
               {MATERIAL_PALETTES.map((p) => {
                 const active = currentPalette === p.id;
                 const shortName = p.label.split(' ').pop() || p.label;
@@ -344,7 +347,50 @@ export function SettingsModal({
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                aria-pressed={currentPalette === 'custom'}
+                title="Custom seed color"
+                onClick={() => onUpdate({ palette: 'custom', customColor: currentCustomColor })}
+                className={`rounded-2xl border p-2 flex flex-col items-center gap-1.5 transition-colors cursor-pointer ${
+                  currentPalette === 'custom'
+                    ? 'border-[var(--m3-primary)] bg-[var(--m3-primary-container)]/50 text-[var(--m3-on-primary-container)]'
+                    : 'border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state'
+                }`}
+              >
+                <span
+                  style={{
+                    background:
+                      currentPalette === 'custom' ? currentCustomColor : CUSTOM_RING_GRADIENT,
+                  }}
+                  className={`h-6 w-6 rounded-full grid place-items-center transition-transform ${
+                    currentPalette === 'custom'
+                      ? 'ring-2 ring-[var(--m3-on-surface)] ring-offset-2 ring-offset-[var(--m3-surface-card)] scale-105'
+                      : ''
+                  }`}
+                >
+                  {currentPalette === 'custom' ? (
+                    <Check
+                      className="h-3.5 w-3.5 text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]"
+                      strokeWidth={2.8}
+                    />
+                  ) : (
+                    <span className="h-2.5 w-2.5 rounded-full bg-[var(--m3-surface-low)]" />
+                  )}
+                </span>
+                <span className="text-[11px] font-medium truncate max-w-full">Custom</span>
+              </button>
             </div>
+
+            {currentPalette === 'custom' && (
+              <div className="rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-low)] p-3 animate-fade-in">
+                <CustomColorControl
+                  value={currentCustomColor}
+                  onChange={(hex) => onUpdate({ palette: 'custom', customColor: hex })}
+                />
+              </div>
+            )}
           </div>
 
           <div className="space-y-2">

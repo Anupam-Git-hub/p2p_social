@@ -167,8 +167,9 @@ export function LobbyGuideModal({ onClose }: { onClose: () => void }) {
                 </div>
                 <p>
                   Switch views from the left navigation rail (bottom bar on mobile). Use the top
-                  swatches or Settings to pick any of the five Material color palettes, toggle dark
-                  mode, set a chat wallpaper, or inspect live connection diagnostics.
+                  swatches or Settings to pick any of the five Material color palettes (or choose a
+                  custom seed color), toggle dark mode, set a chat wallpaper, or inspect live
+                  connection diagnostics.
                 </p>
               </div>
             </section>

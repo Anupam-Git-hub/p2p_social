@@ -47,6 +47,7 @@ import {
   sanitizeRoomTitle,
 } from '../utils';
 import { BrandMark } from './BrandMark';
+import { CUSTOM_RING_GRADIENT, CustomColorControl } from './CustomColorControl';
 import { LobbyGuideModal } from './LobbyGuideModal';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -56,8 +57,10 @@ interface LobbyProps {
   initialMode: SignalingMode;
   dark: boolean;
   palette: MaterialPalette;
+  customColor: string;
   onToggleTheme: () => void;
   onChangePalette: (palette: MaterialPalette) => void;
+  onChangeCustomColor: (hex: string) => void;
   onJoin: (
     name: string,
     room: string,
@@ -101,8 +104,10 @@ export function Lobby({
   initialMode,
   dark,
   palette,
+  customColor,
   onToggleTheme,
   onChangePalette,
+  onChangeCustomColor,
   onJoin,
 }: LobbyProps) {
   const [invite] = useState(() => getInitialInviteFromUrl());
@@ -136,11 +141,14 @@ export function Lobby({
   const [modalNameError, setModalNameError] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [customPopoverOpen, setCustomPopoverOpen] = useState(false);
+  const [mobileCustomOpen, setMobileCustomOpen] = useState(false);
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const paletteRef = useRef<HTMLDivElement | null>(null);
+  const customPopoverRef = useRef<HTMLDivElement | null>(null);
   const modeTriggerRef = useRef<HTMLButtonElement | null>(null);
   const knockMetaRef = useRef<{ room: PublicRoomListing; displayName: string } | null>(null);
 
@@ -235,6 +243,24 @@ export function Lobby({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [paletteOpen]);
+
+  useEffect(() => {
+    if (!customPopoverOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (customPopoverRef.current && !customPopoverRef.current.contains(e.target as Node)) {
+        setCustomPopoverOpen(false);
+      }
+    };
+    const handleKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setCustomPopoverOpen(false);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [customPopoverOpen]);
 
   const selectedOption = getSignalingOption(mode);
   const isCf = mode === 'cf';
@@ -409,47 +435,130 @@ export function Lobby({
             <PWAInstallButton compact />
           </div>
 
-          {/* Desktop / tablet inline palette swatches */}
+          {/* Desktop / tablet inline palette swatches + custom seed color picker */}
           <div
-            role="radiogroup"
-            aria-label="Color palette"
-            className="hidden sm:flex items-center gap-1 rounded-2xl bg-[var(--m3-surface-container)] border border-[var(--m3-outline-variant)] p-1"
+            ref={customPopoverRef}
+            className="relative hidden sm:flex items-center"
           >
-            {MATERIAL_PALETTES.map((p) => {
-              const active = palette === p.id;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  aria-label={`${p.label} palette`}
-                  title={p.label}
-                  onClick={() => onChangePalette(p.id)}
-                  className={`grid h-7 w-7 place-items-center rounded-full transition-transform cursor-pointer ${
-                    active ? 'scale-105 bg-[var(--m3-surface-card)] shadow-xs' : 'hover:scale-105'
-                  }`}
-                >
-                  <span
-                    style={{ backgroundColor: p.swatch }}
-                    className={`h-4.5 w-4.5 rounded-full grid place-items-center transition-all ${
-                      active
-                        ? 'ring-2 ring-[var(--m3-on-surface)] ring-offset-1 ring-offset-[var(--m3-surface-card)]'
-                        : ''
+            <div
+              role="radiogroup"
+              aria-label="Color palette"
+              className="flex items-center gap-1 rounded-2xl bg-[var(--m3-surface-container)] border border-[var(--m3-outline-variant)] p-1"
+            >
+              {MATERIAL_PALETTES.map((p) => {
+                const active = palette === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    aria-label={`${p.label} palette`}
+                    title={p.label}
+                    onClick={() => {
+                      onChangePalette(p.id);
+                      setCustomPopoverOpen(false);
+                    }}
+                    className={`grid h-7 w-7 place-items-center rounded-full transition-transform cursor-pointer ${
+                      active ? 'scale-105 bg-[var(--m3-surface-card)] shadow-xs' : 'hover:scale-105'
                     }`}
                   >
-                    {active && <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />}
+                    <span
+                      style={{ backgroundColor: p.swatch }}
+                      className={`h-4.5 w-4.5 rounded-full grid place-items-center transition-all ${
+                        active
+                          ? 'ring-2 ring-[var(--m3-on-surface)] ring-offset-1 ring-offset-[var(--m3-surface-card)]'
+                          : ''
+                      }`}
+                    >
+                      {active && <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />}
+                    </span>
+                  </button>
+                );
+              })}
+
+              <span className="h-4 w-px bg-[var(--m3-outline-variant)] mx-0.5" aria-hidden="true" />
+
+              <button
+                type="button"
+                role="radio"
+                aria-checked={palette === 'custom'}
+                aria-expanded={customPopoverOpen}
+                aria-haspopup="dialog"
+                aria-label="Custom color palette"
+                title="Custom color"
+                onClick={() => {
+                  if (palette !== 'custom') {
+                    onChangePalette('custom');
+                    setCustomPopoverOpen(true);
+                  } else {
+                    setCustomPopoverOpen((v) => !v);
+                  }
+                }}
+                className={`grid h-7 w-7 place-items-center rounded-full transition-transform cursor-pointer ${
+                  palette === 'custom'
+                    ? 'scale-105 bg-[var(--m3-surface-card)] shadow-xs'
+                    : 'hover:scale-105'
+                }`}
+              >
+                <span
+                  style={{
+                    background:
+                      palette === 'custom' ? customColor : CUSTOM_RING_GRADIENT,
+                  }}
+                  className={`h-4.5 w-4.5 rounded-full grid place-items-center transition-all ${
+                    palette === 'custom'
+                      ? 'ring-2 ring-[var(--m3-on-surface)] ring-offset-1 ring-offset-[var(--m3-surface-card)]'
+                      : ''
+                  }`}
+                >
+                  {palette === 'custom' ? (
+                    <Check className="h-2.5 w-2.5 text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]" strokeWidth={3} />
+                  ) : (
+                    <span className="h-2 w-2 rounded-full bg-[var(--m3-surface-container)]" />
+                  )}
+                </span>
+              </button>
+            </div>
+
+            {customPopoverOpen && (
+              <div
+                role="dialog"
+                aria-label="Custom seed color"
+                className="absolute right-0 top-12 z-40 w-64 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] p-3.5 m3-elevated animate-pop-in"
+              >
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="text-xs font-semibold text-[var(--m3-on-surface)]">
+                    Custom theme color
                   </span>
-                </button>
-              );
-            })}
+                  <button
+                    type="button"
+                    onClick={() => setCustomPopoverOpen(false)}
+                    aria-label="Close color picker"
+                    className="grid h-6 w-6 place-items-center rounded-lg text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)] m3-state cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" strokeWidth={2} />
+                  </button>
+                </div>
+                <CustomColorControl
+                  value={customColor}
+                  onChange={onChangeCustomColor}
+                />
+              </div>
+            )}
           </div>
 
           {/* Mobile compact palette dropdown (>=40px touch target) */}
           <div ref={paletteRef} className="relative sm:hidden">
             <button
               type="button"
-              onClick={() => setPaletteOpen((v) => !v)}
+              onClick={() => {
+                setPaletteOpen((v) => {
+                  const next = !v;
+                  if (next) setMobileCustomOpen(palette === 'custom');
+                  return next;
+                });
+              }}
               aria-haspopup="menu"
               aria-expanded={paletteOpen}
               aria-label="Choose color palette"
@@ -462,7 +571,7 @@ export function Lobby({
               <div
                 role="menu"
                 aria-label="Color palette options"
-                className="absolute right-0 top-12 z-40 w-48 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] p-1.5 m3-elevated animate-pop-in"
+                className="absolute right-0 top-12 z-40 w-60 rounded-2xl border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-card)] p-1.5 m3-elevated animate-pop-in"
               >
                 {MATERIAL_PALETTES.map((p) => {
                   const active = palette === p.id;
@@ -474,6 +583,7 @@ export function Lobby({
                       aria-checked={active}
                       onClick={() => {
                         onChangePalette(p.id);
+                        setMobileCustomOpen(false);
                         setPaletteOpen(false);
                       }}
                       className={`w-full h-10 px-3 rounded-xl flex items-center gap-2.5 text-xs transition-colors cursor-pointer ${
@@ -491,6 +601,49 @@ export function Lobby({
                     </button>
                   );
                 })}
+
+                <div className="my-1 border-t border-[var(--m3-outline-variant)]/70" />
+
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={palette === 'custom'}
+                  onClick={() => {
+                    onChangePalette('custom');
+                    setMobileCustomOpen((v) => (palette === 'custom' ? !v : true));
+                  }}
+                  className={`w-full h-10 px-3 rounded-xl flex items-center gap-2.5 text-xs transition-colors cursor-pointer ${
+                    palette === 'custom'
+                      ? 'bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] font-semibold'
+                      : 'text-[var(--m3-on-surface)] m3-state'
+                  }`}
+                >
+                  <span
+                    style={{
+                      background:
+                        palette === 'custom' ? customColor : CUSTOM_RING_GRADIENT,
+                    }}
+                    className="h-4 w-4 rounded-full shrink-0 ring-1 ring-black/10 grid place-items-center"
+                  >
+                    {palette !== 'custom' && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--m3-surface-card)]" />
+                    )}
+                  </span>
+                  <span className="truncate flex-1 text-left">Custom color</span>
+                  {palette === 'custom' && (
+                    <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+                  )}
+                </button>
+
+                {mobileCustomOpen && (
+                  <div className="mt-1.5 px-2 pb-2 pt-1.5 rounded-xl bg-[var(--m3-surface-low)] border border-[var(--m3-outline-variant)]/60">
+                    <CustomColorControl
+                      value={customColor}
+                      onChange={onChangeCustomColor}
+                      compact
+                    />
+                  </div>
+                )}
               </div>
             )}
           </div>
