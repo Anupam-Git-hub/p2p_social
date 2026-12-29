@@ -6,14 +6,24 @@ import { applyPaletteToDocument, DEFAULT_CUSTOM_COLOR, normalizeHexColor } from 
 import type { MaterialPalette } from './types';
 import './index.css';
 
-if (
-  typeof window !== 'undefined' &&
-  'serviceWorker' in navigator &&
-  (window.location.protocol === 'https:' ||
-    window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1')
-) {
-  registerSW({ immediate: true });
+if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+  if (
+    import.meta.env.PROD &&
+    (window.location.protocol === 'https:' ||
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1')
+  ) {
+    registerSW({ immediate: true });
+  } else if (!import.meta.env.PROD) {
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => {
+        for (const reg of regs) {
+          void reg.unregister();
+        }
+      })
+      .catch(() => {});
+  }
 }
 
 function applyInitialTheme(): void {
